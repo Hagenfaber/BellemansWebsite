@@ -13,7 +13,7 @@ export const DetailSection = ({ title, aside, className, children }: DetailSecti
     const headingId = useId();
 
     return (
-        <section aria-labelledby={headingId} className={cn('grid gap-2', className)}>
+        <section aria-labelledby={headingId} className={cn('grid min-w-0 grid-cols-1 gap-2', className)}>
             <div className="flex flex-wrap items-center gap-2">
                 <h3 id={headingId} className="text-sm font-semibold text-primary">
                     {title}

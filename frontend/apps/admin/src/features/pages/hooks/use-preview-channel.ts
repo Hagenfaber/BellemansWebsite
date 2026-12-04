@@ -1,10 +1,11 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useReducer, useRef } from 'react';
 import {
     type IncomingPreviewMessage,
     type OutgoingPreviewMessage,
     PREVIEW_MESSAGE,
     parsePreviewMessage,
 } from '../utils/preview-messages';
+import { nextPreviewReadiness, type PreviewFrameEvent } from '../utils/preview-readiness';
 
 type UsePreviewChannelOptions = {
     frame: RefObject<HTMLIFrameElement | null>;
@@ -16,13 +17,13 @@ type UsePreviewChannelOptions = {
 type UsePreviewChannelReturn = {
     ready: boolean;
     send: (message: OutgoingPreviewMessage) => void;
-    /** A new frame load starts unready until it says it is ready again. */
-    reset: () => void;
+    /** What happened to the frame: a new address makes it unready until the website says it is ready. */
+    notify: (event: PreviewFrameEvent) => void;
 };
 
 /** Talks to the website's preview mode in the iframe, origin-checked in both directions. */
 export const usePreviewChannel = ({ frame, origin, onSelect }: UsePreviewChannelOptions): UsePreviewChannelReturn => {
-    const [ready, setReady] = useState(false);
+    const [ready, notify] = useReducer(nextPreviewReadiness, false);
     const onSelectRef = useRef(onSelect);
     onSelectRef.current = onSelect;
 
@@ -30,7 +31,7 @@ export const usePreviewChannel = ({ frame, origin, onSelect }: UsePreviewChannel
         const receive = (event: MessageEvent) => {
             const message = parsePreviewMessage(event, { origin, source: frame.current?.contentWindow });
             if (message?.type === PREVIEW_MESSAGE.ready) {
-                setReady(true);
+                notify('readyReceived');
                 return;
             }
 
@@ -48,5 +49,5 @@ export const usePreviewChannel = ({ frame, origin, onSelect }: UsePreviewChannel
         [frame, origin],
     );
 
-    return { ready, send, reset: useCallback(() => setReady(false), []) };
+    return { ready, send, notify };
 };

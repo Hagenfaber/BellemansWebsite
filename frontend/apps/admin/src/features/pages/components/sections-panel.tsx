@@ -51,14 +51,14 @@ export const SectionsPanel = ({ document, model, dispatch, undo, expanded, onExp
     };
 
     return (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-primary">{PAGES_TEXT.sections.heading}</h2>
                 <TranslateEmptyFieldsButton collectJobs={collectJobs} />
             </div>
             {sections.length === 0 && <p className="text-sm text-muted-foreground">{PAGES_TEXT.sections.empty}</p>}
             <SortableList ids={sections.map((section) => section.id)} labelOf={labelOf} onMove={actions.move}>
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 gap-2">
                     {sections.map((section, index) => (
                         <SectionCard
                             key={section.id}

@@ -7,6 +7,7 @@ import type { PreviewDevice } from '../utils/builder-search';
 import { PAGES_TEXT } from '../utils/pages-text';
 import { buildPreviewUrl, PREVIEW_WIDTHS, previewScale } from '../utils/preview';
 import { websiteOrigin } from '../utils/preview-messages';
+import { focusMessage, refreshMessage } from '../utils/preview-readiness';
 import { PreviewToolbar } from './preview-toolbar';
 
 type PreviewPaneProps = {
@@ -37,17 +38,21 @@ export const PreviewPane = (props: PreviewPaneProps) => {
     const src = token.data ? buildPreviewUrl(websiteUrl, token.data.token, path) : undefined;
     const deviceWidth = PREVIEW_WIDTHS[device];
     const scale = previewScale(width, deviceWidth);
-    const { ready, send, reset } = channel;
+    const { ready, send, notify } = channel;
+
+    useEffect(() => notify('sourceChanged'), [src, notify]);
 
     useEffect(() => {
-        if (ready && refreshKey) {
-            send({ type: 'brickhouse:preview:refresh' });
+        const message = refreshMessage(ready, refreshKey);
+        if (message) {
+            send(message);
         }
     }, [ready, refreshKey, send]);
 
     useEffect(() => {
-        if (ready && focusSectionId) {
-            send({ type: 'brickhouse:preview:focus', sectionId: focusSectionId });
+        const message = focusMessage(ready, focusSectionId);
+        if (message) {
+            send(message);
         }
     }, [ready, focusSectionId, send]);
 
@@ -69,7 +74,7 @@ export const PreviewPane = (props: PreviewPaneProps) => {
                         key={src}
                         src={src}
                         title={PAGES_TEXT.preview.frameTitle}
-                        onLoad={reset}
+                        onLoad={() => notify('frameLoaded')}
                         className="absolute top-0 left-1/2 origin-top border-0 bg-white"
                         style={{
                             width: deviceWidth,
