@@ -1,0 +1,2 @@
+# A site's secrets never enter the repository (docs/new-site.md, "Secrets").
+*/secrets.env

@@ -1,0 +1,10 @@
+{
+  "languages": [
+    {
+      "code": "nl",
+      "name": "Nederlands",
+      "isDefault": true,
+      "isPublished": true
+    }
+  ]
+}

@@ -1,0 +1,1742 @@
+{
+  "globals": {
+    "values": {
+      "primaryColor": "#264038",
+      "accentColor": "#7DF7B5",
+      "accentHoverColor": "#FCF2CF",
+      "surfaceColor": "#E7EFED",
+      "textColor": "#264038",
+      "mutedColor": "#BDC5C3",
+      "headingFont": "system-sans",
+      "bodyFont": "system-sans",
+      "radius": 8,
+      "logo": {
+        "nl": {
+          "mediaId": "6f3e2032-e7d6-5f7a-9c46-e0558afc1881",
+          "alt": "build-your-edge"
+        },
+        "en": {
+          "mediaId": "6f3e2032-e7d6-5f7a-9c46-e0558afc1881",
+          "alt": "Build your edge logo"
+        }
+      },
+      "favicon": {
+        "nl": {
+          "mediaId": "ce211fd8-2f85-5d78-9c95-7eacd7063b7f",
+          "alt": "Build your edge — Sport- en prestatiepsychologie"
+        },
+        "en": {
+          "mediaId": "ce211fd8-2f85-5d78-9c95-7eacd7063b7f",
+          "alt": "Build your edge — Sport and performance psychology"
+        }
+      },
+      "patternImage": {
+        "nl": {
+          "mediaId": "48c3bc30-dca3-54fb-973b-39b465d1bb7c",
+          "alt": ""
+        },
+        "en": {
+          "mediaId": "48c3bc30-dca3-54fb-973b-39b465d1bb7c",
+          "alt": ""
+        }
+      },
+      "siteName": {
+        "nl": "Build your edge",
+        "en": "Build your edge"
+      },
+      "organizationType": "ProfessionalService",
+      "organizationDescription": {
+        "nl": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+        "en": "Professional guidance based on sport and performance psychology"
+      },
+      "sameAs": [
+        {
+          "id": "e7aaf083-941d-58a1-8e08-441a0271eba5",
+          "values": {
+            "url": "https://www.instagram.com/buildyouredge_/"
+          }
+        },
+        {
+          "id": "fd6f7961-ee49-521c-8580-a187965277b8",
+          "values": {
+            "url": "https://www.linkedin.com/company/build-your-edge/"
+          }
+        }
+      ],
+      "locations": [
+        {
+          "id": "037803e7-5510-5c41-9701-976be6bdd0c3",
+          "values": {
+            "streetAddress": "Laar 35",
+            "postalCode": "2010",
+            "locality": "Ekeren",
+            "region": "Fl",
+            "country": "BE",
+            "latitude": 51.268962,
+            "longitude": 4.441939,
+            "mapUrl": "https://www.google.com/maps/place/Laar+36,+2180+Antwerpen",
+            "openingHours": "Mo-Fr 09:00-20:00"
+          }
+        },
+        {
+          "id": "cd25c464-445f-58ba-bc54-c0eaf68b7437",
+          "values": {
+            "streetAddress": "Peperstraat 30",
+            "postalCode": "3071",
+            "locality": "Erps-Kwerps",
+            "region": "FL",
+            "country": "BE",
+            "latitude": 50.90449,
+            "longitude": 4.555323,
+            "mapUrl": "https://www.google.com/maps/place/Peperstraat+30,+3071+Kortenberg",
+            "openingHours": "Mo-Fr 09:00-20:00"
+          }
+        }
+      ],
+      "contactEmail": "dieter.bellemans@buildyouredge.be",
+      "contactPhone": "+32 494 82 18 17",
+      "contactLocations": {
+        "nl": "Laar 36, **Ekeren (Antwerpen)**\n\nPeperstraat 30, **3071 Erps-Kwerps (Vlaams-Brabant)**",
+        "en": "Laar 36, **Ekeren (Antwerpen)**\n\nPeperstraat 30, **3071 Erps-Kwerps (Vlaams-Brabant)**"
+      },
+      "openingHours": {
+        "nl": "Ma-Vr: 9:00 - 20:00",
+        "en": "Mon-Fri: 9:00 - 20:00"
+      },
+      "menuCloseLabel": {
+        "nl": "Close",
+        "en": "Close menu"
+      },
+      "languageSwitcherLabel": {
+        "nl": "Taal kiezen",
+        "en": "Choose language"
+      },
+      "footerTagline": {
+        "nl": "Mentale training voor topprestaties",
+        "en": "Mental training for peak performance"
+      },
+      "footerCopyright": {
+        "nl": "© 2025 Sportpsychologie in Antwerpen en Vlaams-Brabant. Alle rechten voorbehouden.",
+        "en": "© 2025 Sport psychology in Antwerp and Flemish Brabant. All rights reserved."
+      },
+      "notFoundTitle": {
+        "nl": "Pagina niet gevonden",
+        "en": "Page not found"
+      },
+      "notFoundDescription": {
+        "nl": "De pagina die je zoekt bestaat niet of is verplaatst.",
+        "en": "The page you are looking for does not exist or has been moved."
+      },
+      "notFoundBackHome": {
+        "nl": "Terug naar de homepagina",
+        "en": "Back to the home page"
+      },
+      "ogLocale": {
+        "nl": "nl_NL",
+        "en": "en_GB"
+      },
+      "ogImage": {
+        "nl": {
+          "mediaId": "ce211fd8-2f85-5d78-9c95-7eacd7063b7f",
+          "alt": "Build your edge — Sport- en prestatiepsychologie"
+        },
+        "en": {
+          "mediaId": "ce211fd8-2f85-5d78-9c95-7eacd7063b7f",
+          "alt": "Build your edge — Sport and performance psychology"
+        }
+      },
+      "googleSiteVerification": "LPJ618HqVuov6cusBLXzYkK2HcZk8Hh8GRsgUKh8cB0",
+      "googleAnalyticsId": "G-TVTF4SWG7Y",
+      "llmsPagesTitle": {
+        "nl": "Pagina's",
+        "en": "Pages"
+      },
+      "llmsLanguagesTitle": {
+        "nl": "Talen",
+        "en": "Languages"
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "fca66f4b-e1e9-58fc-8aaa-a0fc323b73ef",
+      "isHome": true,
+      "sortOrder": 0,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": {
+            "slug": "",
+            "navigationLabel": "Aanbod individuele atleten",
+            "metaTitle": "Build your edge - aanbod Individuele atleten",
+            "metaDescription": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          },
+          "en": {
+            "slug": "",
+            "navigationLabel": "For individual athletes",
+            "metaTitle": "Build your edge - Services for individual athletes",
+            "metaDescription": "Professional guidance based on sport and performance psychology",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "ad0b9b3c-9b2e-5cec-8a02-9908097ab0af",
+            "type": "videoHero",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Word mentaal onverslaanbaar",
+                "en": "Become mentally unbeatable"
+              },
+              "subtitle": {
+                "nl": "Je voorsprong start hier",
+                "en": "Your edge starts here"
+              },
+              "description": {
+                "nl": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+                "en": "Professional guidance based on sport and performance psychology"
+              },
+              "callToAction": {
+                "nl": {
+                  "label": "Neem contact op",
+                  "target": {
+                    "kind": "page",
+                    "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                  }
+                },
+                "en": {
+                  "label": "Get in touch",
+                  "target": {
+                    "kind": "page",
+                    "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                  }
+                }
+              },
+              "videos": [
+                {
+                  "id": "d9eba690-28c2-5205-85ca-956628f2eb9a",
+                  "values": {
+                    "video": {
+                      "mediaId": "d969c67c-0229-5cc7-ae02-8f6983bc45fd"
+                    }
+                  }
+                },
+                {
+                  "id": "46d81a90-bde7-52c0-a4de-a81a7bd5d29b",
+                  "values": {
+                    "video": {
+                      "mediaId": "ad4fa64d-2843-5142-a52d-fefde6e8d431"
+                    }
+                  }
+                },
+                {
+                  "id": "2553520b-19ce-5815-8488-f82c75d008a1",
+                  "values": {
+                    "video": {
+                      "mediaId": "8de0972c-05ea-5749-895c-1112a0aedff6"
+                    }
+                  }
+                },
+                {
+                  "id": "f77e46e9-d2ee-50e1-be3f-900fb231fd73",
+                  "values": {
+                    "video": {
+                      "mediaId": "dfa3bc20-15e9-5fa8-8500-9179a34378e4"
+                    }
+                  }
+                },
+                {
+                  "id": "401f2113-75cb-5ab7-aa8e-3643c370e460",
+                  "values": {
+                    "video": {
+                      "mediaId": "b504c0b2-45ac-5551-9157-45392e07bafd"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "bb1daa5d-bfeb-50a4-9555-72d38acc1ebc",
+            "type": "cardGrid",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Door middel van bewezen strategieën uit de (sport)psychologie help ik alle types atleten:",
+                "en": "Using proven strategies from (sport) psychology, I help athletes of all kinds with:"
+              },
+              "columns": "4",
+              "cardStyle": "surface",
+              "alignment": "iconCenter",
+              "items": [
+                {
+                  "id": "a8778229-d25b-56fa-babc-c9db013f7cf9",
+                  "values": {
+                    "icon": "target",
+                    "title": {
+                      "nl": "Presteren onder druk",
+                      "en": "Performing under pressure"
+                    },
+                    "description": {
+                      "nl": "Blijf kalm en gefocust op beslissende momenten",
+                      "en": "Stay calm and focused in decisive moments"
+                    }
+                  }
+                },
+                {
+                  "id": "6340b6b1-2615-55c4-a3d1-130c0e9c449b",
+                  "values": {
+                    "icon": "zap",
+                    "title": {
+                      "nl": "Blokkades en onzekerheid doorbreken",
+                      "en": "Breaking through mental blocks and self-doubt"
+                    },
+                    "description": {
+                      "nl": "Zodat je traint én presteert op het hoogste niveau",
+                      "en": "So you can both train and perform at the highest level"
+                    }
+                  }
+                },
+                {
+                  "id": "cc3a137f-4690-5b23-9268-8f496e5814fb",
+                  "values": {
+                    "icon": "brain",
+                    "title": {
+                      "nl": "Angst en stress omzetten in kracht",
+                      "en": "Turning anxiety and stress into strength"
+                    },
+                    "description": {
+                      "nl": "Overwin je angsten en leer hoe je spanning gebruikt als brandstof",
+                      "en": "Overcome your fears and learn to use tension as fuel"
+                    }
+                  }
+                },
+                {
+                  "id": "8193741b-c7f2-5fb9-9296-5f127e8b21ea",
+                  "values": {
+                    "icon": "trophy",
+                    "title": {
+                      "nl": "Een winnaarsmentaliteit ontwikkelen",
+                      "en": "Developing a winning mindset"
+                    },
+                    "description": {
+                      "nl": "Niet alleen denken als een kampioen, maar er ook naar handelen",
+                      "en": "Not just thinking like a champion, but acting like one too"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "c5b7c371-9548-5b82-b5b0-4b6f74906b19",
+            "type": "imageCard",
+            "hidden": false,
+            "values": {
+              "image": {
+                "nl": {
+                  "mediaId": "d96ee581-8cbf-53c6-825a-41c741f3131a",
+                  "alt": "strong-man"
+                },
+                "en": {
+                  "mediaId": "d96ee581-8cbf-53c6-825a-41c741f3131a",
+                  "alt": "Strong man"
+                }
+              },
+              "title": {
+                "nl": "Wat kun je verwachten?",
+                "en": "What can you expect?"
+              },
+              "quote": {
+                "nl": "\"Mentale kracht is niet aangeboren – het is aangeleerd. En jij kunt het meester worden.\"",
+                "en": "\"Mental strength is not innate – it is learned. And you can master it.\""
+              },
+              "items": [
+                {
+                  "id": "d528f030-bfad-5a2e-b738-6286b44186ed",
+                  "values": {
+                    "text": {
+                      "nl": "Individuele begeleiding – Geen standaardadvies, maar mentale strategieën op maat voor jouw sport, uitdagingen en doelen",
+                      "en": "One-to-one guidance – No generic advice, but mental strategies tailored to your sport, challenges and goals"
+                    }
+                  }
+                },
+                {
+                  "id": "c53e1ca0-8650-54da-9a7f-6e479e6c8602",
+                  "values": {
+                    "text": {
+                      "nl": "Direct toepasbare technieken – Praktische tools die je meteen kan gebruiken in training en competitie",
+                      "en": "Techniques you can apply straight away – Practical tools you can use immediately in training and competition"
+                    }
+                  }
+                },
+                {
+                  "id": "f535b19a-3752-5e11-8712-a8ab0f629e2f",
+                  "values": {
+                    "text": {
+                      "nl": "Meetbare vooruitgang – Een gestructureerd traject waarbij we je mentale kracht stap voor stap opbouwen",
+                      "en": "Measurable progress – A structured programme in which we build your mental strength step by step"
+                    }
+                  }
+                },
+                {
+                  "id": "daa56d20-0fe6-553f-9ce9-46468f6655d5",
+                  "values": {
+                    "text": {
+                      "nl": "Topsportmentaliteit – Leren denken en handelen als de absolute top in jouw discipline",
+                      "en": "An elite-sport mindset – Learning to think and act like the very best in your discipline"
+                    }
+                  }
+                }
+              ],
+              "bulletImage": {
+                "nl": {
+                  "mediaId": "e5bda732-670f-50d1-ba0e-11ab282496f2",
+                  "alt": "Backsteen"
+                },
+                "en": {
+                  "mediaId": "e5bda732-670f-50d1-ba0e-11ab282496f2",
+                  "alt": "Brick"
+                }
+              },
+              "body": {
+                "nl": "Individuele sessies kunnen zowel digitaal als ter plaatse in de praktijk plaatsvinden - afhankelijk van jouw voorkeur en beschikbaarheid. Dit biedt flexibiliteit, zodat we altijd een oplossing kunnen vinden die past in jouw schema en situatie. Of je nu vanuit huis, hier in de praktijk  of onderweg sessies wenst te houden, het is allemaal mogelijk. De sessies duren een volledig uur en worden in rekening gebracht tegen **72 EUR**. Gesprekken in de praktijk kunnen zowel in **Ekeren (Antwerpen)** als in **Erps-Kwerps (Vlaams-Brabant)**.",
+                "en": "Individual sessions can take place online or in person at the practice, depending on your preference and availability. This offers flexibility, so we can always find a solution that fits your schedule and situation. Whether you would like to have your sessions at home, here at the practice or on the go, it is all possible. Sessions last a full hour and cost **€72**. In-person sessions can take place in both **Ekeren (Antwerp)** and **Erps-Kwerps (Flemish Brabant)**."
+              }
+            }
+          },
+          {
+            "id": "21b85333-efea-51d0-9b82-3b1f1035608c",
+            "type": "checkList",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Dit is geen 'motivatiepraat' – dit is sportpsychologie op wetenschappelijke basis",
+                "en": "This is not 'motivational talk' – this is science-based sport psychology"
+              },
+              "intro": {
+                "nl": "In de topsport telt elk detail. Je fysieke training wordt tot in de puntjes geoptimaliseerd – waarom zou je dat niet doen met je mentale training? Mijn aanpak is niet gebaseerd op vage theorieën of standaard 'mental coaching', maar op wetenschap en bewezen methodes uit de prestatie- en sportpsychologie.",
+                "en": "In elite sport, every detail counts. Your physical training is optimised down to the last detail – so why not do the same with your mental training? My approach is not based on vague theories or standard 'mental coaching', but on science and proven methods from performance and sport psychology."
+              },
+              "items": [
+                {
+                  "id": "e48ff047-88cb-59f7-bb7c-0cb020900c21",
+                  "values": {
+                    "text": {
+                      "nl": "Mentale training met impact – Strategieën die niet alleen in een lab bewezen zijn, maar ook in de praktijk werken bij topatleten.",
+                      "en": "Mental training with impact – Strategies that are not only proven in the lab, but also work in practice for elite athletes."
+                    }
+                  }
+                },
+                {
+                  "id": "680ec308-40bf-56db-a523-706ecc620bc5",
+                  "values": {
+                    "text": {
+                      "nl": "Wetenschappelijk onderbouwde technieken – Gebaseerd op neuropsychologie, prestatiepsychologie en de principes van doelgerichte training.",
+                      "en": "Evidence-based techniques – Grounded in neuropsychology, performance psychology and the principles of goal-directed training."
+                    }
+                  }
+                },
+                {
+                  "id": "ba6e0b42-dbfa-5f39-9fb6-c53a2f331342",
+                  "values": {
+                    "text": {
+                      "nl": "Van mindset tot focus en veerkracht – Alles wat je nodig hebt om onder druk te presteren, met de precisie van een Olympische voorbereiding.",
+                      "en": "From mindset to focus and resilience – Everything you need to perform under pressure, with the precision of an Olympic preparation."
+                    }
+                  }
+                }
+              ],
+              "conclusion": {
+                "nl": "Jouw mentale kracht wordt niet aan het toeval overgelaten. Dit is een systematische, data-gedreven aanpak waarmee je mentaal sterker wordt en topprestaties levert wanneer het telt.",
+                "en": "Your mental strength is not left to chance. This is a systematic, data-driven approach that makes you mentally stronger and helps you deliver peak performance when it counts."
+              }
+            }
+          },
+          {
+            "id": "4c27e2b0-600e-54b1-b1c5-649c7a9e5219",
+            "type": "callToAction",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Ben je geïnteresseerd of heb je vragen over een van de volgende topics?",
+                "en": "Interested, or do you have questions about any of the following topics?"
+              },
+              "topics": [
+                {
+                  "id": "477f50be-ca33-56e3-a041-ef13a31c5db3",
+                  "values": {
+                    "text": {
+                      "nl": "Mentale coaching",
+                      "en": "Mental coaching"
+                    }
+                  }
+                },
+                {
+                  "id": "bf2970b3-9cae-52cd-affb-b0859cab9984",
+                  "values": {
+                    "text": {
+                      "nl": "Topsport",
+                      "en": "Elite sport"
+                    }
+                  }
+                },
+                {
+                  "id": "83b010ee-2080-5e15-b385-7c68c96f39ba",
+                  "values": {
+                    "text": {
+                      "nl": "Faalangst",
+                      "en": "Fear of failure"
+                    }
+                  }
+                },
+                {
+                  "id": "871b545f-7d59-5d86-97af-795413042e32",
+                  "values": {
+                    "text": {
+                      "nl": "Prestatiedruk",
+                      "en": "Performance pressure"
+                    }
+                  }
+                },
+                {
+                  "id": "06b40530-93c9-547b-8f18-30bb254f4523",
+                  "values": {
+                    "text": {
+                      "nl": "Zelfvertrouwen",
+                      "en": "Self-confidence"
+                    }
+                  }
+                },
+                {
+                  "id": "3c4f10a6-e8a3-5934-a4e3-68ad6ec056e9",
+                  "values": {
+                    "text": {
+                      "nl": "Omgaan met blessures",
+                      "en": "Coping with injuries"
+                    }
+                  }
+                },
+                {
+                  "id": "1e708300-9e6c-5212-a648-7bf09b7ba913",
+                  "values": {
+                    "text": {
+                      "nl": "Tegenslagen omkeren",
+                      "en": "Turning setbacks around"
+                    }
+                  }
+                },
+                {
+                  "id": "cd514bcf-f8a7-547a-93ec-bd517b4a3bfe",
+                  "values": {
+                    "text": {
+                      "nl": "Concentratie",
+                      "en": "Concentration"
+                    }
+                  }
+                },
+                {
+                  "id": "9a6a3c44-5bf1-5d0c-ae62-204bfb6a9514",
+                  "values": {
+                    "text": {
+                      "nl": "Focus",
+                      "en": "Focus"
+                    }
+                  }
+                },
+                {
+                  "id": "4386a414-fa5b-58d1-bb3c-94cc315dbd92",
+                  "values": {
+                    "text": {
+                      "nl": "Werkbalans",
+                      "en": "Balancing work"
+                    }
+                  }
+                },
+                {
+                  "id": "7f4fdb34-7a58-57cd-93ff-4d09e6a47a82",
+                  "values": {
+                    "text": {
+                      "nl": "Schoolbalans",
+                      "en": "Balancing school"
+                    }
+                  }
+                },
+                {
+                  "id": "404df9e6-5f93-5bbb-9ac4-6ffed4d1129c",
+                  "values": {
+                    "text": {
+                      "nl": "Sportbalans",
+                      "en": "Balancing sport"
+                    }
+                  }
+                },
+                {
+                  "id": "f0e81268-c855-56c5-9d94-88fae6bd9279",
+                  "values": {
+                    "text": {
+                      "nl": "Omgaan met emoties",
+                      "en": "Dealing with emotions"
+                    }
+                  }
+                },
+                {
+                  "id": "2026475f-50f8-56f2-9564-97f852998e3c",
+                  "values": {
+                    "text": {
+                      "nl": "Sport therapie",
+                      "en": "Sports therapy"
+                    }
+                  }
+                }
+              ],
+              "links": [
+                {
+                  "id": "a4f8d673-56f3-54af-a606-eb4427a8860a",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Lees meer",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f"
+                        }
+                      },
+                      "en": {
+                        "label": "Read more",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "0912fab5-9149-5b80-b33e-101d53df5079",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Neem contact op",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                        }
+                      },
+                      "en": {
+                        "label": "Get in touch",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "aee8eb50-30f3-5827-9df9-9cb377f74b05",
+      "isHome": false,
+      "sortOrder": 1,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": {
+            "slug": "teams",
+            "navigationLabel": "Aanbod teams en federaties",
+            "metaTitle": "Build your edge - Teams",
+            "metaDescription": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          },
+          "en": {
+            "slug": "teams",
+            "navigationLabel": "For teams and federations",
+            "metaTitle": "Build your edge - Teams",
+            "metaDescription": "Professional guidance based on sport and performance psychology",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "2a6bbea7-f424-5ea5-b74f-70c7fd65030a",
+            "type": "videoHero",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Mentale kracht is de nieuwe concurrentievoorsprong",
+                "en": "Mental strength is the new competitive edge"
+              },
+              "description": {
+                "nl": "Succesvolle teams begrijpen: techniek, tactiek en fysieke training brengen je ver. Maar al te vaak maakt mentale kracht en teamcohesie het verschil tussen winnen en verliezen. Ontdek hoe gerichte sportpsychologische begeleiding het verschil kan maken.",
+                "en": "Successful teams understand: technique, tactics and physical training take you a long way. But all too often, mental strength and team cohesion make the difference between winning and losing. Discover how targeted sport psychology support can make the difference."
+              },
+              "callToAction": {
+                "nl": {
+                  "label": "Neem contact op",
+                  "target": {
+                    "kind": "page",
+                    "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                  }
+                },
+                "en": {
+                  "label": "Get in touch",
+                  "target": {
+                    "kind": "page",
+                    "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                  }
+                }
+              },
+              "videos": [
+                {
+                  "id": "01847f4c-c72d-551b-b421-ca01aadfd412",
+                  "values": {
+                    "video": {
+                      "mediaId": "a7fc422c-c8a5-5979-82a6-86775b8c386c"
+                    }
+                  }
+                },
+                {
+                  "id": "81485db1-6b7c-5a66-860f-6091891d88c7",
+                  "values": {
+                    "video": {
+                      "mediaId": "0b2688c9-64bd-54a0-9d3b-aebd58cefeda"
+                    }
+                  }
+                },
+                {
+                  "id": "6b7f75b9-56d8-5ce9-b772-545a2a3ec3bd",
+                  "values": {
+                    "video": {
+                      "mediaId": "a09e4b9e-d731-5fd3-8c66-35438c0f1c40"
+                    }
+                  }
+                },
+                {
+                  "id": "ab44a2a2-f497-509b-88e6-471cde0a8584",
+                  "values": {
+                    "video": {
+                      "mediaId": "b90eab04-7eff-58c3-a1ba-b1bfbb5c9777"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "67512bb5-aa1f-5658-ba64-a292c2a6f448",
+            "type": "cardGrid",
+            "hidden": false,
+            "values": {
+              "background": "surface",
+              "title": {
+                "nl": "Waarom slimme teams investeren in mentale begeleiding",
+                "en": "Why smart teams invest in mental support"
+              },
+              "columns": "3",
+              "cardStyle": "white",
+              "alignment": "center",
+              "items": [
+                {
+                  "id": "49c77c68-c2f3-5bf1-9b8d-f6a522dc719e",
+                  "values": {
+                    "icon": "chart-no-axes-column-increasing",
+                    "title": {
+                      "nl": "Verbeterde prestaties",
+                      "en": "Improved performance"
+                    },
+                    "description": {
+                      "nl": "Clubs die mentale training implementeren, presteren tot 30% beter onder druk",
+                      "en": "Clubs that implement mental training perform up to 30% better under pressure"
+                    },
+                    "source": {
+                      "nl": "(Journal of Applied Sport Psychology)",
+                      "en": "(Journal of Applied Sport Psychology)"
+                    }
+                  }
+                },
+                {
+                  "id": "e93f0bcb-d946-537c-930b-60b9e098dd71",
+                  "values": {
+                    "icon": "refresh-ccw",
+                    "title": {
+                      "nl": "Sneller herstel",
+                      "en": "Faster recovery"
+                    },
+                    "description": {
+                      "nl": "Mentale veerkracht verlaagt blessures en versnelt herstel",
+                      "en": "Mental resilience reduces injuries and speeds up recovery"
+                    },
+                    "source": {
+                      "nl": "(Frontiers in Psychology, 2023)",
+                      "en": "(Frontiers in Psychology, 2023)"
+                    }
+                  }
+                },
+                {
+                  "id": "db8f81e5-27ba-5df8-ba6d-20b4da962fa1",
+                  "values": {
+                    "icon": "trophy",
+                    "title": {
+                      "nl": "Hogere win-ratio",
+                      "en": "Higher win rate"
+                    },
+                    "description": {
+                      "nl": "Teams met sterke mentale programma's hebben een hogere win-ratio en stabielere prestaties",
+                      "en": "Teams with strong mental programmes have a higher win rate and more consistent performance"
+                    },
+                    "source": {
+                      "nl": "(Gebaseerd op analyses bij eliteclubs in de NBA, Premier League en Olympische teams)",
+                      "en": "(Based on analyses of elite clubs in the NBA, the Premier League and Olympic teams)"
+                    }
+                  }
+                }
+              ],
+              "conclusion": {
+                "nl": "De concurrentie werkt al met prestatiepsychologen. Zorg dat jouw team niet achterblijft.",
+                "en": "Your competitors already work with performance psychologists. Make sure your team does not fall behind."
+              }
+            }
+          },
+          {
+            "id": "bfb17ab1-3582-520c-8f5d-3b7186f02fc8",
+            "type": "cardGrid",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Als gecertificeerd sportpsycholoog help ik sportclubs, federaties en teams met:",
+                "en": "As a certified sport psychologist, I help sports clubs, federations and teams with:"
+              },
+              "columns": "4",
+              "cardStyle": "surface",
+              "alignment": "iconCenter",
+              "items": [
+                {
+                  "id": "3fda0d97-9ee3-5fa6-8cf9-c2aa4ed7d317",
+                  "values": {
+                    "icon": "target",
+                    "title": {
+                      "nl": "Optimale prestaties onder druk",
+                      "en": "Optimal performance under pressure"
+                    },
+                    "description": {
+                      "nl": "Geen mentale inzinkingen op cruciale momenten",
+                      "en": "No mental lapses at crucial moments"
+                    }
+                  }
+                },
+                {
+                  "id": "97c6f883-504e-591f-b014-1fd0b6c1c211",
+                  "values": {
+                    "icon": "zap",
+                    "title": {
+                      "nl": "Opzetten van een veerkrachtige, winnende teamcultuur",
+                      "en": "Building a resilient, winning team culture"
+                    },
+                    "description": {
+                      "nl": "Omgaan met tegenslagen en zo constant mogelijk presteren op het hoogste niveau",
+                      "en": "Handling setbacks and performing as consistently as possible at the highest level"
+                    }
+                  }
+                },
+                {
+                  "id": "03d862f6-c96f-5f49-acea-0bba434539a0",
+                  "values": {
+                    "icon": "brain",
+                    "title": {
+                      "nl": "Implementeren van systematische mentale training",
+                      "en": "Implementing systematic mental training"
+                    },
+                    "description": {
+                      "nl": "Meetbare progressie in focus, motivatie en mentale weerbaarheid",
+                      "en": "Measurable progress in focus, motivation and mental toughness"
+                    }
+                  }
+                },
+                {
+                  "id": "b769bf65-c28b-5d64-8f1e-1f9c5747c196",
+                  "values": {
+                    "icon": "trophy",
+                    "title": {
+                      "nl": "Toepassen van de nieuwste inzichten",
+                      "en": "Applying the latest insights"
+                    },
+                    "description": {
+                      "nl": "Van neurotraining tot biofeedback en prestatiegerichte mindset-strategieën",
+                      "en": "From neurotraining to biofeedback and performance-focused mindset strategies"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "bc49d6d7-d976-5f88-be5b-e226774d8362",
+            "type": "imageList",
+            "hidden": false,
+            "values": {
+              "variant": "steps",
+              "image": {
+                "nl": {
+                  "mediaId": "2b57dbfc-2d2d-5150-b6f4-82c00fc0455c",
+                  "alt": "lopende dames"
+                },
+                "en": {
+                  "mediaId": "2b57dbfc-2d2d-5150-b6f4-82c00fc0455c",
+                  "alt": "Women running"
+                }
+              },
+              "imagePosition": "left",
+              "title": {
+                "nl": "Hoe werkt onze samenwerking?",
+                "en": "How do we work together?"
+              },
+              "items": [
+                {
+                  "id": "90e61cc2-6d47-59cb-a8bc-0c83bde8b3e6",
+                  "values": {
+                    "text": {
+                      "nl": "Intakegesprek om de noden en behoeftes in kaart te brengen. Ik werk altijd op maat van het team of de federatie. ",
+                      "en": "An intake meeting to map out your needs and requirements. I always tailor my work to the team or federation."
+                    }
+                  }
+                },
+                {
+                  "id": "a4bb8efb-fb3c-5d1e-a98d-9cc6b86060b0",
+                  "values": {
+                    "text": {
+                      "nl": "Eventueel een additionele analyse van de huidige teamdynamiek, individuele sterktes en aandachtspunten & mentale kracht. Sterktes en groeipunten worden in kaart gebracht met wetenschappelijk gevalideerde methodes. De groeipunten worden omgezet naar een concreet stappenplan zodat we ze gericht kunnen aanpakken.",
+                      "en": "If desired, an additional analysis of the current team dynamics, individual strengths and points of attention & mental strength. Strengths and areas for growth are mapped using scientifically validated methods. The areas for growth are turned into a concrete action plan, so that we can address them in a targeted way."
+                    }
+                  }
+                },
+                {
+                  "id": "6c9dd638-5e49-5e0e-abe2-ef4b6da5a292",
+                  "values": {
+                    "text": {
+                      "nl": "Continue begeleiding doorheen het seizoen, gefocust op de wensen/noden van het team of de federatie. Hierbij werk ik met op maat gemaakte prestatieprogramma’s om vooruitgang ook meetbaar te maken.",
+                      "en": "Ongoing support throughout the season, focused on the wishes and needs of the team or federation. I work with tailor-made performance programmes, so that progress can be measured as well."
+                    }
+                  }
+                },
+                {
+                  "id": "bf29534e-a71f-535f-b207-3639fbd490b8",
+                  "values": {
+                    "text": {
+                      "nl": "Implementatie & opzetten van een cultuur van doorlopende optimalisatie (continuous improvement) – aandacht voor mentale training wordt een vast onderdeel van de prestatiecultuur, ook wanneer de sportpsychologische begeleiding verdwijnt.",
+                      "en": "Implementing and building a culture of continuous improvement – attention to mental training becomes a permanent part of the performance culture, even after the sport psychology support has ended."
+                    }
+                  }
+                }
+              ],
+              "conclusion": {
+                "nl": "🏆 Resultaat: een team dat niet alleen fysiek, maar ook mentaal onverslaanbaar wordt.",
+                "en": "🏆 Result: a team that becomes unbeatable not only physically, but also mentally."
+              },
+              "note": {
+                "nl": "Prijs op aanvraag.",
+                "en": "Price on request."
+              }
+            }
+          },
+          {
+            "id": "2b877fac-1703-5ca3-9dc0-0624cb15ad61",
+            "type": "cardGrid",
+            "hidden": false,
+            "values": {
+              "background": "pattern",
+              "title": {
+                "nl": "Niet alleen theorie, wel toegepaste sportpsychologie op topniveau",
+                "en": "Not just theory, but applied sport psychology at the highest level"
+              },
+              "columns": "2",
+              "cardStyle": "glow",
+              "alignment": "start",
+              "items": [
+                {
+                  "id": "be2521b7-e2a1-50cd-92bd-9b22b719cd49",
+                  "values": {
+                    "icon": "database",
+                    "title": {
+                      "nl": "Data-gedreven prestatiepsychologie",
+                      "en": "Data-driven performance psychology"
+                    },
+                    "description": {
+                      "nl": "Ik combineer mentale training met objectieve metingen zoals cognitieve tests, psychofysiologische analyses en biofeedback. Dit maakt mentale progressie net zo meetbaar als fysieke vooruitgang.",
+                      "en": "I combine mental training with objective measurements such as cognitive tests, psychophysiological analyses and biofeedback. This makes mental progress just as measurable as physical progress."
+                    }
+                  }
+                },
+                {
+                  "id": "d4617c62-d405-51e4-b77f-db7375a5592c",
+                  "values": {
+                    "icon": "brain",
+                    "title": {
+                      "nl": "Mentale veerkracht en wedstrijdmentaliteit versterken",
+                      "en": "Strengthening mental resilience and a competitive mindset"
+                    },
+                    "description": {
+                      "nl": "Gebaseerd op de nieuwste inzichten in neuroplasticiteit en stressregulatie, zodat atleten mentaal voorbereid zijn op elk scenario.",
+                      "en": "Based on the latest insights into neuroplasticity and stress regulation, so that athletes are mentally prepared for every scenario."
+                    }
+                  }
+                },
+                {
+                  "id": "238179cc-588e-549a-99fa-27e6d4cd1cee",
+                  "values": {
+                    "icon": "users",
+                    "title": {
+                      "nl": "Teamcohesie en leiderschap optimaliseren",
+                      "en": "Optimising team cohesion and leadership"
+                    },
+                    "description": {
+                      "nl": "Ik pas bewezen strategieën toe uit de elite-sport (zoals 'shared mental models' en 'collective efficacy') om teamdynamiek en samenwerking te verbeteren.",
+                      "en": "I apply proven strategies from elite sport (such as 'shared mental models' and 'collective efficacy') to improve team dynamics and cooperation."
+                    }
+                  }
+                },
+                {
+                  "id": "8730e5fb-1872-5fd3-b402-9afeaf72278c",
+                  "values": {
+                    "icon": "zap",
+                    "title": {
+                      "nl": "Focus en flow onder druk",
+                      "en": "Focus and flow under pressure"
+                    },
+                    "description": {
+                      "nl": "Leer hoe je atleten systematisch in de optimale prestatiestatus brengt met wetenschappelijk onderbouwde technieken (o.a. attentiecontrole en ademhalingsregulatie).",
+                      "en": "Learn how to systematically bring athletes into their optimal performance state with evidence-based techniques (including attention control and breathing regulation)."
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "bedc0cf0-374a-5890-a7ff-fd14e2c576cd",
+            "type": "callToAction",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Klaar om jouw team mentaal onverslaanbaar te maken?",
+                "en": "Ready to make your team mentally unbeatable?"
+              },
+              "description": {
+                "nl": "Neem vandaag nog contact op en ontdek hoe we samen richting een mentaal onverslaanbaar team bouwen.",
+                "en": "Get in touch today and discover how, together, we can build a mentally unbeatable team."
+              },
+              "links": [
+                {
+                  "id": "bed06813-74c8-568d-bdc0-bf522a6472c8",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Lees meer",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f"
+                        }
+                      },
+                      "en": {
+                        "label": "Read more",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "5d019fac-3592-5751-9503-42b6aa4ccfb5",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Neem contact op",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                        }
+                      },
+                      "en": {
+                        "label": "Get in touch",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "d49a851a-fd18-51c5-88fe-f5533f722c93",
+      "isHome": false,
+      "sortOrder": 2,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": {
+            "slug": "contact",
+            "navigationLabel": "Neem contact op",
+            "metaTitle": "Build your edge - Contact",
+            "metaDescription": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          },
+          "en": {
+            "slug": "contact",
+            "navigationLabel": "Get in touch",
+            "metaTitle": "Build your edge - Contact",
+            "metaDescription": "Professional guidance based on sport and performance psychology",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "74e4f35e-8e91-578f-bcbd-9a331cb366d8",
+            "type": "contactDetails",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Neem contact op",
+                "en": "Get in touch"
+              },
+              "pageTitle": true,
+              "description": {
+                "nl": "Heb je vragen of wil je een afspraak maken? Vul het onderstaande formulier in en ik neem zo snel mogelijk contact met je op.",
+                "en": "Do you have questions or would you like to make an appointment? Fill in the form below and I will get back to you as soon as possible."
+              },
+              "emailLabel": {
+                "nl": "Email",
+                "en": "Email"
+              },
+              "phoneLabel": {
+                "nl": "Telefoon",
+                "en": "Phone"
+              },
+              "locationsLabel": {
+                "nl": "Locaties",
+                "en": "Locations"
+              },
+              "hoursLabel": {
+                "nl": "Bereikbaar",
+                "en": "Availability"
+              }
+            }
+          },
+          {
+            "id": "e72088b9-c6d9-5cf4-bb25-b99f13ea4e95",
+            "type": "contactForm",
+            "hidden": false,
+            "values": {
+              "nameLabel": {
+                "nl": "Naam",
+                "en": "Name"
+              },
+              "namePlaceholder": {
+                "nl": "Jouw naam",
+                "en": "Your name"
+              },
+              "emailLabel": {
+                "nl": "Email adres",
+                "en": "Email address"
+              },
+              "emailPlaceholder": {
+                "nl": "voorbeeld@voorbeeld.be",
+                "en": "name@example.com"
+              },
+              "phoneLabel": {
+                "nl": "Telefoon",
+                "en": "Phone"
+              },
+              "phonePlaceholder": {
+                "nl": "+32 412 34 56 78",
+                "en": "+32 412 34 56 78"
+              },
+              "messageLabel": {
+                "nl": "Mededeling",
+                "en": "Message"
+              },
+              "messagePlaceholder": {
+                "nl": "Jouw bericht...",
+                "en": "Your message..."
+              },
+              "requiredFieldsNote": {
+                "nl": "Verplichte velden",
+                "en": "Required fields"
+              },
+              "submitLabel": {
+                "nl": "Verzenden",
+                "en": "Send"
+              },
+              "submittingLabel": {
+                "nl": "Verzenden...",
+                "en": "Sending..."
+              },
+              "successMessage": {
+                "nl": "Bedankt voor je bericht! Ik neem zo snel mogelijk contact met je op.",
+                "en": "Thank you for your message! I will get back to you as soon as possible."
+              },
+              "errorMessage": {
+                "nl": "Er is iets misgegaan bij het verzenden van je bericht. Probeer het later opnieuw.",
+                "en": "Something went wrong while sending your message. Please try again later."
+              },
+              "directContactText": {
+                "nl": "Je kan ook rechtstreeks contact opnemen:",
+                "en": "You can also contact me directly:"
+              },
+              "rateLimitMessage": {
+                "nl": "Je hebt in korte tijd al enkele berichten verstuurd. Probeer het over enkele minuten opnieuw.",
+                "en": "You have already sent several messages in a short time. Please try again in a few minutes."
+              },
+              "nameRequiredError": {
+                "nl": "Vul je naam in.",
+                "en": "Please enter your name."
+              },
+              "nameTooLongError": {
+                "nl": "Je naam mag maximaal 200 tekens lang zijn.",
+                "en": "Your name can be at most 200 characters long."
+              },
+              "emailRequiredError": {
+                "nl": "Vul je e-mailadres in.",
+                "en": "Please enter your email address."
+              },
+              "emailInvalidError": {
+                "nl": "Vul een geldig e-mailadres in.",
+                "en": "Please enter a valid email address."
+              },
+              "emailTooLongError": {
+                "nl": "Je e-mailadres mag maximaal 320 tekens lang zijn.",
+                "en": "Your email address can be at most 320 characters long."
+              },
+              "phoneTooLongError": {
+                "nl": "Je telefoonnummer mag maximaal 50 tekens lang zijn.",
+                "en": "Your phone number can be at most 50 characters long."
+              },
+              "messageRequiredError": {
+                "nl": "Vul je bericht in.",
+                "en": "Please enter your message."
+              },
+              "messageTooLongError": {
+                "nl": "Je bericht mag maximaal 5000 tekens lang zijn.",
+                "en": "Your message can be at most 5000 characters long."
+              },
+              "invalidFieldError": {
+                "nl": "Controleer dit veld.",
+                "en": "Please check this field."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "d85bf165-5aa7-528c-b31d-2ad32cd72cc0",
+      "isHome": false,
+      "sortOrder": 3,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": {
+            "slug": "over",
+            "navigationLabel": "Over",
+            "metaTitle": "Build your edge - Over",
+            "metaDescription": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          },
+          "en": {
+            "slug": "about",
+            "navigationLabel": "About",
+            "metaTitle": "Build your edge - About",
+            "metaDescription": "Professional guidance based on sport and performance psychology",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "04e8e240-f5e3-53d9-a3e1-d636fe677312",
+            "type": "imageHero",
+            "hidden": false,
+            "values": {
+              "layout": "split",
+              "image": {
+                "nl": {
+                  "mediaId": "55b1c939-5a9e-533e-b143-a5030f85357a",
+                  "alt": "dieter-bellemans-al-lopend"
+                },
+                "en": {
+                  "mediaId": "55b1c939-5a9e-533e-b143-a5030f85357a",
+                  "alt": "Dieter Bellemans running"
+                }
+              },
+              "title": {
+                "nl": "Dieter Bellemans, sport- en prestatiepsycholoog",
+                "en": "Dieter Bellemans, sport and performance psychologist"
+              },
+              "body": {
+                "nl": "In de topsport telt elk detail. Je traint je lichaam tot in de perfectie, verfijnt je techniek en optimaliseert je voeding. Maar hoe vaak train je de belangrijkste wapens dat je hebt: je mentale kracht en de manier waarop je denkt en handelt?\n\nAls sportpsycholoog ben ik gepassioneerd om atleten, teams en coaches te helpen om mentaal sterker te worden en te presteren onder druk. Hierbij hanteer ik uitsluitend wetenschappelijk onderbouwde methodes die hun waarde hebben bewezen in zowel de topsport, als het bedrijfsleven.",
+                "en": "In elite sport, every detail counts. You train your body to perfection, refine your technique and optimise your nutrition. But how often do you train the most important weapons you have: your mental strength and the way you think and act?\n\nAs a sport psychologist, I am passionate about helping athletes, teams and coaches become mentally stronger and perform under pressure. I use only evidence-based methods that have proven their value in both elite sport and business."
+              }
+            }
+          },
+          {
+            "id": "76145753-bc2f-53ea-ab07-ffd1c14538a6",
+            "type": "imageList",
+            "hidden": false,
+            "values": {
+              "variant": "icons",
+              "image": {
+                "nl": {
+                  "mediaId": "f790bcd0-09ac-5b01-96a5-e994c9146aa6",
+                  "alt": "strong-man"
+                },
+                "en": {
+                  "mediaId": "f790bcd0-09ac-5b01-96a5-e994c9146aa6",
+                  "alt": "Strong man"
+                }
+              },
+              "imagePosition": "left",
+              "title": {
+                "nl": "Mijn achtergrond",
+                "en": "My background"
+              },
+              "subtitle": {
+                "nl": "Psychologie, topsport en prestatie-optimalisatie",
+                "en": "Psychology, elite sport and performance optimisation"
+              },
+              "items": [
+                {
+                  "id": "23d2b517-5e71-5390-9bac-74a165fecb3c",
+                  "values": {
+                    "icon": "user",
+                    "text": {
+                      "nl": "Ik ben Dieter Bellemans, gediplomeerd sport- en prestatiepsycholoog werkzaam vanuit twee praktijken – zowel in Ekeren (Antwerpen) als Erps-Kwerps (Vlaams-Brabant).",
+                      "en": "I am Dieter Bellemans, a qualified sport and performance psychologist working from two practices – in Ekeren (Antwerp) and in Erps-Kwerps (Flemish Brabant)."
+                    }
+                  }
+                },
+                {
+                  "id": "a7c40fe3-2aa8-51c9-bfdc-3a4f14213b0f",
+                  "values": {
+                    "icon": "graduation-cap",
+                    "text": {
+                      "nl": "Master in de Psychologie, opgevolgd met een tweede KULeuven-diploma in praktijkgerichte sportpsychologie.",
+                      "en": "Master's degree in Psychology, followed by a second KU Leuven qualification in applied sport psychology."
+                    }
+                  }
+                },
+                {
+                  "id": "3a7a0fb4-a6a8-5056-a4fc-6b5b850ec135",
+                  "values": {
+                    "icon": "clock",
+                    "text": {
+                      "nl": "Meer dan 3 jaar praktijkervaring in sportpsychologie, met een focus op individuele atleten, teams en coaches.",
+                      "en": "More than 3 years of practical experience in sport psychology, focusing on individual athletes, teams and coaches."
+                    }
+                  }
+                },
+                {
+                  "id": "3befba31-2ad9-5aac-ae35-a03707986294",
+                  "values": {
+                    "icon": "chart-line",
+                    "text": {
+                      "nl": "8 jaar expertise in prestatie-optimalisatie binnen bedrijven: transformatieprojecten, continuous improvement en high-performance strategieën.",
+                      "en": "8 years of expertise in performance optimisation in business: transformation projects, continuous improvement and high-performance strategies."
+                    }
+                  }
+                },
+                {
+                  "id": "9132d034-dc48-59b6-b644-574aef1c6c49",
+                  "values": {
+                    "icon": "users",
+                    "text": {
+                      "nl": "Ervaring met zowel topsportteams, als individuele atleten (referenties op aanvraag)",
+                      "en": "Experience with both elite sports teams and individual athletes (references on request)"
+                    }
+                  }
+                },
+                {
+                  "id": "e8af9e26-dd55-5dd9-93b8-e740dc6939c0",
+                  "values": {
+                    "icon": "activity",
+                    "text": {
+                      "nl": "Ironman, duuratleet en jarenlange ervaring met sport op hoog niveau",
+                      "en": "Ironman, endurance athlete and many years of experience in high-level sport"
+                    }
+                  }
+                }
+              ],
+              "conclusion": {
+                "nl": "Door deze combinatie van mentale training in sport én de principes van prestatiepsychologie uit het bedrijfsleven, help ik atleten en teams niet alleen mentaal sterker te worden, maar ook systematisch beter te presteren.",
+                "en": "By combining mental training in sport with the principles of performance psychology from business, I help athletes and teams not only become mentally stronger, but also perform better in a systematic way."
+              }
+            }
+          },
+          {
+            "id": "3c44ce8e-0ee6-5ab3-88bf-f828794976aa",
+            "type": "cardGrid",
+            "hidden": false,
+            "values": {
+              "background": "pattern",
+              "title": {
+                "nl": "Mijn aanpak",
+                "en": "My approach"
+              },
+              "subtitle": {
+                "nl": "Wetenschappelijk, meetbaar en praktisch toepasbaar",
+                "en": "Scientific, measurable and practical"
+              },
+              "intro": {
+                "nl": "De wereld van sportpsychologie verandert. Waar mentale training vroeger vooral draaide om motivatie en visualisatie, werken we vandaag met neurotraining, biofeedback, cognitieve strategieën en prestatiedata om atleten op een hoger niveau te brengen.",
+                "en": "The world of sport psychology is changing. Where mental training used to revolve mainly around motivation and visualisation, today we work with neurotraining, biofeedback, cognitive strategies and performance data to take athletes to a higher level."
+              },
+              "introHighlight": {
+                "nl": "Mijn aanpak is gebaseerd op drie kernprincipes:",
+                "en": "My approach is based on three core principles:"
+              },
+              "columns": "3",
+              "cardStyle": "white",
+              "alignment": "iconCenter",
+              "items": [
+                {
+                  "id": "aae0d634-0a2c-5d6a-8ba7-1540fb36ebce",
+                  "values": {
+                    "icon": "flask-round",
+                    "title": {
+                      "nl": "Wetenschappelijke methodes, geen giswerk",
+                      "en": "Scientific methods, not guesswork"
+                    },
+                    "description": {
+                      "nl": "Elke techniek die ik toepas, is onderbouwd door sport- en prestatiepsychologie. Denk aan focus-training, ademhalingsregulatie, growth mindset en stressmanagementtechnieken die in elite-sport bewezen werken.",
+                      "en": "Every technique I use is grounded in sport and performance psychology. Think of focus training, breathing regulation, growth mindset and stress management techniques that have proven effective in elite sport."
+                    }
+                  }
+                },
+                {
+                  "id": "1b695195-2f27-5a7d-99d3-d666748edac2",
+                  "values": {
+                    "icon": "chart-line",
+                    "title": {
+                      "nl": "Mentale training net zo systematisch als fysieke training",
+                      "en": "Mental training as systematic as physical training"
+                    },
+                    "description": {
+                      "nl": "We maken mentale progressie meetbaar met objectieve tools en technieken. Dit zorgt ervoor dat mentaal sterker worden niet iets abstracts is, maar een concreet, trainbaar proces.",
+                      "en": "We make mental progress measurable with objective tools and techniques. This ensures that becoming mentally stronger is not something abstract, but a concrete, trainable process."
+                    }
+                  }
+                },
+                {
+                  "id": "008a5e91-9732-53b9-834e-5b7580a0ed54",
+                  "values": {
+                    "icon": "zap",
+                    "title": {
+                      "nl": "Toepasbare strategieën voor onder druk presteren",
+                      "en": "Practical strategies for performing under pressure"
+                    },
+                    "description": {
+                      "nl": "Het verschil tussen winnen en verliezen zit vaak in één moment. Ik leer atleten en teams hoe ze op die cruciale momenten controle houden, de juiste keuzes maken en in de 'flow state' of 'in-the-zone' zitten.",
+                      "en": "The difference between winning and losing often comes down to a single moment. I teach athletes and teams how to stay in control at those crucial moments, make the right choices and get into the 'flow state' or 'the zone'."
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "7550b038-68bf-56d7-b5e2-9cfa45d48834",
+            "type": "richText",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Mijn missie",
+                "en": "My mission"
+              },
+              "subtitle": {
+                "nl": "Atleten en clubs helpen om het maximale uit hun potentieel te halen",
+                "en": "Helping athletes and clubs get the most out of their potential"
+              },
+              "body": {
+                "nl": "Mijn missie is simpel: mentale training moet een even cruciaal onderdeel worden van een (top)sportcarrière als fysieke training.\n\nTe veel atleten lopen vast in prestatiedruk, twijfel of mentale blokkades – terwijl deze net zo trainbaar zijn als snelheid of kracht. Door de nieuwste inzichten uit sport- en prestatiepsychologie toe te passen, help ik atleten en teams mentaal weerbaarder, meer gefocust en competitiever te worden.\n\nOf je nu een individuele atleet bent die zijn grenzen wil verleggen of een team dat als collectief mentaal sterker wil staan, ik zorg voor een wetenschappelijk onderbouwde aanpak die resultaat oplevert.",
+                "en": "My mission is simple: mental training should become just as crucial a part of an (elite) sports career as physical training.\n\nToo many athletes get stuck in performance pressure, doubt or mental blocks – even though these are just as trainable as speed or strength. By applying the latest insights from sport and performance psychology, I help athletes and teams become mentally tougher, more focused and more competitive.\n\nWhether you are an individual athlete who wants to push your limits or a team that wants to be mentally stronger as a unit, I provide an evidence-based approach that delivers results."
+              }
+            }
+          },
+          {
+            "id": "22e888c1-21a2-5e5e-97ac-672a5fa69633",
+            "type": "callToAction",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Laten we werken aan jouw mentale kracht",
+                "en": "Let's work on your mental strength"
+              },
+              "description": {
+                "nl": "Wil je ontdekken hoe mentale training jou of jouw team kan helpen?",
+                "en": "Would you like to discover how mental training can help you or your team?"
+              },
+              "links": [
+                {
+                  "id": "835beee3-77c3-5822-a4a4-e012eb2302b0",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Lees meer",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f"
+                        }
+                      },
+                      "en": {
+                        "label": "Read more",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "id": "c39bbe3f-09b8-50bd-a727-3fc9fad76db8",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Neem contact op",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                        }
+                      },
+                      "en": {
+                        "label": "Get in touch",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "d49a851a-fd18-51c5-88fe-f5533f722c93"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f",
+      "isHome": false,
+      "sortOrder": 4,
+      "document": {
+        "showInNavigation": false,
+        "localized": {
+          "nl": {
+            "slug": "wiki",
+            "navigationLabel": "Wiki",
+            "metaTitle": "Build your edge - Wiki",
+            "metaDescription": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          },
+          "en": {
+            "slug": "wiki",
+            "navigationLabel": "Wiki",
+            "metaTitle": "Build your edge - Wiki",
+            "metaDescription": "Professional guidance based on sport and performance psychology",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "82b8b771-b85a-56ee-a356-1c564ac0ba5f",
+            "type": "article",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "De rol van sportpsychologie in mentaal welzijn en prestaties",
+                "en": "The role of sport psychology in mental well-being and performance"
+              },
+              "subtitle": {
+                "nl": "Een diepere kijk in het domein van sportpsychologie en mentale begeleiding",
+                "en": "A closer look at the field of sport psychology and mental support"
+              },
+              "blocks": [
+                {
+                  "id": "cb30adbc-fe4c-58be-af90-4ab4ca075443",
+                  "values": {
+                    "style": "highlight",
+                    "body": {
+                      "nl": "Om een vollediger beeld achter de schermen te bieden, alsook iets dieper in te gaan op thema's, licht ik graag het domein en mijn scope van werkzaamheden nog iets dieper toe. Ik ben werkzaam vanuit zowel **Antwerpen (Ekeren)**, als omgeving **Leuven/Brussel (te Erps-Kwerps)**.",
+                      "en": "To give a fuller picture of what goes on behind the scenes, and to go a little deeper into certain themes, I would like to explain the field and the scope of my work in more detail. I work from both **Antwerp (Ekeren)** and the **Leuven/Brussels area (in Erps-Kwerps)**."
+                    }
+                  }
+                },
+                {
+                  "id": "043b3a33-c6e3-5803-bd6e-9c737d2fbaca",
+                  "values": {
+                    "style": "paragraph",
+                    "body": {
+                      "nl": "Sportpsychologie speelt een essentiële rol bij het optimaliseren van mentale en emotionele veerkracht, niet alleen in de sport, maar ook in het dagelijks leven. Binnen dit vakgebied komen thema's zoals optimale prestaties, *mentale coaching*, *faalangst*, *prestatiedruk* en het opbouwen van *zelfvertrouwen* vaak naar voren. Sporters, ongeacht hun niveau, worden immers regelmatig geconfronteerd met mentale uitdagingen die hun prestaties en welzijn beïnvloeden.",
+                      "en": "Sport psychology plays an essential role in optimising mental and emotional resilience, not only in sport but also in daily life. Topics such as optimal performance, *mental coaching*, *fear of failure*, *performance pressure* and building *self-confidence* often come up in this field. After all, athletes at every level regularly face mental challenges that affect their performance and well-being."
+                    }
+                  }
+                },
+                {
+                  "id": "9f3de1b8-5fa4-5d62-b736-9bcdacad32c8",
+                  "values": {
+                    "style": "card",
+                    "body": {
+                      "nl": "Een van de meest voorkomende obstakels waar ik als sportpsycholoog mee help, is het omgaan met *faalangst* en *prestatiedruk*. Deze gevoelens kunnen verlammend werken en het vermogen om optimaal te presteren aanzienlijk aantasten. Door middel van mentale begeleiding leer ik sporters technieken om deze spanning te beheersen, zodat ze kunnen focussen op hun sterke punten en met vertrouwen aan een wedstrijd of training kunnen beginnen.",
+                      "en": "One of the most common obstacles I help with as a sport psychologist is dealing with *fear of failure* and *performance pressure*. These feelings can be paralysing and can seriously affect the ability to perform at your best. Through mental guidance, I teach athletes techniques to manage this tension, so that they can focus on their strengths and start a competition or training session with confidence."
+                    },
+                    "title": {
+                      "nl": "Veelvoorkomende uitdagingen",
+                      "en": "Common challenges"
+                    }
+                  }
+                },
+                {
+                  "id": "dc63f9bb-eed7-5ed1-8d43-411d3802b484",
+                  "values": {
+                    "style": "paragraph",
+                    "body": {
+                      "nl": "Daarnaast is *concentratie* en *focus* van groot belang in de sportwereld. Als sportpsycholoog help ik atleten specifieke mentale strategieën te ontwikkelen om afleidingen te vermijden en hun aandacht volledig op hun doelen te richten. Dit kan variëren van visualisatietechnieken tot mindfulness-oefeningen die zowel binnen als buiten de sportarena toepasbaar zijn.",
+                      "en": "*Concentration* and *focus* are also very important in the world of sport. As a sport psychologist, I help athletes develop specific mental strategies to avoid distractions and direct their attention fully to their goals. These can range from visualisation techniques to mindfulness exercises that can be applied both inside and outside the sports arena."
+                    }
+                  }
+                },
+                {
+                  "id": "6b78012d-44ff-5224-9a5f-93f5d6aebf66",
+                  "values": {
+                    "style": "quote",
+                    "body": {
+                      "nl": "Een ander belangrijk aspect is leren *omgaan met blessures* en de mentale impact daarvan. Blessures kunnen een flinke klap zijn voor de motivatie en het zelfvertrouwen van de sporter.",
+                      "en": "Another important aspect is learning to *cope with injuries* and their mental impact. Injuries can be a serious blow to an athlete's motivation and self-confidence."
+                    }
+                  }
+                },
+                {
+                  "id": "370b9444-963c-585e-9585-76795a2e99a5",
+                  "values": {
+                    "style": "paragraph",
+                    "body": {
+                      "nl": "Het verlies van een bepaalde mate van fysieke zelfstandigheid, gecombineerd met beperkte trainingsmogelijkheden, kan leiden tot gevoelens van frustratie, verdriet en zelfs depressie. Door coaching en *sporttherapie* ondersteun ik sporters om deze moeilijke periodes te overwinnen en hun herstelproces te versnellen.",
+                      "en": "Losing a certain degree of physical independence, combined with limited training options, can lead to feelings of frustration, sadness and even depression. Through coaching and *sports therapy*, I support athletes in overcoming these difficult periods and speeding up their recovery."
+                    }
+                  }
+                },
+                {
+                  "id": "608652ec-bf37-5c43-9625-c7b53ad6dfaa",
+                  "values": {
+                    "style": "column",
+                    "body": {
+                      "nl": "Ook de vaardigheid om *tegenslagen om te keren* is essentieel. Iedere sporter krijgt te maken met teleurstellingen, of dat nu een verloren wedstrijd, een gemiste kans of een langdurige blessure is.",
+                      "en": "The ability to *turn setbacks around* is also essential. Every athlete faces disappointments, whether it is a lost match, a missed opportunity or a long-term injury."
+                    },
+                    "title": {
+                      "nl": "Tegenslagen overwinnen",
+                      "en": "Overcoming setbacks"
+                    }
+                  }
+                },
+                {
+                  "id": "5ea1c5c0-6a8c-586b-ac09-535b296c2d37",
+                  "values": {
+                    "style": "column",
+                    "body": {
+                      "nl": "Bovendien heerst er bij veel atleten de uitdaging van een goede balans vinden tussen *werk*, *school* en *sport*, gecombineerd met persoonlijke en sociale verantwoordelijkheden.",
+                      "en": "In addition, many athletes face the challenge of finding a good balance between *work*, *school* and *sport*, combined with personal and social responsibilities."
+                    },
+                    "title": {
+                      "nl": "Leven in balans",
+                      "en": "A balanced life"
+                    }
+                  }
+                },
+                {
+                  "id": "66380674-aeec-5e84-936b-c259e56a1937",
+                  "values": {
+                    "style": "paragraph",
+                    "body": {
+                      "nl": "Een goede sportpsycholoog helpt atleten om deze ervaringen niet als mislukkingen te zien, maar als leermomenten. Dit bevordert veerkracht en een positieve mindset, waardoor ze sterker terugkomen.",
+                      "en": "A good sport psychologist helps athletes see these experiences not as failures, but as learning opportunities. This promotes resilience and a positive mindset, so that they come back stronger."
+                    }
+                  }
+                },
+                {
+                  "id": "ec09ad92-d306-559a-80b6-43d585cf3feb",
+                  "values": {
+                    "style": "paragraph",
+                    "body": {
+                      "nl": "Deze *balans* is cruciaal, niet alleen om resultaten in de sport te verbeteren, maar ook om plezier te behouden en burn-out/mentale uitputting te voorkomen. Begeleiding bij mij als sportpsycholoog biedt hier handvatten om effectief te plannen, prioriteiten te stellen en harmonie te vinden in de verschillende aspecten van het leven.",
+                      "en": "This *balance* is crucial, not only to improve results in sport, but also to keep enjoying it and to prevent burnout and mental exhaustion. Working with me as a sport psychologist gives you practical tools to plan effectively, set priorities and find harmony between the different areas of your life."
+                    }
+                  }
+                },
+                {
+                  "id": "a0e9781a-db8d-526a-b20b-5814828e5dc2",
+                  "values": {
+                    "style": "paragraph",
+                    "body": {
+                      "nl": "Naast externe uitdagingen is het *omgaan met emoties* een belangrijk aandachtspunt. Wedstrijden en trainingen brengen vaak intense emoties met zich mee, zoals woede, teleurstelling, zenuwen of euforie. Het leren herkennen, accepteren en juist kanaliseren van deze emoties helpt de sporter niet alleen beter te presteren, maar ook om een gezondere mentale staat te ontwikkelen.",
+                      "en": "Besides external challenges, *dealing with emotions* is an important focus. Competitions and training sessions often bring intense emotions, such as anger, disappointment, nerves or euphoria. Learning to recognise, accept and channel these emotions in the right way helps athletes not only to perform better, but also to develop a healthier state of mind."
+                    }
+                  }
+                },
+                {
+                  "id": "45cb1bb2-8a0e-5176-b997-86150f6c687e",
+                  "values": {
+                    "style": "conclusion",
+                    "body": {
+                      "nl": "Kortom, sportpsychologie biedt een breed scala aan tools en technieken om sporters te helpen mentaal sterker en veerkrachtiger te worden. Deze ondersteuning gaat verder dan alleen prestaties; het verbetert het algehele welzijn en helpt bij het bouwen aan een duurzame sportcarrière en een evenwichtig leven. Dankzij het effectief managen van uitdagingen zoals faalangst, prestatiedruk, blessures en emotionele barrières, kunnen sporters groeien, niet alleen als atleet, maar ook als individu.",
+                      "en": "In short, sport psychology offers a wide range of tools and techniques to help athletes become mentally stronger and more resilient. This support goes beyond performance alone; it improves overall well-being and helps build a sustainable sports career and a balanced life. By effectively managing challenges such as fear of failure, performance pressure, injuries and emotional barriers, athletes can grow, not only as athletes but also as individuals."
+                    },
+                    "title": {
+                      "nl": "Conclusie",
+                      "en": "Conclusion"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

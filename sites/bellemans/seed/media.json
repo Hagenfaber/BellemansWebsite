@@ -1,0 +1,137 @@
+{
+  "media": [
+    {
+      "id": "d96ee581-8cbf-53c6-825a-41c741f3131a",
+      "kind": "image",
+      "file": "images/strong_man.jpg",
+      "focalX": 0.5,
+      "focalY": 0.4,
+      "alt": {
+        "nl": "strong-man",
+        "en": "Strong man"
+      }
+    },
+    {
+      "id": "55b1c939-5a9e-533e-b143-a5030f85357a",
+      "kind": "image",
+      "file": "images/about/Run1-edited.jpg",
+      "focalX": 0.5,
+      "focalY": 0.35,
+      "alt": {
+        "nl": "dieter-bellemans-al-lopend",
+        "en": "Dieter Bellemans running"
+      }
+    },
+    {
+      "id": "f790bcd0-09ac-5b01-96a5-e994c9146aa6",
+      "kind": "image",
+      "file": "images/about/Bike3.jpg",
+      "focalX": 0.5,
+      "focalY": 0.4,
+      "alt": {
+        "nl": "strong-man",
+        "en": "Strong man"
+      }
+    },
+    {
+      "id": "2b57dbfc-2d2d-5150-b6f4-82c00fc0455c",
+      "kind": "image",
+      "file": "images/runningladies.jpg",
+      "focalX": 0.5,
+      "focalY": 0.4,
+      "alt": {
+        "nl": "lopende dames",
+        "en": "Women running"
+      }
+    },
+    {
+      "id": "6f3e2032-e7d6-5f7a-9c46-e0558afc1881",
+      "kind": "image",
+      "file": "images/brand/logo.png",
+      "focalX": 0.5,
+      "focalY": 0.5,
+      "alt": {
+        "nl": "build-your-edge",
+        "en": "Build your edge logo"
+      }
+    },
+    {
+      "id": "ce211fd8-2f85-5d78-9c95-7eacd7063b7f",
+      "kind": "image",
+      "file": "images/brand/favicon.png",
+      "focalX": 0.5,
+      "focalY": 0.5,
+      "alt": {
+        "nl": "Build your edge — Sport- en prestatiepsychologie",
+        "en": "Build your edge — Sport and performance psychology"
+      }
+    },
+    {
+      "id": "48c3bc30-dca3-54fb-973b-39b465d1bb7c",
+      "kind": "image",
+      "file": "images/brand/pattern-bricks.png",
+      "focalX": 0.5,
+      "focalY": 0.5,
+      "alt": {
+        "nl": "",
+        "en": ""
+      }
+    },
+    {
+      "id": "e5bda732-670f-50d1-ba0e-11ab282496f2",
+      "kind": "image",
+      "file": "images/brand/brick-bullet.png",
+      "focalX": 0.5,
+      "focalY": 0.5,
+      "alt": {
+        "nl": "Backsteen",
+        "en": "Brick"
+      }
+    },
+    {
+      "id": "d969c67c-0229-5cc7-ae02-8f6983bc45fd",
+      "kind": "video",
+      "file": "videos/Basket.mp4"
+    },
+    {
+      "id": "ad4fa64d-2843-5142-a52d-fefde6e8d431",
+      "kind": "video",
+      "file": "videos/Ballet.mp4"
+    },
+    {
+      "id": "8de0972c-05ea-5749-895c-1112a0aedff6",
+      "kind": "video",
+      "file": "videos/Boxer.mp4"
+    },
+    {
+      "id": "dfa3bc20-15e9-5fa8-8500-9179a34378e4",
+      "kind": "video",
+      "file": "videos/Gym.mp4"
+    },
+    {
+      "id": "b504c0b2-45ac-5551-9157-45392e07bafd",
+      "kind": "video",
+      "file": "videos/Cyclist.mp4"
+    },
+    {
+      "id": "a7fc422c-c8a5-5979-82a6-86775b8c386c",
+      "kind": "video",
+      "file": "videos/team2.mp4"
+    },
+    {
+      "id": "0b2688c9-64bd-54a0-9d3b-aebd58cefeda",
+      "kind": "video",
+      "file": "videos/team3.mp4"
+    },
+    {
+      "id": "a09e4b9e-d731-5fd3-8c66-35438c0f1c40",
+      "kind": "video",
+      "file": "videos/team4.mp4"
+    },
+    {
+      "id": "b90eab04-7eff-58c3-a1ba-b1bfbb5c9777",
+      "kind": "video",
+      "file": "videos/team5.mp4"
+    }
+  ]
+}

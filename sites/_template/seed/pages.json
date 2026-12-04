@@ -1,0 +1,342 @@
+{
+  "globals": {
+    "values": {
+      "primaryColor": "#1F2937",
+      "accentColor": "#93C5FD",
+      "accentHoverColor": "#DBEAFE",
+      "surfaceColor": "#F3F4F6",
+      "textColor": "#111827",
+      "mutedColor": "#D1D5DB",
+      "headingFont": "inter",
+      "bodyFont": "inter",
+      "radius": 6,
+      "siteName": {
+        "nl": "Mijn website"
+      },
+      "organizationType": "LocalBusiness",
+      "organizationDescription": {
+        "nl": "Korte beschrijving van de organisatie."
+      },
+      "contactEmail": "info@example.com",
+      "contactPhone": "+32 000 00 00 00",
+      "contactLocations": {
+        "nl": "Straat 1, **1000 Gemeente**"
+      },
+      "openingHours": {
+        "nl": "Ma-Vr: 9:00 - 17:00"
+      },
+      "menuCloseLabel": {
+        "nl": "Menu sluiten"
+      },
+      "languageSwitcherLabel": {
+        "nl": "Taal kiezen"
+      },
+      "footerTagline": {
+        "nl": "Een korte slogan"
+      },
+      "footerCopyright": {
+        "nl": "© Mijn website"
+      },
+      "notFoundTitle": {
+        "nl": "Pagina niet gevonden"
+      },
+      "notFoundDescription": {
+        "nl": "De pagina die je zoekt bestaat niet of is verplaatst."
+      },
+      "notFoundBackHome": {
+        "nl": "Terug naar de homepagina"
+      },
+      "ogLocale": {
+        "nl": "nl_BE"
+      },
+      "llmsPagesTitle": {
+        "nl": "Pagina's"
+      },
+      "llmsLanguagesTitle": {
+        "nl": "Talen"
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "12a1f964-9839-51ca-b112-a46440f58da4",
+      "isHome": true,
+      "sortOrder": 0,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": {
+            "slug": "",
+            "navigationLabel": "Home",
+            "metaTitle": "Mijn website",
+            "metaDescription": "Korte beschrijving van de website.",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "c3fdc567-c0de-5a6d-8814-285638d5199e",
+            "type": "richText",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Welkom"
+              },
+              "subtitle": {
+                "nl": "Een korte zin over wat je doet"
+              },
+              "body": {
+                "nl": "Vertel hier in een paar zinnen wie je bent en voor wie je werkt.\n\nPas deze tekst aan in de beheeromgeving."
+              }
+            }
+          },
+          {
+            "id": "4475ac16-4f90-55ad-a174-1051c93fdfea",
+            "type": "cardGrid",
+            "hidden": false,
+            "values": {
+              "background": "surface",
+              "title": {
+                "nl": "Wat we doen"
+              },
+              "columns": "3",
+              "cardStyle": "white",
+              "alignment": "iconCenter",
+              "items": [
+                {
+                  "id": "b93eb0e0-ebda-5e37-9f7f-c77f7d186a96",
+                  "values": {
+                    "icon": "star",
+                    "title": {
+                      "nl": "Dienst één"
+                    },
+                    "description": {
+                      "nl": "Korte uitleg over deze dienst."
+                    }
+                  }
+                },
+                {
+                  "id": "4f43e0bd-bfdd-5dac-be0e-bcf68261fd80",
+                  "values": {
+                    "icon": "heart",
+                    "title": {
+                      "nl": "Dienst twee"
+                    },
+                    "description": {
+                      "nl": "Korte uitleg over deze dienst."
+                    }
+                  }
+                },
+                {
+                  "id": "e58bd8a8-b5eb-5809-a9f7-2f8063413a66",
+                  "values": {
+                    "icon": "compass",
+                    "title": {
+                      "nl": "Dienst drie"
+                    },
+                    "description": {
+                      "nl": "Korte uitleg over deze dienst."
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "e945d6ef-4d4d-57cd-8511-23c49d7445d8",
+            "type": "faq",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Veelgestelde vragen"
+              },
+              "items": [
+                {
+                  "id": "ff0a3911-78ec-5d1b-894c-55bd163d4ebe",
+                  "values": {
+                    "question": {
+                      "nl": "Hoe maak ik een afspraak?"
+                    },
+                    "answer": {
+                      "nl": "Neem contact op via het **contactformulier**."
+                    }
+                  }
+                },
+                {
+                  "id": "a2b9436b-7aa5-5d81-9425-3b2a26db6c0c",
+                  "values": {
+                    "question": {
+                      "nl": "Waar vind ik jullie?"
+                    },
+                    "answer": {
+                      "nl": "Zie de contactpagina."
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "d0166c84-590e-5b54-a23f-f5aac41da31e",
+            "type": "callToAction",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Vragen?"
+              },
+              "description": {
+                "nl": "We helpen je graag verder."
+              },
+              "links": [
+                {
+                  "id": "905d09a6-68ce-5d96-8fc3-1a4ec73a5b8d",
+                  "values": {
+                    "link": {
+                      "nl": {
+                        "label": "Neem contact op",
+                        "target": {
+                          "kind": "page",
+                          "pageId": "41195e10-cf81-5c40-b736-6bee6b5e8565"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "41195e10-cf81-5c40-b736-6bee6b5e8565",
+      "isHome": false,
+      "sortOrder": 1,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": {
+            "slug": "contact",
+            "navigationLabel": "Contact",
+            "metaTitle": "Contact - Mijn website",
+            "metaDescription": "Neem contact met ons op.",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "f981dab1-75ac-57d0-861b-8f981c5fb2a6",
+            "type": "contactDetails",
+            "hidden": false,
+            "values": {
+              "title": {
+                "nl": "Contact"
+              },
+              "pageTitle": true,
+              "description": {
+                "nl": "Stuur ons een bericht of bel ons."
+              },
+              "emailLabel": {
+                "nl": "E-mail"
+              },
+              "phoneLabel": {
+                "nl": "Telefoon"
+              },
+              "locationsLabel": {
+                "nl": "Adres"
+              },
+              "hoursLabel": {
+                "nl": "Bereikbaar"
+              }
+            }
+          },
+          {
+            "id": "5bb8e4f4-1d6f-5f50-b3a3-e4b8ca878489",
+            "type": "contactForm",
+            "hidden": false,
+            "values": {
+              "nameLabel": {
+                "nl": "Naam"
+              },
+              "namePlaceholder": {
+                "nl": "Jouw naam"
+              },
+              "emailLabel": {
+                "nl": "E-mailadres"
+              },
+              "emailPlaceholder": {
+                "nl": "naam@voorbeeld.be"
+              },
+              "phoneLabel": {
+                "nl": "Telefoon"
+              },
+              "phonePlaceholder": {
+                "nl": "+32 …"
+              },
+              "messageLabel": {
+                "nl": "Bericht"
+              },
+              "messagePlaceholder": {
+                "nl": "Jouw bericht…"
+              },
+              "requiredFieldsNote": {
+                "nl": "Verplichte velden"
+              },
+              "submitLabel": {
+                "nl": "Verzenden"
+              },
+              "submittingLabel": {
+                "nl": "Verzenden…"
+              },
+              "successMessage": {
+                "nl": "Bedankt voor je bericht! We nemen zo snel mogelijk contact met je op."
+              },
+              "errorMessage": {
+                "nl": "Er is iets misgegaan bij het verzenden. Probeer het later opnieuw."
+              },
+              "directContactText": {
+                "nl": "Je kan ons ook rechtstreeks bereiken:"
+              },
+              "rateLimitMessage": {
+                "nl": "Je hebt al enkele berichten verstuurd. Probeer het over enkele minuten opnieuw."
+              },
+              "nameRequiredError": {
+                "nl": "Vul je naam in."
+              },
+              "nameTooLongError": {
+                "nl": "Je naam is te lang."
+              },
+              "emailRequiredError": {
+                "nl": "Vul je e-mailadres in."
+              },
+              "emailInvalidError": {
+                "nl": "Vul een geldig e-mailadres in."
+              },
+              "emailTooLongError": {
+                "nl": "Je e-mailadres is te lang."
+              },
+              "phoneTooLongError": {
+                "nl": "Je telefoonnummer is te lang."
+              },
+              "messageRequiredError": {
+                "nl": "Vul je bericht in."
+              },
+              "messageTooLongError": {
+                "nl": "Je bericht is te lang."
+              },
+              "invalidFieldError": {
+                "nl": "Controleer dit veld."
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
