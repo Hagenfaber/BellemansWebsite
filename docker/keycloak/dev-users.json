@@ -1,0 +1,22 @@
+[
+  {
+    "username": "admin",
+    "enabled": true,
+    "emailVerified": true,
+    "email": "admin@example.com",
+    "firstName": "Dev",
+    "lastName": "Admin",
+    "realmRoles": ["content-editor", "content-admin"],
+    "credentials": [{ "type": "password", "value": "admin", "temporary": false }]
+  },
+  {
+    "username": "editor",
+    "enabled": true,
+    "emailVerified": true,
+    "email": "editor@example.com",
+    "firstName": "Dev",
+    "lastName": "Editor",
+    "realmRoles": ["content-editor"],
+    "credentials": [{ "type": "password", "value": "editor", "temporary": false }]
+  }
+]

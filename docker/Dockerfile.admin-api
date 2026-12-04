@@ -1,0 +1,65 @@
+# Brickhouse.Admin.Api: the authenticated content management API behind the Admin BFF. It applies
+# migrations and seeds the site at startup when Database__MigrateOnStartup is true.
+# The image is the same for every site: the site's seed bundle is mounted at runtime and named by
+# Site__SeedPath (docker-compose.yml mounts sites/<slug>/seed at /site/seed); nothing site-specific is built in.
+# Build context: backend/ (see docker-compose.yml).
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Set by BuildKit to the architecture being built for (amd64, arm64).
+ARG TARGETARCH
+WORKDIR /src
+
+# Published for the target's runtime identifier only: NetVips.Native carries a libvips build for every
+# platform (about 18 MB each), and a portable publish would ship all ten of them.
+RUN case "${TARGETARCH:-amd64}" in \
+      amd64) echo linux-x64 ;; \
+      arm64) echo linux-arm64 ;; \
+      *) echo "unsupported TARGETARCH ${TARGETARCH}" >&2 && exit 1 ;; \
+    esac > /tmp/rid
+
+# Restore in its own layer, keyed only on the project and package files, so a code-only change
+# reuses the NuGet download. Every project in the Admin API's reference closure is listed.
+COPY Directory.Build.props Directory.Packages.props global.json ./
+COPY Shared/Shared.Domain/Shared.Domain.csproj Shared/Shared.Domain/
+COPY Shared/Shared.Database/Shared.Database.csproj Shared/Shared.Database/
+COPY Shared/Shared.Api/Shared.Api.csproj Shared/Shared.Api/
+COPY Brickhouse.Domain/Brickhouse.Domain.csproj Brickhouse.Domain/
+COPY Brickhouse.Database/Brickhouse.Database.csproj Brickhouse.Database/
+COPY Brickhouse.Infrastructure/Brickhouse.Infrastructure.csproj Brickhouse.Infrastructure/
+COPY Brickhouse.Admin.Api/Brickhouse.Admin.Api.csproj Brickhouse.Admin.Api/
+RUN dotnet restore Brickhouse.Admin.Api/Brickhouse.Admin.Api.csproj -r "$(cat /tmp/rid)"
+
+COPY Shared Shared
+COPY Brickhouse.Domain Brickhouse.Domain
+COPY Brickhouse.Database Brickhouse.Database
+COPY Brickhouse.Infrastructure Brickhouse.Infrastructure
+COPY Brickhouse.Admin.Api Brickhouse.Admin.Api
+RUN dotnet publish Brickhouse.Admin.Api/Brickhouse.Admin.Api.csproj -c Release -o /app --no-restore \
+      -r "$(cat /tmp/rid)" --self-contained false
+
+# Ubuntu 24.04. NetVips.Native's libvips is self-contained: besides glibc and libstdc++ it needs nothing
+# the image lacks (checked with ldd), so no imaging packages are installed.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+
+# wget backs the HEALTHCHECK below and nothing else.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV ASPNETCORE_ENVIRONMENT=Production \
+    ASPNETCORE_URLS=http://0.0.0.0:8080
+EXPOSE 8080
+
+COPY --from=build /app .
+
+# Holds no files; runs as the aspnet image's unprivileged user.
+USER $APP_UID
+
+# Requires ConnectionStrings__Brickhouse, Authentication__Authority and __Audience (plus
+# Authentication__RequireHttpsMetadata=false for a plain-HTTP Keycloak), the Media__Storage__* settings
+# and Site__SeedPath; docs/new-site.md lists them all. Reports Postgres, critical.
+# start-period covers the startup migration and seeding (media processing included).
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
+
+ENTRYPOINT ["dotnet", "Brickhouse.Admin.Api.dll"]

@@ -1,0 +1,195 @@
+# Local stack for one site of the CMS. The site is chosen by its env file; the compose project is named
+# after the site, so each site keeps its own volumes:
+#
+#   docker compose -f docker/docker-compose.yml --env-file sites/<slug>/site.env up -d
+#       postgres + keycloak + rustfs
+#   docker compose -f docker/docker-compose.yml --env-file sites/<slug>/site.env --profile apps up -d --build
+#       ...plus the three .NET services
+#
+# Secrets come from the environment or from a second, untracked env file that is passed after the first
+# (`--env-file sites/<slug>/secrets.env`); without them the clearly-marked development defaults below apply.
+# The host ports are fixed, so one site's stack runs at a time: Postgres 5440, Keycloak 8190,
+# RustFS 9400 (S3) and 9401 (console), Public API 5101, Admin API 5201, Admin BFF 5301.
+# Keycloak's admin console is http://localhost:8190 (admin/admin). The realm is imported from
+# sites/<slug>/keycloak/realm.json (scripts/render-realm.sh) when Keycloak starts without it.
+# See docs/new-site.md.
+name: ${SITE_SLUG:?set SITE_SLUG by passing --env-file sites/<slug>/site.env}
+
+# Development defaults for the secrets, in one place. A deployment sets every one of them.
+x-dev-secrets:
+  - &db-password ${DB_PASSWORD:-cms}
+  - &rustfs-access-key ${RUSTFS_ACCESS_KEY:-rustfsadmin}
+  - &rustfs-secret-key ${RUSTFS_SECRET_KEY:-rustfsadmin}
+  - &oidc-client-secret ${OIDC_CLIENT_SECRET:-dev-admin-client-secret}
+  - &preview-signing-key ${PREVIEW_SIGNING_KEY:-dev-preview-signing-key-change-me-0123456789}
+
+x-connection-string: &connection-string Host=postgres;Port=5432;Database=${DB_NAME:?};Username=cms;Password=${DB_PASSWORD:-cms}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      # Only used when the volume is new: the cluster is created with this superuser and database.
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in sites/<slug>/site.env}
+      POSTGRES_USER: cms
+      POSTGRES_PASSWORD: *db-password
+    ports:
+      - "5440:5432"
+    volumes:
+      # Postgres 18 keeps its data under /var/lib/postgresql/<major>/docker, so the volume is the parent.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cms -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      # Tokens and browser redirects always name localhost:8190. A container that reaches Keycloak as
+      # keycloak:8080 gets back-channel endpoints (token, JWKS) on that address instead, while the
+      # issuer stays http://localhost:8190/realms/<realm> for everyone.
+      KC_HOSTNAME: http://localhost:8190
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8190:8080"
+    volumes:
+      # Every *.json here is imported at startup, unless its realm already exists. Keycloak keeps its
+      # development database inside the container, so a recreated container re-imports the realm.
+      - ../sites/${SITE_SLUG}/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # The image has no curl or wget; bash's /dev/tcp asks the management port for readiness.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  # S3-compatible media storage. The Admin API creates the site's bucket and its anonymous-read policy
+  # at startup (Media__Storage__EnsureBucket), so no setup container is needed.
+  rustfs:
+    image: rustfs/rustfs:1.0.6
+    environment:
+      RUSTFS_ACCESS_KEY: *rustfs-access-key
+      RUSTFS_SECRET_KEY: *rustfs-secret-key
+      RUSTFS_VOLUMES: /data
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9400:9000"
+      - "9401:9001"
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      # The image ships curl (and no wget).
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  admin-api:
+    profiles: ["apps"]
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile.admin-api
+    environment:
+      ConnectionStrings__Brickhouse: *connection-string
+      Database__MigrateOnStartup: "true"
+      Authentication__Authority: http://localhost:8190/realms/${KEYCLOAK_REALM:?}
+      Authentication__MetadataAddress: http://keycloak:8080/realms/${KEYCLOAK_REALM:?}/.well-known/openid-configuration
+      Authentication__Audience: ${API_AUDIENCE:?}
+      Authentication__RequireHttpsMetadata: "false"
+      # The site's seed bundle, mounted below. Seeding is idempotent (docs/new-site.md).
+      Site__SeedPath: /site/seed
+      Media__PublicBaseUrl: ${MEDIA_PUBLIC_BASE_URL:?}
+      Media__Storage__ServiceUrl: http://rustfs:9000
+      Media__Storage__Bucket: ${MEDIA_BUCKET:?}
+      Media__Storage__AccessKey: *rustfs-access-key
+      Media__Storage__SecretKey: *rustfs-secret-key
+      Media__Storage__EnsureBucket: "true"
+      Preview__SigningKey: *preview-signing-key
+      Translation__DeepL__ApiKey: ${DEEPL_API_KEY:-}
+      ContactRequests__Sender: ${CONTACT_SENDER:-Log}
+      ContactRequests__Graph__TenantId: ${GRAPH_TENANT_ID:-}
+      ContactRequests__Graph__ClientId: ${GRAPH_CLIENT_ID:-}
+      ContactRequests__Graph__ClientSecret: ${GRAPH_CLIENT_SECRET:-}
+      ContactRequests__Graph__SenderMailbox: ${CONTACT_SENDER_MAILBOX:-}
+      # Compose cannot split a list: this passes CONTACT_RECIPIENTS as the first recipient. A second
+      # recipient needs ContactRequests__Graph__Recipients__1 (an override file), unless the backend
+      # splits a comma-separated entry. scripts/site-env.sh splits it for host runs.
+      ContactRequests__Graph__Recipients__0: ${CONTACT_RECIPIENTS:-}
+    ports:
+      - "5201:8080"
+    volumes:
+      - ../sites/${SITE_SLUG}/seed:/site/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+
+  public-api:
+    profiles: ["apps"]
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile.public-api
+    environment:
+      ConnectionStrings__Brickhouse: *connection-string
+      Media__PublicBaseUrl: ${MEDIA_PUBLIC_BASE_URL:?}
+      # Verifies the preview tokens the Admin API signs, so it is the same key.
+      Preview__SigningKey: *preview-signing-key
+      # The website's server is the only caller and forwards the visitor's address in X-Forwarded-For;
+      # requests from this network may carry it. Set TRUSTED_PROXY_NETWORK to the subnet of the network
+      # the website shares with this API (`docker network inspect <slug>_default`); the default is
+      # Docker's default bridge pool. Hosts with other address pools set it too (docs/new-site.md).
+      ForwardedHeaders__KnownNetworks__0: ${TRUSTED_PROXY_NETWORK:-172.16.0.0/12}
+    ports:
+      - "5101:8080"
+    depends_on:
+      # The Admin API owns the schema: it migrates and seeds before it reports healthy.
+      admin-api:
+        condition: service_healthy
+
+  admin-bff:
+    profiles: ["apps"]
+    build:
+      # The repository root: the image builds the admin SPA (frontend/) into the BFF's wwwroot/.
+      context: ..
+      dockerfile: docker/Dockerfile.admin-bff
+    environment:
+      Bff__AdminApiUrl: http://admin-api:8080
+      # The site's website, for the admin's links and live preview; served to the SPA at /bff/config, so
+      # every site runs the same image.
+      Bff__WebsiteUrl: ${WEBSITE_URL:-http://localhost:3000}
+      Bff__DataProtectionKeysPath: /keys
+      Oidc__Authority: http://localhost:8190/realms/${KEYCLOAK_REALM:?}
+      Oidc__MetadataAddress: http://keycloak:8080/realms/${KEYCLOAK_REALM:?}/.well-known/openid-configuration
+      Oidc__ClientId: ${OIDC_CLIENT_ID:?}
+      Oidc__ClientSecret: *oidc-client-secret
+      Oidc__RequireHttpsMetadata: "false"
+    ports:
+      - "5301:8080"
+    volumes:
+      - bff-keys:/keys
+    depends_on:
+      admin-api:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  rustfs-data:
+  bff-keys:

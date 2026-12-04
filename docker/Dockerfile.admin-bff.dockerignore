@@ -1,0 +1,28 @@
+# The build context is the repository root. Only what the image needs is let in: the BFF and the
+# shared projects it references, and the admin SPA with the shared UI package and the workspace files
+# (every workspace manifest, which the frozen install needs).
+*
+!backend/Directory.Build.props
+!backend/Directory.Packages.props
+!backend/global.json
+!backend/Shared/
+!backend/Brickhouse.Admin.Bff/
+!frontend/package.json
+!frontend/bun.lock
+!frontend/tsconfig.base.json
+!frontend/vite-source-condition.ts
+!frontend/packages/ui/
+!frontend/apps/admin/
+!frontend/apps/website/package.json
+
+# Host build output and installs never travel: a host obj/ folder carries project.assets.json files with
+# host paths that would confuse the container's restore, and node_modules holds host-built binaries.
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+**/dist/
+**/.tanstack/
+**/.turbo/
+**/*.tsbuildinfo
+**/.env*

@@ -1,0 +1,8 @@
+# The build context is backend/. Keep host build output and tests out of it: a host obj/ folder
+# carries project.assets.json files with host paths that would confuse the container's restore.
+**/bin/
+**/obj/
+**/TestResults/
+*.Tests/
+Brickhouse.Testing/
+.config/

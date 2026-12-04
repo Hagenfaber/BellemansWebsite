@@ -1,0 +1,67 @@
+name: Build and push Docker images
+
+# Reusable: docker-image.yml (dev) and docker-image-tagged.yml (prod) call it with their environment.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub environment the images are built for.
+        required: true
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: Hagenfaber/BrickhouseWebsite
+
+jobs:
+  build-and-push-image:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The public website keeps the "-frontend" image name the existing deployment pulls.
+          - image: frontend
+            context: frontend
+            dockerfile: frontend/apps/website/Dockerfile
+          - image: public-api
+            context: backend
+            dockerfile: docker/Dockerfile.public-api
+          - image: admin-api
+            context: backend
+            dockerfile: docker/Dockerfile.admin-api
+          # The admin BFF image also serves the built admin SPA. It is the same for every site: the website
+          # URL is runtime configuration (Bff__WebsiteUrl).
+          - image: admin
+            context: .
+            dockerfile: docker/Dockerfile.admin-bff
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to the Container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata (tags, labels) for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.image }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

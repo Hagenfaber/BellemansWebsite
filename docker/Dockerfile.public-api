@@ -1,0 +1,60 @@
+# Brickhouse.Public.Api: the anonymous, read-only content API the website's server calls.
+# The image is the same for every site; its configuration comes from the environment (docs/new-site.md).
+# Build context: backend/ (see docker-compose.yml).
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# Set by BuildKit to the architecture being built for (amd64, arm64).
+ARG TARGETARCH
+WORKDIR /src
+
+# Published for the target's runtime identifier only, like the Admin API: should this API reference
+# Brickhouse.Infrastructure (NetVips.Native), a portable publish would ship libvips for every platform.
+RUN case "${TARGETARCH:-amd64}" in \
+      amd64) echo linux-x64 ;; \
+      arm64) echo linux-arm64 ;; \
+      *) echo "unsupported TARGETARCH ${TARGETARCH}" >&2 && exit 1 ;; \
+    esac > /tmp/rid
+
+# Restore in its own layer, keyed only on the project and package files, so a code-only change
+# reuses the NuGet download. Brickhouse.Infrastructure comes along so a reference to it needs no
+# change here; restore only follows the Public API's actual references.
+COPY Directory.Build.props Directory.Packages.props global.json ./
+COPY Shared/Shared.Domain/Shared.Domain.csproj Shared/Shared.Domain/
+COPY Shared/Shared.Database/Shared.Database.csproj Shared/Shared.Database/
+COPY Shared/Shared.Api/Shared.Api.csproj Shared/Shared.Api/
+COPY Brickhouse.Domain/Brickhouse.Domain.csproj Brickhouse.Domain/
+COPY Brickhouse.Database/Brickhouse.Database.csproj Brickhouse.Database/
+COPY Brickhouse.Infrastructure/Brickhouse.Infrastructure.csproj Brickhouse.Infrastructure/
+COPY Brickhouse.Public.Api/Brickhouse.Public.Api.csproj Brickhouse.Public.Api/
+RUN dotnet restore Brickhouse.Public.Api/Brickhouse.Public.Api.csproj -r "$(cat /tmp/rid)"
+
+COPY Shared Shared
+COPY Brickhouse.Domain Brickhouse.Domain
+COPY Brickhouse.Database Brickhouse.Database
+COPY Brickhouse.Infrastructure Brickhouse.Infrastructure
+COPY Brickhouse.Public.Api Brickhouse.Public.Api
+RUN dotnet publish Brickhouse.Public.Api/Brickhouse.Public.Api.csproj -c Release -o /app --no-restore \
+      -r "$(cat /tmp/rid)" --self-contained false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+
+# wget backs the HEALTHCHECK below and nothing else.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends wget \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV ASPNETCORE_ENVIRONMENT=Production \
+    ASPNETCORE_URLS=http://0.0.0.0:8080
+EXPOSE 8080
+
+COPY --from=build /app .
+
+# Holds no files; runs as the aspnet image's unprivileged user.
+USER $APP_UID
+
+# Requires ConnectionStrings__Brickhouse, Media__PublicBaseUrl and Preview__SigningKey.
+# Reports Postgres, critical: 503 when it is unreachable.
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/health || exit 1
+
+ENTRYPOINT ["dotnet", "Brickhouse.Public.Api.dll"]
