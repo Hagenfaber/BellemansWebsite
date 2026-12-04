@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Shared\Shared.Domain\Shared.Domain.csproj" />
+    <ProjectReference Include="..\Shared\Shared.Database\Shared.Database.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JV.ResultUtilities" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+
+  <!-- The section library (owned by the website), embedded so every build carries the model it validates against. -->
+  <ItemGroup>
+    <EmbeddedResource Include="ContentModel\*.json" LogicalName="Brickhouse.Domain.ContentModel.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

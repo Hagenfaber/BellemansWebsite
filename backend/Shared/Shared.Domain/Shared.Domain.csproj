@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Trimmed port of c7-apps backend/Shared/Domain: the Entity base and the Result error matching
+       this solution uses, nothing else. -->
+  <ItemGroup>
+    <PackageReference Include="JV.ResultUtilities" />
+  </ItemGroup>
+
+</Project>

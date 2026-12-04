@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Test support shared by the API test projects: one Postgres container per test run, a database per
+       test class, an in-memory media store, a small test site (content model + seed bundle) and the
+       seeding runner. Not a test project itself, so it carries no tests and no xunit runner. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Brickhouse.Database\Brickhouse.Database.csproj" />
+    <ProjectReference Include="..\Brickhouse.Domain\Brickhouse.Domain.csproj" />
+    <ProjectReference Include="..\Brickhouse.Infrastructure\Brickhouse.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- The test site, copied next to every test assembly that references this project. -->
+  <ItemGroup>
+    <None Include="TestSite\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="TestSite" />
+  </ItemGroup>
+
+  <!-- The real site bundles under sites/ are read from the repository, not copied. -->
+  <PropertyGroup>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\'))</RepositoryRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RepositoryRoot</_Parameter1>
+      <_Parameter2>$(RepositoryRoot)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

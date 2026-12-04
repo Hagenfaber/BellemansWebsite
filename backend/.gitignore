@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+out/
+
+# Test results and coverage
+TestResults/
+coverage*.xml
+coverage*.json
+*.trx
+
+# IDE and user files
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Local secrets / data protection keys
+appsettings.*.local.json
+keys/

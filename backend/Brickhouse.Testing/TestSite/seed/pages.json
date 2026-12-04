@@ -1,0 +1,78 @@
+{
+  "globals": {
+    "values": {
+      "siteName": { "nl": "Testsite", "en": "Test site" },
+      "primaryColor": "#336699",
+      "radius": 8,
+      "logo": { "nl": { "mediaId": "0190d000-0000-7000-8000-00000000a002", "alt": "Testsite logo" } },
+      "footerText": { "nl": "Voettekst" },
+      "contactEmail": "info@example.com"
+    }
+  },
+  "pages": [
+    {
+      "id": "0190d000-0000-7000-8000-000000000001",
+      "isHome": true,
+      "sortOrder": 0,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": { "slug": "", "navigationLabel": "Start", "metaTitle": "Testsite", "metaDescription": "Welkom", "ogImage": null, "noIndex": false, "published": true },
+          "en": { "slug": "", "navigationLabel": "Home", "metaTitle": "Test site", "metaDescription": "", "ogImage": null, "noIndex": false, "published": true }
+        },
+        "sections": [
+          { "id": "0190d000-0000-7000-8000-0000000000b1", "type": "hero", "hidden": false,
+            "values": {
+              "background": "dark",
+              "title": { "nl": "Welkom", "en": "Welcome" },
+              "subtitle": { "nl": "Alleen in het Nederlands" },
+              "image": { "nl": { "mediaId": "0190d000-0000-7000-8000-00000000a001", "alt": "" } },
+              "callToAction": { "nl": { "label": "Over ons", "target": { "kind": "page", "pageId": "0190d000-0000-7000-8000-000000000002" } },
+                                "en": { "label": "About us", "target": { "kind": "page", "pageId": "0190d000-0000-7000-8000-000000000002" } } }
+            } },
+          { "id": "0190d000-0000-7000-8000-0000000000b2", "type": "cardGrid", "hidden": false,
+            "values": {
+              "title": { "nl": "Kaarten" },
+              "columns": 2,
+              "items": [
+                { "id": "0190d000-0000-7000-8000-0000000000c1", "values": { "icon": "target", "title": { "nl": "Eén", "en": "One" }, "highlighted": true } },
+                { "id": "0190d000-0000-7000-8000-0000000000c2", "values": { "icon": "zap", "title": { "nl": "Twee" }, "description": { "nl": "Uitleg" } } }
+              ]
+            } },
+          { "id": "0190d000-0000-7000-8000-0000000000b3", "type": "richText", "hidden": true,
+            "values": { "body": { "nl": "Verborgen" } } },
+          { "id": "0190d000-0000-7000-8000-0000000000b4", "type": "videoBanner", "hidden": false,
+            "values": { "video": { "mediaId": "0190d000-0000-7000-8000-00000000a003" } } }
+        ]
+      }
+    },
+    {
+      "id": "0190d000-0000-7000-8000-000000000002",
+      "isHome": false,
+      "sortOrder": 1,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": { "slug": "over", "navigationLabel": "Over", "metaTitle": "Over ons", "metaDescription": "Wie we zijn", "ogImage": { "mediaId": "0190d000-0000-7000-8000-00000000a001", "alt": "Lucht" }, "noIndex": false, "published": true },
+          "en": { "slug": "about", "navigationLabel": "About", "metaTitle": "", "metaDescription": "", "ogImage": null, "noIndex": true, "published": true }
+        },
+        "sections": [
+          { "id": "0190d000-0000-7000-8000-0000000000b5", "type": "richText", "hidden": false,
+            "values": { "title": { "nl": "Over ons" }, "body": { "nl": "# Wij\n\nZijn er.", "en": "" } } }
+        ]
+      }
+    },
+    {
+      "id": "0190d000-0000-7000-8000-000000000003",
+      "isHome": false,
+      "sortOrder": 2,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": { "slug": "geheim", "navigationLabel": "Geheim", "metaTitle": "Geheim", "metaDescription": "", "ogImage": null, "noIndex": false, "published": false }
+        },
+        "sections": []
+      }
+    }
+  ]
+}

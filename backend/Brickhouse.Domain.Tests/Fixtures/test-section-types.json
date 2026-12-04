@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "sectionTypes": [
+    {
+      "type": "hero",
+      "label": "Hero",
+      "description": "Every field kind, a required list, a default and a group.",
+      "category": "hero",
+      "icon": "image",
+      "fields": [
+        { "name": "title", "kind": "text", "label": "Title", "help": "The main heading.", "required": true, "maxLength": 20 },
+        { "name": "intro", "kind": "longText", "label": "Intro", "maxLength": 50 },
+        { "name": "body", "kind": "markdown", "label": "Body" },
+        { "name": "image", "kind": "image", "label": "Image" },
+        { "name": "video", "kind": "video", "label": "Video" },
+        { "name": "cta", "kind": "link", "label": "Button" },
+        { "name": "icon", "kind": "icon", "label": "Icon" },
+        {
+          "name": "layout",
+          "kind": "select",
+          "label": "Layout",
+          "required": true,
+          "default": "wide",
+          "options": [ "wide", { "value": "narrow", "label": "Narrow" } ]
+        },
+        { "name": "dark", "kind": "boolean", "label": "Dark" },
+        { "name": "accent", "kind": "color", "label": "Accent", "group": "theme" },
+        { "name": "columns", "kind": "number", "label": "Columns", "min": 1, "max": 4, "step": 1, "default": 3 },
+        { "name": "opacity", "kind": "number", "label": "Opacity", "min": 0, "max": 1, "step": 0.1 },
+        {
+          "name": "cards",
+          "kind": "list",
+          "label": "Cards",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 3,
+          "itemLabel": "Card",
+          "fields": [
+            { "name": "title", "kind": "text", "label": "Card title", "required": true },
+            { "name": "photo", "kind": "image", "label": "Photo" },
+            { "name": "clip", "kind": "video", "label": "Clip" },
+            { "name": "icon", "kind": "icon", "label": "Card icon", "options": [ "star", "heart" ] },
+            { "name": "link", "kind": "link", "label": "Card link" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "label": "Text",
+      "category": "content",
+      "fields": [
+        { "name": "body", "kind": "markdown", "label": "Text", "required": true },
+        { "name": "note", "kind": "text", "label": "Note", "translatable": false, "required": true }
+      ]
+    }
+  ],
+  "globals": {
+    "fields": [
+      { "name": "siteName", "kind": "text", "label": "Site name", "required": true, "group": "organization" },
+      { "name": "tagline", "kind": "text", "label": "Tagline", "default": "Your tagline" },
+      { "name": "logo", "kind": "image", "label": "Logo", "group": "theme" },
+      { "name": "primary", "kind": "color", "label": "Primary colour", "default": "#112233", "group": "theme" },
+      { "name": "radius", "kind": "number", "label": "Corner radius", "max": 24, "group": "theme" },
+      {
+        "name": "socials",
+        "kind": "list",
+        "label": "Social links",
+        "fields": [
+          { "name": "link", "kind": "link", "label": "Link" },
+          { "name": "badge", "kind": "image", "label": "Badge" }
+        ]
+      }
+    ]
+  }
+}

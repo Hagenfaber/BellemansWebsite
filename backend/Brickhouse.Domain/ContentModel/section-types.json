@@ -1,0 +1,1834 @@
+{
+  "version": 1,
+  "sectionTypes": [
+    {
+      "type": "videoHero",
+      "label": "Hero met video's",
+      "category": "hero",
+      "icon": "film",
+      "description": "Grote openingsbanner met titel en knop over traag schuivende achtergrondvideo's.",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": true,
+          "maxLength": 120,
+          "help": "Grote titel (H1) bovenaan de pagina."
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "description",
+          "kind": "longText",
+          "label": "Beschrijving",
+          "maxLength": 600
+        },
+        {
+          "name": "callToAction",
+          "kind": "link",
+          "label": "Knop",
+          "help": "Tekst en doel van de knop: een pagina van de site of een webadres."
+        },
+        {
+          "name": "videos",
+          "kind": "list",
+          "label": "Video's",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 8,
+          "itemLabel": "Video",
+          "help": "Gedempte video's die in een lus spelen en traag van rechts naar links schuiven.",
+          "fields": [
+            {
+              "name": "video",
+              "kind": "video",
+              "label": "Video",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "imageHero",
+      "label": "Hero met afbeelding",
+      "category": "hero",
+      "icon": "image",
+      "description": "Openingsbanner met titel, tekst en een afbeelding, achter of naast de tekst.",
+      "fields": [
+        {
+          "name": "layout",
+          "kind": "select",
+          "label": "Opmaak",
+          "required": true,
+          "default": "background",
+          "options": [
+            {
+              "value": "background",
+              "label": "Afbeelding achter de tekst"
+            },
+            {
+              "value": "split",
+              "label": "Afbeelding naast de tekst"
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Afbeelding",
+          "required": true,
+          "help": "Bij \"achter de tekst\" bepaalt het focuspunt welk deel zichtbaar blijft."
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": true,
+          "maxLength": 120,
+          "help": "Grote titel (H1) bovenaan de pagina."
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "body",
+          "kind": "markdown",
+          "label": "Tekst",
+          "maxLength": 4000,
+          "help": "Laat een lege regel tussen alinea's."
+        },
+        {
+          "name": "callToAction",
+          "kind": "link",
+          "label": "Knop",
+          "help": "Tekst en doel van de knop: een pagina van de site of een webadres."
+        }
+      ]
+    },
+    {
+      "type": "cardGrid",
+      "label": "Kaarten",
+      "category": "content",
+      "icon": "layout-grid",
+      "description": "Raster met kaarten: icoon, titel en korte tekst, eventueel met bronvermelding.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            },
+            {
+              "value": "pattern",
+              "label": "Wit met huisstijlpatroon"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": false,
+          "maxLength": 150
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "intro",
+          "kind": "longText",
+          "label": "Inleiding",
+          "maxLength": 2000
+        },
+        {
+          "name": "introHighlight",
+          "kind": "text",
+          "label": "Uitgelichte zin",
+          "maxLength": 300,
+          "help": "Vetgedrukte zin onder de inleiding, bijvoorbeeld als aankondiging van de kaarten."
+        },
+        {
+          "name": "columns",
+          "kind": "select",
+          "label": "Kolommen",
+          "required": true,
+          "default": "3",
+          "options": [
+            {
+              "value": "2",
+              "label": "2 kolommen"
+            },
+            {
+              "value": "3",
+              "label": "3 kolommen"
+            },
+            {
+              "value": "4",
+              "label": "4 kolommen"
+            }
+          ],
+          "help": "Op een telefoon staan de kaarten altijd onder elkaar."
+        },
+        {
+          "name": "cardStyle",
+          "kind": "select",
+          "label": "Stijl van de kaarten",
+          "required": true,
+          "default": "white",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            },
+            {
+              "value": "glow",
+              "label": "Wit met gloed in accentkleur"
+            }
+          ]
+        },
+        {
+          "name": "alignment",
+          "kind": "select",
+          "label": "Uitlijning",
+          "required": true,
+          "default": "iconCenter",
+          "options": [
+            {
+              "value": "iconCenter",
+              "label": "Icoon gecentreerd"
+            },
+            {
+              "value": "center",
+              "label": "Icoon en titel gecentreerd"
+            },
+            {
+              "value": "start",
+              "label": "Alles links"
+            }
+          ]
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "label": "Kaarten",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 12,
+          "itemLabel": "Kaart",
+          "fields": [
+            {
+              "name": "icon",
+              "kind": "icon",
+              "label": "Icoon",
+              "options": [
+                {
+                  "value": "target",
+                  "label": "Doelwit"
+                },
+                {
+                  "value": "zap",
+                  "label": "Bliksem"
+                },
+                {
+                  "value": "brain",
+                  "label": "Brein"
+                },
+                {
+                  "value": "trophy",
+                  "label": "Trofee"
+                },
+                {
+                  "value": "chart-no-axes-column-increasing",
+                  "label": "Staafdiagram"
+                },
+                {
+                  "value": "chart-line",
+                  "label": "Lijngrafiek"
+                },
+                {
+                  "value": "refresh-ccw",
+                  "label": "Herstel (draaiende pijlen)"
+                },
+                {
+                  "value": "flask-round",
+                  "label": "Kolf"
+                },
+                {
+                  "value": "database",
+                  "label": "Data"
+                },
+                {
+                  "value": "users",
+                  "label": "Groep"
+                },
+                {
+                  "value": "user",
+                  "label": "Persoon"
+                },
+                {
+                  "value": "graduation-cap",
+                  "label": "Diploma"
+                },
+                {
+                  "value": "clock",
+                  "label": "Klok"
+                },
+                {
+                  "value": "activity",
+                  "label": "Hartslag"
+                },
+                {
+                  "value": "heart",
+                  "label": "Hart"
+                },
+                {
+                  "value": "star",
+                  "label": "Ster"
+                },
+                {
+                  "value": "shield",
+                  "label": "Schild"
+                },
+                {
+                  "value": "sparkles",
+                  "label": "Sterretjes"
+                },
+                {
+                  "value": "smile",
+                  "label": "Glimlach"
+                },
+                {
+                  "value": "calendar",
+                  "label": "Kalender"
+                },
+                {
+                  "value": "message-circle",
+                  "label": "Gesprek"
+                },
+                {
+                  "value": "hand-heart",
+                  "label": "Zorg"
+                },
+                {
+                  "value": "medal",
+                  "label": "Medaille"
+                },
+                {
+                  "value": "dumbbell",
+                  "label": "Halter"
+                },
+                {
+                  "value": "mountain",
+                  "label": "Berg"
+                },
+                {
+                  "value": "flame",
+                  "label": "Vlam"
+                },
+                {
+                  "value": "lightbulb",
+                  "label": "Lamp"
+                },
+                {
+                  "value": "compass",
+                  "label": "Kompas"
+                },
+                {
+                  "value": "rocket",
+                  "label": "Raket"
+                },
+                {
+                  "value": "book-open",
+                  "label": "Boek"
+                },
+                {
+                  "value": "circle-check-big",
+                  "label": "Vinkje"
+                },
+                {
+                  "value": "award",
+                  "label": "Onderscheiding"
+                }
+              ]
+            },
+            {
+              "name": "title",
+              "kind": "text",
+              "label": "Titel",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "name": "description",
+              "kind": "longText",
+              "label": "Tekst",
+              "maxLength": 1000
+            },
+            {
+              "name": "source",
+              "kind": "text",
+              "label": "Bron",
+              "maxLength": 300,
+              "help": "Kleine grijze bronvermelding onder de tekst (optioneel)."
+            }
+          ]
+        },
+        {
+          "name": "conclusion",
+          "kind": "text",
+          "label": "Slotzin",
+          "maxLength": 300,
+          "help": "Vetgedrukte zin onder de kaarten (optioneel)."
+        }
+      ]
+    },
+    {
+      "type": "checkList",
+      "label": "Lijst met vinkjes",
+      "category": "content",
+      "icon": "list-checks",
+      "description": "Titel, inleiding en een opsomming met vinkjes in de accentkleur, met een vetgedrukte slotparagraaf.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": false,
+          "maxLength": 150
+        },
+        {
+          "name": "intro",
+          "kind": "longText",
+          "label": "Inleiding",
+          "maxLength": 2000
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "label": "Punten",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 20,
+          "itemLabel": "Punt",
+          "fields": [
+            {
+              "name": "text",
+              "kind": "text",
+              "label": "Tekst",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        },
+        {
+          "name": "conclusion",
+          "kind": "longText",
+          "label": "Slotparagraaf",
+          "maxLength": 2000,
+          "help": "Wordt vetgedrukt getoond."
+        }
+      ]
+    },
+    {
+      "type": "richText",
+      "label": "Tekstblok",
+      "category": "content",
+      "icon": "text",
+      "description": "Titel met vrije tekst: alinea's, vet, cursief, links en opsommingen.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": false,
+          "maxLength": 150
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "body",
+          "kind": "markdown",
+          "label": "Tekst",
+          "required": true,
+          "maxLength": 20000,
+          "help": "Laat een lege regel tussen alinea's."
+        }
+      ]
+    },
+    {
+      "type": "imageText",
+      "label": "Afbeelding en tekst",
+      "category": "content",
+      "icon": "panels-top-left",
+      "description": "Afbeelding links of rechts naast een titel, tekst en een optionele knop.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Afbeelding",
+          "required": true
+        },
+        {
+          "name": "imagePosition",
+          "kind": "select",
+          "label": "Plaats van de afbeelding",
+          "options": [
+            {
+              "value": "left",
+              "label": "Links"
+            },
+            {
+              "value": "right",
+              "label": "Rechts"
+            }
+          ],
+          "default": "left",
+          "required": true,
+          "help": "Op een telefoon staat de afbeelding altijd boven de tekst."
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": false,
+          "maxLength": 150
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "body",
+          "kind": "markdown",
+          "label": "Tekst",
+          "maxLength": 20000,
+          "help": "Laat een lege regel tussen alinea's."
+        },
+        {
+          "name": "callToAction",
+          "kind": "link",
+          "label": "Knop",
+          "help": "Tekst en doel van de knop: een pagina van de site of een webadres."
+        }
+      ]
+    },
+    {
+      "type": "imageList",
+      "label": "Afbeelding met opsomming",
+      "category": "content",
+      "icon": "list",
+      "description": "Afbeelding naast een opsomming met iconen of genummerde stappen.",
+      "fields": [
+        {
+          "name": "variant",
+          "kind": "select",
+          "label": "Soort opsomming",
+          "required": true,
+          "default": "icons",
+          "options": [
+            {
+              "value": "icons",
+              "label": "Punten met icoon"
+            },
+            {
+              "value": "steps",
+              "label": "Genummerde stappen"
+            }
+          ]
+        },
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Afbeelding",
+          "required": true
+        },
+        {
+          "name": "imagePosition",
+          "kind": "select",
+          "label": "Plaats van de afbeelding",
+          "options": [
+            {
+              "value": "left",
+              "label": "Links"
+            },
+            {
+              "value": "right",
+              "label": "Rechts"
+            }
+          ],
+          "default": "left",
+          "required": true,
+          "help": "Op een telefoon staat de afbeelding altijd boven de tekst."
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": false,
+          "maxLength": 150
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "label": "Punten",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 12,
+          "itemLabel": "Punt",
+          "fields": [
+            {
+              "name": "icon",
+              "kind": "icon",
+              "label": "Icoon",
+              "options": [
+                {
+                  "value": "target",
+                  "label": "Doelwit"
+                },
+                {
+                  "value": "zap",
+                  "label": "Bliksem"
+                },
+                {
+                  "value": "brain",
+                  "label": "Brein"
+                },
+                {
+                  "value": "trophy",
+                  "label": "Trofee"
+                },
+                {
+                  "value": "chart-no-axes-column-increasing",
+                  "label": "Staafdiagram"
+                },
+                {
+                  "value": "chart-line",
+                  "label": "Lijngrafiek"
+                },
+                {
+                  "value": "refresh-ccw",
+                  "label": "Herstel (draaiende pijlen)"
+                },
+                {
+                  "value": "flask-round",
+                  "label": "Kolf"
+                },
+                {
+                  "value": "database",
+                  "label": "Data"
+                },
+                {
+                  "value": "users",
+                  "label": "Groep"
+                },
+                {
+                  "value": "user",
+                  "label": "Persoon"
+                },
+                {
+                  "value": "graduation-cap",
+                  "label": "Diploma"
+                },
+                {
+                  "value": "clock",
+                  "label": "Klok"
+                },
+                {
+                  "value": "activity",
+                  "label": "Hartslag"
+                },
+                {
+                  "value": "heart",
+                  "label": "Hart"
+                },
+                {
+                  "value": "star",
+                  "label": "Ster"
+                },
+                {
+                  "value": "shield",
+                  "label": "Schild"
+                },
+                {
+                  "value": "sparkles",
+                  "label": "Sterretjes"
+                },
+                {
+                  "value": "smile",
+                  "label": "Glimlach"
+                },
+                {
+                  "value": "calendar",
+                  "label": "Kalender"
+                },
+                {
+                  "value": "message-circle",
+                  "label": "Gesprek"
+                },
+                {
+                  "value": "hand-heart",
+                  "label": "Zorg"
+                },
+                {
+                  "value": "medal",
+                  "label": "Medaille"
+                },
+                {
+                  "value": "dumbbell",
+                  "label": "Halter"
+                },
+                {
+                  "value": "mountain",
+                  "label": "Berg"
+                },
+                {
+                  "value": "flame",
+                  "label": "Vlam"
+                },
+                {
+                  "value": "lightbulb",
+                  "label": "Lamp"
+                },
+                {
+                  "value": "compass",
+                  "label": "Kompas"
+                },
+                {
+                  "value": "rocket",
+                  "label": "Raket"
+                },
+                {
+                  "value": "book-open",
+                  "label": "Boek"
+                },
+                {
+                  "value": "circle-check-big",
+                  "label": "Vinkje"
+                },
+                {
+                  "value": "award",
+                  "label": "Onderscheiding"
+                }
+              ],
+              "help": "Alleen zichtbaar bij \"Punten met icoon\"."
+            },
+            {
+              "name": "text",
+              "kind": "longText",
+              "label": "Tekst",
+              "required": true,
+              "maxLength": 1000
+            }
+          ]
+        },
+        {
+          "name": "conclusion",
+          "kind": "longText",
+          "label": "Slotparagraaf",
+          "maxLength": 2000
+        },
+        {
+          "name": "note",
+          "kind": "text",
+          "label": "Extra regel",
+          "maxLength": 300,
+          "help": "Korte regel onder de slotparagraaf, bijvoorbeeld een prijsvermelding."
+        }
+      ]
+    },
+    {
+      "type": "imageCard",
+      "label": "Afbeelding met uitgelichte kaart",
+      "category": "content",
+      "icon": "panel-left",
+      "description": "Foto naast een witte kaart met titel, citaat, opsomming met een eigen opsommingsteken en een slotparagraaf.",
+      "fields": [
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Afbeelding",
+          "required": true,
+          "help": "Verborgen op een telefoon."
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": true,
+          "maxLength": 150
+        },
+        {
+          "name": "quote",
+          "kind": "text",
+          "label": "Citaat",
+          "maxLength": 300,
+          "help": "Cursief onder de titel."
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "label": "Punten",
+          "maxItems": 12,
+          "itemLabel": "Punt",
+          "fields": [
+            {
+              "name": "text",
+              "kind": "text",
+              "label": "Tekst",
+              "required": true,
+              "maxLength": 500
+            }
+          ]
+        },
+        {
+          "name": "bulletImage",
+          "kind": "image",
+          "label": "Opsommingsteken",
+          "help": "Klein beeldje voor elk punt (wordt 20 px breed getoond); leeg = een vinkje."
+        },
+        {
+          "name": "body",
+          "kind": "markdown",
+          "label": "Slotparagraaf",
+          "maxLength": 4000
+        }
+      ]
+    },
+    {
+      "type": "callToAction",
+      "label": "Oproep tot actie",
+      "category": "conversion",
+      "icon": "megaphone",
+      "description": "Afsluiter in de hoofdkleur met titel, tekst of onderwerpen en tot drie knoppen.",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": true,
+          "maxLength": 200
+        },
+        {
+          "name": "description",
+          "kind": "longText",
+          "label": "Tekst",
+          "maxLength": 1000
+        },
+        {
+          "name": "topics",
+          "kind": "list",
+          "label": "Onderwerpen",
+          "maxItems": 30,
+          "itemLabel": "Onderwerp",
+          "help": "Opsomming in drie kolommen (optioneel).",
+          "fields": [
+            {
+              "name": "text",
+              "kind": "text",
+              "label": "Onderwerp",
+              "required": true,
+              "maxLength": 100
+            }
+          ]
+        },
+        {
+          "name": "links",
+          "kind": "list",
+          "label": "Knoppen",
+          "maxItems": 3,
+          "itemLabel": "Knop",
+          "fields": [
+            {
+              "name": "link",
+              "kind": "link",
+              "label": "Knop",
+              "help": "Tekst en doel van de knop: een pagina van de site of een webadres."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "label": "Veelgestelde vragen",
+      "category": "content",
+      "icon": "circle-help",
+      "description": "Vragen die openklappen; zoekmachines krijgen ze als FAQ-gegevens mee.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": false,
+          "maxLength": 150
+        },
+        {
+          "name": "intro",
+          "kind": "longText",
+          "label": "Inleiding",
+          "maxLength": 2000
+        },
+        {
+          "name": "items",
+          "kind": "list",
+          "label": "Vragen",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 30,
+          "itemLabel": "Vraag",
+          "fields": [
+            {
+              "name": "question",
+              "kind": "text",
+              "label": "Vraag",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "answer",
+              "kind": "markdown",
+              "label": "Antwoord",
+              "required": true,
+              "maxLength": 4000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "label": "Citaat of getuigenis",
+      "category": "content",
+      "icon": "quote",
+      "description": "Uitgelicht citaat met naam, rol en optioneel een portretfoto.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            },
+            {
+              "value": "primary",
+              "label": "Hoofdkleur (donker)"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "quote",
+          "kind": "longText",
+          "label": "Citaat",
+          "required": true,
+          "maxLength": 1000
+        },
+        {
+          "name": "author",
+          "kind": "text",
+          "label": "Naam",
+          "maxLength": 150
+        },
+        {
+          "name": "role",
+          "kind": "text",
+          "label": "Rol of functie",
+          "maxLength": 150
+        },
+        {
+          "name": "image",
+          "kind": "image",
+          "label": "Portretfoto",
+          "help": "Wordt rond bijgesneden; kies het focuspunt op het gezicht."
+        }
+      ]
+    },
+    {
+      "type": "contactDetails",
+      "label": "Contactgegevens",
+      "category": "contact",
+      "icon": "contact",
+      "description": "Titel en tekst met e-mail, telefoon, locaties en bereikbaarheid uit de algemene instellingen.",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": true,
+          "maxLength": 150
+        },
+        {
+          "name": "pageTitle",
+          "kind": "boolean",
+          "label": "Titel is de paginatitel (H1)",
+          "default": false,
+          "help": "Zet aan wanneer dit de eerste sectie van de pagina is."
+        },
+        {
+          "name": "description",
+          "kind": "longText",
+          "label": "Tekst",
+          "maxLength": 1000
+        },
+        {
+          "name": "emailLabel",
+          "kind": "text",
+          "label": "Label e-mail",
+          "maxLength": 50
+        },
+        {
+          "name": "phoneLabel",
+          "kind": "text",
+          "label": "Label telefoon",
+          "maxLength": 50
+        },
+        {
+          "name": "locationsLabel",
+          "kind": "text",
+          "label": "Label locaties",
+          "maxLength": 50
+        },
+        {
+          "name": "hoursLabel",
+          "kind": "text",
+          "label": "Label bereikbaarheid",
+          "maxLength": 50
+        }
+      ]
+    },
+    {
+      "type": "contactForm",
+      "label": "Contactformulier",
+      "category": "contact",
+      "icon": "mail",
+      "description": "Formulier met naam, e-mail, telefoon en bericht; berichten worden bewaard en per e-mail bezorgd.",
+      "fields": [
+        {
+          "name": "nameLabel",
+          "kind": "text",
+          "label": "Label naam",
+          "required": true,
+          "maxLength": 50
+        },
+        {
+          "name": "namePlaceholder",
+          "kind": "text",
+          "label": "Voorbeeldtekst naam",
+          "maxLength": 100
+        },
+        {
+          "name": "emailLabel",
+          "kind": "text",
+          "label": "Label e-mail",
+          "required": true,
+          "maxLength": 50
+        },
+        {
+          "name": "emailPlaceholder",
+          "kind": "text",
+          "label": "Voorbeeldtekst e-mail",
+          "maxLength": 100
+        },
+        {
+          "name": "phoneLabel",
+          "kind": "text",
+          "label": "Label telefoon",
+          "required": true,
+          "maxLength": 50
+        },
+        {
+          "name": "phonePlaceholder",
+          "kind": "text",
+          "label": "Voorbeeldtekst telefoon",
+          "maxLength": 100
+        },
+        {
+          "name": "messageLabel",
+          "kind": "text",
+          "label": "Label bericht",
+          "required": true,
+          "maxLength": 50
+        },
+        {
+          "name": "messagePlaceholder",
+          "kind": "text",
+          "label": "Voorbeeldtekst bericht",
+          "maxLength": 100
+        },
+        {
+          "name": "requiredFieldsNote",
+          "kind": "text",
+          "label": "Uitleg verplichte velden",
+          "maxLength": 100,
+          "help": "Staat naast het rode sterretje onderaan het formulier."
+        },
+        {
+          "name": "submitLabel",
+          "kind": "text",
+          "label": "Tekst verzendknop",
+          "required": true,
+          "maxLength": 50
+        },
+        {
+          "name": "submittingLabel",
+          "kind": "text",
+          "label": "Tekst tijdens verzenden",
+          "maxLength": 50
+        },
+        {
+          "name": "successMessage",
+          "kind": "longText",
+          "label": "Bevestiging na verzenden",
+          "required": true,
+          "maxLength": 500
+        },
+        {
+          "name": "errorMessage",
+          "kind": "longText",
+          "label": "Foutmelding",
+          "required": true,
+          "maxLength": 500
+        },
+        {
+          "name": "directContactText",
+          "kind": "text",
+          "label": "Tekst bij rechtstreeks contact",
+          "maxLength": 200,
+          "help": "Staat na de foutmelding, gevolgd door het e-mailadres en telefoonnummer uit de algemene instellingen."
+        },
+        {
+          "name": "rateLimitMessage",
+          "kind": "longText",
+          "label": "Melding bij te veel berichten",
+          "required": true,
+          "maxLength": 500,
+          "help": "Na 5 berichten in 10 minuten vanaf hetzelfde adres."
+        },
+        {
+          "name": "nameRequiredError",
+          "kind": "text",
+          "label": "Fout: naam ontbreekt",
+          "maxLength": 200
+        },
+        {
+          "name": "nameTooLongError",
+          "kind": "text",
+          "label": "Fout: naam te lang (max. 200 tekens)",
+          "maxLength": 200
+        },
+        {
+          "name": "emailRequiredError",
+          "kind": "text",
+          "label": "Fout: e-mailadres ontbreekt",
+          "maxLength": 200
+        },
+        {
+          "name": "emailInvalidError",
+          "kind": "text",
+          "label": "Fout: ongeldig e-mailadres",
+          "maxLength": 200
+        },
+        {
+          "name": "emailTooLongError",
+          "kind": "text",
+          "label": "Fout: e-mailadres te lang (max. 320 tekens)",
+          "maxLength": 200
+        },
+        {
+          "name": "phoneTooLongError",
+          "kind": "text",
+          "label": "Fout: telefoonnummer te lang (max. 50 tekens)",
+          "maxLength": 200
+        },
+        {
+          "name": "messageRequiredError",
+          "kind": "text",
+          "label": "Fout: bericht ontbreekt",
+          "maxLength": 200
+        },
+        {
+          "name": "messageTooLongError",
+          "kind": "text",
+          "label": "Fout: bericht te lang (max. 5000 tekens)",
+          "maxLength": 200
+        },
+        {
+          "name": "invalidFieldError",
+          "kind": "text",
+          "label": "Fout: algemene veldfout",
+          "maxLength": 200,
+          "help": "Voor een veldfout zonder eigen tekst."
+        }
+      ]
+    },
+    {
+      "type": "article",
+      "label": "Artikel",
+      "category": "article",
+      "icon": "newspaper",
+      "description": "Lang artikel met kop en blokken: alinea's, uitgelichte inleiding, kaders, citaten en kolommen.",
+      "fields": [
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "required": true,
+          "maxLength": 200,
+          "help": "Titel (H1) in het omkaderde kopblok."
+        },
+        {
+          "name": "subtitle",
+          "kind": "text",
+          "label": "Ondertitel",
+          "maxLength": 200,
+          "help": "Kleinere kop onder de titel (optioneel)."
+        },
+        {
+          "name": "blocks",
+          "kind": "list",
+          "label": "Blokken",
+          "required": true,
+          "minItems": 1,
+          "maxItems": 80,
+          "itemLabel": "Blok",
+          "fields": [
+            {
+              "name": "style",
+              "kind": "select",
+              "label": "Soort blok",
+              "required": true,
+              "default": "paragraph",
+              "options": [
+                {
+                  "value": "paragraph",
+                  "label": "Alinea"
+                },
+                {
+                  "value": "highlight",
+                  "label": "Uitgelichte inleiding (kader in accentkleur)"
+                },
+                {
+                  "value": "card",
+                  "label": "Kader met titel"
+                },
+                {
+                  "value": "quote",
+                  "label": "Citaat (kader in accentkleur, cursief)"
+                },
+                {
+                  "value": "column",
+                  "label": "Kolomkader (twee naast elkaar)"
+                },
+                {
+                  "value": "conclusion",
+                  "label": "Afsluitend kader"
+                }
+              ],
+              "help": "Opeenvolgende kolomkaders komen naast elkaar te staan."
+            },
+            {
+              "name": "title",
+              "kind": "text",
+              "label": "Titel",
+              "maxLength": 200,
+              "help": "Alleen bij kaders."
+            },
+            {
+              "name": "body",
+              "kind": "markdown",
+              "label": "Tekst",
+              "required": true,
+              "maxLength": 20000
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "globals": {
+    "fields": [
+      {
+        "name": "primaryColor",
+        "kind": "color",
+        "label": "Hoofdkleur",
+        "required": true,
+        "default": "#1F2937",
+        "help": "Navigatie, footer en donkere secties; ook de tekst op knoppen.",
+        "group": "theme"
+      },
+      {
+        "name": "accentColor",
+        "kind": "color",
+        "label": "Accentkleur",
+        "required": true,
+        "default": "#2563EB",
+        "help": "Titels op donkere achtergrond, knoppen en iconen.",
+        "group": "theme"
+      },
+      {
+        "name": "accentHoverColor",
+        "kind": "color",
+        "label": "Accentkleur bij aanwijzen",
+        "required": true,
+        "default": "#DBEAFE",
+        "help": "Knoppen wanneer de muis erover gaat.",
+        "group": "theme"
+      },
+      {
+        "name": "surfaceColor",
+        "kind": "color",
+        "label": "Lichte achtergrondkleur",
+        "required": true,
+        "default": "#F3F4F6",
+        "help": "Lichte secties, kaarten en de pagina-achtergrond.",
+        "group": "theme"
+      },
+      {
+        "name": "textColor",
+        "kind": "color",
+        "label": "Tekstkleur",
+        "required": true,
+        "default": "#111827",
+        "help": "Titels en tekst op een lichte achtergrond.",
+        "group": "theme"
+      },
+      {
+        "name": "mutedColor",
+        "kind": "color",
+        "label": "Gedempte tekstkleur",
+        "required": true,
+        "default": "#D1D5DB",
+        "help": "Kleine tekst op een donkere achtergrond.",
+        "group": "theme"
+      },
+      {
+        "name": "headingFont",
+        "kind": "select",
+        "label": "Lettertype titels",
+        "required": true,
+        "default": "system-sans",
+        "options": [
+          {
+            "value": "system-sans",
+            "label": "Systeemletter zonder schreef"
+          },
+          {
+            "value": "system-serif",
+            "label": "Systeemletter met schreef"
+          },
+          {
+            "value": "inter",
+            "label": "Inter"
+          },
+          {
+            "value": "montserrat",
+            "label": "Montserrat"
+          },
+          {
+            "value": "lora",
+            "label": "Lora (met schreef)"
+          },
+          {
+            "value": "merriweather",
+            "label": "Merriweather (met schreef)"
+          }
+        ],
+        "group": "theme"
+      },
+      {
+        "name": "bodyFont",
+        "kind": "select",
+        "label": "Lettertype tekst",
+        "required": true,
+        "default": "system-sans",
+        "options": [
+          {
+            "value": "system-sans",
+            "label": "Systeemletter zonder schreef"
+          },
+          {
+            "value": "system-serif",
+            "label": "Systeemletter met schreef"
+          },
+          {
+            "value": "inter",
+            "label": "Inter"
+          },
+          {
+            "value": "montserrat",
+            "label": "Montserrat"
+          },
+          {
+            "value": "lora",
+            "label": "Lora (met schreef)"
+          },
+          {
+            "value": "merriweather",
+            "label": "Merriweather (met schreef)"
+          }
+        ],
+        "group": "theme"
+      },
+      {
+        "name": "radius",
+        "kind": "number",
+        "label": "Afronding van hoeken (px)",
+        "required": true,
+        "default": 8,
+        "min": 0,
+        "max": 24,
+        "step": 1,
+        "group": "theme",
+        "help": "0 = scherpe hoeken."
+      },
+      {
+        "name": "logo",
+        "kind": "image",
+        "label": "Logo",
+        "group": "theme",
+        "help": "In de navigatiebalk en de footer, 80 px breed getoond."
+      },
+      {
+        "name": "favicon",
+        "kind": "image",
+        "label": "Favicon",
+        "group": "theme",
+        "help": "Vierkante PNG, minstens 48 × 48 px."
+      },
+      {
+        "name": "patternImage",
+        "kind": "image",
+        "label": "Achtergrondpatroon",
+        "group": "theme",
+        "help": "Herhaald beeld achter secties met achtergrond \"Wit met huisstijlpatroon\"."
+      },
+      {
+        "name": "siteName",
+        "kind": "text",
+        "label": "Naam van de organisatie",
+        "group": "organization",
+        "required": true,
+        "maxLength": 100,
+        "help": "Ook og:site_name en de titel van llms.txt."
+      },
+      {
+        "name": "organizationType",
+        "kind": "select",
+        "label": "Soort organisatie",
+        "group": "organization",
+        "required": true,
+        "default": "LocalBusiness",
+        "options": [
+          {
+            "value": "LocalBusiness",
+            "label": "Lokale onderneming"
+          },
+          {
+            "value": "ProfessionalService",
+            "label": "Professionele dienstverlening"
+          },
+          {
+            "value": "MedicalBusiness",
+            "label": "Medische praktijk"
+          },
+          {
+            "value": "HealthAndBeautyBusiness",
+            "label": "Gezondheid en verzorging"
+          },
+          {
+            "value": "SportsActivityLocation",
+            "label": "Sportlocatie"
+          },
+          {
+            "value": "Store",
+            "label": "Winkel"
+          },
+          {
+            "value": "FoodEstablishment",
+            "label": "Horeca"
+          },
+          {
+            "value": "LegalService",
+            "label": "Juridische dienstverlening"
+          },
+          {
+            "value": "EducationalOrganization",
+            "label": "Onderwijs"
+          }
+        ],
+        "help": "Voor zoekmachines (schema.org)."
+      },
+      {
+        "name": "organizationDescription",
+        "kind": "text",
+        "label": "Korte beschrijving",
+        "group": "organization",
+        "maxLength": 300,
+        "help": "Voor zoekmachines en als samenvatting in llms.txt."
+      },
+      {
+        "name": "sameAs",
+        "kind": "list",
+        "label": "Profielen op andere websites",
+        "group": "organization",
+        "maxItems": 10,
+        "itemLabel": "Profiel",
+        "help": "Bijvoorbeeld Instagram of LinkedIn.",
+        "fields": [
+          {
+            "name": "url",
+            "kind": "text",
+            "label": "Webadres",
+            "group": "organization",
+            "translatable": false,
+            "required": true,
+            "maxLength": 300
+          }
+        ]
+      },
+      {
+        "name": "locations",
+        "kind": "list",
+        "label": "Vestigingen",
+        "group": "organization",
+        "maxItems": 10,
+        "itemLabel": "Vestiging",
+        "help": "Adressen voor zoekmachines; de zichtbare adressen staan bij Contact.",
+        "fields": [
+          {
+            "name": "streetAddress",
+            "kind": "text",
+            "label": "Straat en nummer",
+            "group": "organization",
+            "translatable": false,
+            "required": true,
+            "maxLength": 200
+          },
+          {
+            "name": "postalCode",
+            "kind": "text",
+            "label": "Postcode",
+            "group": "organization",
+            "translatable": false,
+            "required": true,
+            "maxLength": 20
+          },
+          {
+            "name": "locality",
+            "kind": "text",
+            "label": "Gemeente",
+            "group": "organization",
+            "translatable": false,
+            "required": true,
+            "maxLength": 100
+          },
+          {
+            "name": "region",
+            "kind": "text",
+            "label": "Provincie of regio",
+            "group": "organization",
+            "translatable": false,
+            "maxLength": 100
+          },
+          {
+            "name": "country",
+            "kind": "text",
+            "label": "Landcode",
+            "group": "organization",
+            "translatable": false,
+            "required": true,
+            "maxLength": 2,
+            "help": "Bijvoorbeeld BE."
+          },
+          {
+            "name": "latitude",
+            "kind": "number",
+            "label": "Breedtegraad",
+            "group": "organization",
+            "min": -90,
+            "max": 90,
+            "step": 1e-06
+          },
+          {
+            "name": "longitude",
+            "kind": "number",
+            "label": "Lengtegraad",
+            "group": "organization",
+            "min": -180,
+            "max": 180,
+            "step": 1e-06
+          },
+          {
+            "name": "mapUrl",
+            "kind": "text",
+            "label": "Link naar de kaart",
+            "group": "organization",
+            "translatable": false,
+            "maxLength": 500
+          },
+          {
+            "name": "openingHours",
+            "kind": "text",
+            "label": "Openingsuren (schema.org)",
+            "group": "organization",
+            "translatable": false,
+            "maxLength": 200,
+            "help": "Bijvoorbeeld Mo-Fr 09:00-20:00."
+          }
+        ]
+      },
+      {
+        "name": "contactEmail",
+        "kind": "text",
+        "label": "E-mailadres",
+        "group": "contact",
+        "translatable": false,
+        "maxLength": 200,
+        "help": "Getoond bij de contactgegevens en in de gestructureerde gegevens."
+      },
+      {
+        "name": "contactPhone",
+        "kind": "text",
+        "label": "Telefoonnummer",
+        "group": "contact",
+        "translatable": false,
+        "maxLength": 50,
+        "help": "Getoond zoals ingevuld; de bellink laat de spaties weg."
+      },
+      {
+        "name": "contactLocations",
+        "kind": "markdown",
+        "label": "Adressen (zichtbaar)",
+        "group": "contact",
+        "maxLength": 1000,
+        "help": "Eén adres per alinea (lege regel ertussen); **vet** voor de gemeente."
+      },
+      {
+        "name": "openingHours",
+        "kind": "text",
+        "label": "Bereikbaarheid (zichtbaar)",
+        "group": "contact",
+        "maxLength": 200
+      },
+      {
+        "name": "menuCloseLabel",
+        "kind": "text",
+        "label": "Schermlezertekst sluitknop menu",
+        "group": "navigation",
+        "maxLength": 50
+      },
+      {
+        "name": "languageSwitcherLabel",
+        "kind": "text",
+        "label": "Schermlezertekst taalkeuze",
+        "group": "navigation",
+        "maxLength": 50,
+        "help": "De taalkeuze verschijnt pas als er meer dan één taal gepubliceerd is."
+      },
+      {
+        "name": "footerTagline",
+        "kind": "text",
+        "label": "Slogan",
+        "group": "footer",
+        "maxLength": 200
+      },
+      {
+        "name": "footerCopyright",
+        "kind": "text",
+        "label": "Copyrightregel",
+        "group": "footer",
+        "maxLength": 300
+      },
+      {
+        "name": "notFoundTitle",
+        "kind": "text",
+        "label": "Titel",
+        "group": "notFound",
+        "required": true,
+        "maxLength": 150,
+        "help": "Ook de paginatitel van de foutpagina."
+      },
+      {
+        "name": "notFoundDescription",
+        "kind": "longText",
+        "label": "Tekst",
+        "group": "notFound",
+        "maxLength": 500
+      },
+      {
+        "name": "notFoundBackHome",
+        "kind": "text",
+        "label": "Knop terug naar de homepagina",
+        "group": "notFound",
+        "maxLength": 100
+      },
+      {
+        "name": "ogLocale",
+        "kind": "text",
+        "label": "Open Graph-taalcode",
+        "group": "seo",
+        "required": true,
+        "maxLength": 10,
+        "help": "Taalcode voor sociale media in deze taal, bijvoorbeeld nl_BE of en_GB."
+      },
+      {
+        "name": "ogImage",
+        "kind": "image",
+        "label": "Standaard deelafbeelding",
+        "group": "seo",
+        "help": "Voor pagina's zonder eigen deelafbeelding; leeg = het logo."
+      },
+      {
+        "name": "googleSiteVerification",
+        "kind": "text",
+        "label": "Google Search Console-verificatiecode",
+        "group": "seo",
+        "translatable": false,
+        "maxLength": 100,
+        "help": "Leeg = geen verificatietag."
+      },
+      {
+        "name": "googleAnalyticsId",
+        "kind": "text",
+        "label": "Google Analytics 4-meet-ID",
+        "group": "analytics",
+        "translatable": false,
+        "maxLength": 20,
+        "help": "Bijvoorbeeld G-ABC123XYZ; leeg = geen Google Analytics."
+      },
+      {
+        "name": "llmsPagesTitle",
+        "kind": "text",
+        "label": "Kop van de paginalijst",
+        "group": "llms",
+        "maxLength": 100,
+        "help": "llms.txt is een samenvatting van de site voor AI-zoekmachines."
+      },
+      {
+        "name": "llmsLanguagesTitle",
+        "kind": "text",
+        "label": "Kop van de talenlijst",
+        "group": "llms",
+        "maxLength": 100
+      }
+    ]
+  }
+}

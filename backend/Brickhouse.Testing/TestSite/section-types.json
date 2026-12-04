@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "sectionTypes": [
+    {
+      "type": "hero",
+      "label": "Hero",
+      "category": "hero",
+      "icon": "image",
+      "fields": [
+        { "name": "background", "kind": "select", "label": "Background", "required": true, "default": "white",
+          "options": [ { "value": "white", "label": "White" }, { "value": "dark", "label": "Dark" } ] },
+        { "name": "title", "kind": "text", "label": "Title", "required": true, "maxLength": 120 },
+        { "name": "subtitle", "kind": "text", "label": "Subtitle", "maxLength": 200 },
+        { "name": "image", "kind": "image", "label": "Image", "required": true },
+        { "name": "callToAction", "kind": "link", "label": "Call to action" }
+      ]
+    },
+    {
+      "type": "richText",
+      "label": "Text",
+      "category": "content",
+      "icon": "text",
+      "fields": [
+        { "name": "title", "kind": "text", "label": "Title", "maxLength": 150 },
+        { "name": "body", "kind": "markdown", "label": "Body", "required": true }
+      ]
+    },
+    {
+      "type": "cardGrid",
+      "label": "Cards",
+      "category": "content",
+      "icon": "layout-grid",
+      "fields": [
+        { "name": "title", "kind": "text", "label": "Title" },
+        { "name": "accent", "kind": "color", "label": "Accent", "default": "#112233" },
+        { "name": "columns", "kind": "number", "label": "Columns", "min": 1, "max": 4, "step": 1, "default": 3 },
+        { "name": "items", "kind": "list", "label": "Cards", "required": true, "minItems": 1, "maxItems": 6, "itemLabel": "Card",
+          "fields": [
+            { "name": "icon", "kind": "icon", "label": "Icon", "options": [ "target", "zap", "brain" ] },
+            { "name": "title", "kind": "text", "label": "Title", "required": true, "maxLength": 100 },
+            { "name": "description", "kind": "longText", "label": "Description", "maxLength": 500 },
+            { "name": "highlighted", "kind": "boolean", "label": "Highlighted" }
+          ] }
+      ]
+    },
+    {
+      "type": "videoBanner",
+      "label": "Video",
+      "category": "media",
+      "icon": "film",
+      "fields": [
+        { "name": "video", "kind": "video", "label": "Video", "required": true }
+      ]
+    }
+  ],
+  "globals": {
+    "fields": [
+      { "name": "siteName", "kind": "text", "label": "Site name", "required": true, "group": "organization" },
+      { "name": "primaryColor", "kind": "color", "label": "Primary colour", "default": "#336699", "group": "theme" },
+      { "name": "radius", "kind": "number", "label": "Corner radius", "min": 0, "max": 32, "step": 2, "default": 8, "group": "theme" },
+      { "name": "logo", "kind": "image", "label": "Logo", "group": "theme" },
+      { "name": "footerText", "kind": "longText", "label": "Footer text", "group": "footer" },
+      { "name": "contactEmail", "kind": "text", "label": "Contact email", "translatable": false, "group": "contact" }
+    ]
+  }
+}

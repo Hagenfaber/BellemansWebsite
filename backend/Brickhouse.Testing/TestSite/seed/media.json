@@ -1,0 +1,9 @@
+{
+  "media": [
+    { "id": "0190d000-0000-7000-8000-00000000a001", "kind": "image", "file": "images/hero.jpg", "focalX": 0.5, "focalY": 0.3,
+      "alt": { "nl": "Een blauwe lucht", "en": "A blue sky" } },
+    { "id": "0190d000-0000-7000-8000-00000000a002", "kind": "image", "file": "images/logo.png", "focalX": 0.5, "focalY": 0.5,
+      "alt": { "nl": "Logo" } },
+    { "id": "0190d000-0000-7000-8000-00000000a003", "kind": "video", "file": "videos/clip.mp4", "focalX": 0.5, "focalY": 0.5, "alt": {} }
+  ]
+}

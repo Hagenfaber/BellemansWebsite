@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AwesomeAssertions" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Brickhouse.Domain\Brickhouse.Domain.csproj" />
+  </ItemGroup>
+
+  <!-- The tests' own section library, so they never depend on the site's section-types.json. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures\*.json" LogicalName="Brickhouse.Domain.Tests.Fixtures.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
