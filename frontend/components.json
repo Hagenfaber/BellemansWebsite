@@ -1,0 +1,21 @@
+{
+    "$schema": "https://ui.shadcn.com/schema.json",
+    "style": "new-york",
+    "rsc": false,
+    "tsx": true,
+    "tailwind": {
+        "config": "",
+        "css": "packages/ui/src/styles/globals.css",
+        "baseColor": "neutral",
+        "cssVariables": true,
+        "prefix": ""
+    },
+    "aliases": {
+        "components": "@brickhouse/ui",
+        "utils": "@brickhouse/ui/utils",
+        "ui": "@brickhouse/ui/ui",
+        "lib": "@brickhouse/ui",
+        "hooks": "@brickhouse/ui/hooks"
+    },
+    "iconLibrary": "lucide"
+}

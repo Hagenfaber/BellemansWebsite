@@ -1,0 +1,13 @@
+{
+    "$schema": "https://turborepo.dev/schema.json",
+    "extends": ["//"],
+    "tasks": {
+        "dev": {
+            "passThroughEnv": ["ADMIN_BFF_URL"]
+        },
+        "generate:api": {
+            // Either a document on disk (OPENAPI_SPEC) or the running Admin API (ADMIN_API_URL).
+            "passThroughEnv": ["OPENAPI_SPEC", "ADMIN_API_URL"]
+        }
+    }
+}

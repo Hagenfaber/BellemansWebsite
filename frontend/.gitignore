@@ -1,0 +1,33 @@
+# dependencies
+**/node_modules
+.turbo
+
+# testing
+/coverage
+**/test-results/
+
+# production
+**/build
+**/dist
+**/.output
+**/.nitro
+**/.tanstack
+**/.vinxi
+
+# misc
+.DS_Store
+*.pem
+*.local
+*.log*
+
+# env files
+.env*
+
+# typescript
+*.tsbuildinfo
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+.qodo

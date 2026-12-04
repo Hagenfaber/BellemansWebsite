@@ -1,0 +1,24 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "lib": ["dom", "dom.iterable", "esnext"],
+        "allowJs": true,
+        "skipLibCheck": true,
+        "strict": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "esModuleInterop": true,
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        // The shared packages export `source` (their src/). Apps in this workspace type-check against
+        // the source, so they never need a package build first.
+        "customConditions": ["source"],
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "jsx": "react-jsx",
+        "incremental": true,
+        "noUncheckedIndexedAccess": true,
+        "types": ["node"]
+    },
+    "exclude": ["node_modules"]
+}

@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "@brickhouse/ui/styles/globals.css";
+
+/*
+ * The site's theme. The root route writes the theme globals of the CMS as these custom properties on <html>
+ * (inline style, so they win); the values here are neutral product defaults for a site without a theme.
+ */
+:root {
+    --site-primary: #1f2937;
+    --site-accent: #2563eb;
+    --site-accent-hover: #dbeafe;
+    --site-surface: #f3f4f6;
+    --site-text: #111827;
+    --site-muted: #d1d5db;
+    --site-on-primary: #ffffff;
+    --site-font-heading:
+        ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+    --site-font-body: var(--site-font-heading);
+    /* Unlayered, so it wins over the package's default radius. */
+    --radius: 0.5rem;
+}
+
+@theme inline {
+    --color-site-primary: var(--site-primary);
+    --color-site-accent: var(--site-accent);
+    --color-site-accent-hover: var(--site-accent-hover);
+    --color-site-surface: var(--site-surface);
+    --color-site-text: var(--site-text);
+    --color-site-muted: var(--site-muted);
+
+    /* Every token of @brickhouse/ui the website renders with, driven by the theme rather than the package defaults. */
+    --color-background: var(--site-surface);
+    --color-foreground: #000000;
+    --color-primary: var(--site-primary);
+    --color-primary-foreground: var(--site-on-primary);
+    --color-secondary: var(--site-muted);
+    --color-secondary-foreground: var(--site-on-primary);
+    --color-accent: var(--site-accent);
+    --color-accent-foreground: var(--site-on-primary);
+    --color-muted-foreground: #737373;
+    --color-border: #e5e5e5;
+    --color-input: #e5e5e5;
+    --color-ring: #0a0a0a;
+    --radius-lg: var(--radius);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-sm: calc(var(--radius) - 4px);
+}
+
+@layer base {
+    body {
+        font-family: var(--site-font-body);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--site-font-heading);
+    }
+
+    /* Preview only: the data-cms-* markers exist only when the site renders a draft inside the admin. */
+    [data-cms-section-id] {
+        cursor: pointer;
+    }
+
+    [data-cms-section-id]:hover,
+    [data-cms-focused] {
+        outline: 2px dashed var(--site-accent);
+        outline-offset: -2px;
+    }
+
+    [data-cms-field]:hover {
+        outline: 1px solid var(--site-accent);
+    }
+}
+
+/* The fonts the theme can choose (see src/lib/site/theme.ts); a browser downloads only the ones in use. */
+@font-face {
+    font-family: "Inter Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("./assets/fonts/inter-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Montserrat Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 100 900;
+    src: url("./assets/fonts/montserrat-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Lora Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400 700;
+    src: url("./assets/fonts/lora-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Merriweather Variable";
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 900;
+    src: url("./assets/fonts/merriweather-latin-wght.woff2") format("woff2");
+}

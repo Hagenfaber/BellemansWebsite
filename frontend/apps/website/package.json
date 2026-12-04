@@ -1,0 +1,48 @@
+{
+    "name": "@brickhouse/website",
+    "private": true,
+    "type": "module",
+    "imports": {
+        "@/*": "./src/*"
+    },
+    "scripts": {
+        "dev": "vite dev --port 3000 --host",
+        "build": "bun check && bun check-types && vite build",
+        "start": "srvx --prod --port 3000 --static ../client dist/server/server.js",
+        "preview": "vite preview --port 3000",
+        "format": "biome format",
+        "lint": "biome lint",
+        "check": "biome check",
+        "lint-fix": "biome check --write .",
+        "check-types": "tsc --noEmit",
+        "generate:api": "bun run scripts/generate-api.ts",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@brickhouse/ui": "workspace:*",
+        "@radix-ui/react-icons": "catalog:radix",
+        "@tailwindcss/vite": "catalog:styling",
+        "@tanstack/react-form": "catalog:tanstack",
+        "@tanstack/react-router": "catalog:tanstack",
+        "@tanstack/react-start": "catalog:tanstack",
+        "@tanstack/router-plugin": "catalog:tanstack",
+        "lucide-react": "catalog:ui",
+        "openapi-fetch": "catalog:api",
+        "react": "catalog:react",
+        "react-dom": "catalog:react",
+        "react-markdown": "catalog:ui",
+        "srvx": "catalog:server",
+        "tailwindcss": "catalog:styling"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "catalog:tooling",
+        "@types/node": "catalog:tooling",
+        "@types/react": "catalog:tooling",
+        "@types/react-dom": "catalog:tooling",
+        "@vitejs/plugin-react": "catalog:tooling",
+        "openapi-typescript": "catalog:api",
+        "typescript": "catalog:tooling",
+        "vite": "catalog:tooling",
+        "vitest": "catalog:tooling"
+    }
+}

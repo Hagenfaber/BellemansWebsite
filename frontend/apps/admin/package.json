@@ -1,0 +1,56 @@
+{
+    "name": "@brickhouse/admin",
+    "private": true,
+    "type": "module",
+    "imports": {
+        "@/*": "./src/*"
+    },
+    "scripts": {
+        "dev": "vite dev --port 3001 --host",
+        "build": "bun check && bun check-types && vite build",
+        "preview": "vite preview --port 3001",
+        "format": "biome format",
+        "lint": "biome lint",
+        "check": "biome check",
+        "lint-fix": "biome check --write .",
+        "check-types": "tsc --noEmit",
+        "generate:api": "bun run scripts/generate-api.ts",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@brickhouse/ui": "workspace:*",
+        "@dnd-kit/core": "catalog:editor",
+        "@dnd-kit/sortable": "catalog:editor",
+        "@dnd-kit/utilities": "catalog:editor",
+        "@tailwindcss/vite": "catalog:styling",
+        "@tanstack/react-form": "catalog:tanstack",
+        "@tanstack/react-query": "catalog:tanstack",
+        "@tanstack/react-router": "catalog:tanstack",
+        "@tanstack/react-start": "catalog:tanstack",
+        "@tanstack/router-plugin": "catalog:tanstack",
+        "@tiptap/markdown": "catalog:editor",
+        "@tiptap/pm": "catalog:editor",
+        "@tiptap/react": "catalog:editor",
+        "@tiptap/starter-kit": "catalog:editor",
+        "diff": "catalog:editor",
+        "lucide-react": "catalog:ui",
+        "openapi-fetch": "catalog:api",
+        "react": "catalog:react",
+        "react-dom": "catalog:react",
+        "react-markdown": "catalog:ui",
+        "sonner": "catalog:ui",
+        "tailwindcss": "catalog:styling",
+        "zod": "catalog:validation"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "catalog:tooling",
+        "@types/node": "catalog:tooling",
+        "@types/react": "catalog:tooling",
+        "@types/react-dom": "catalog:tooling",
+        "@vitejs/plugin-react": "catalog:tooling",
+        "openapi-typescript": "catalog:api",
+        "typescript": "catalog:tooling",
+        "vite": "catalog:tooling",
+        "vitest": "catalog:tooling"
+    }
+}

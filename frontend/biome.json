@@ -1,0 +1,137 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.4.14/schema.json",
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
+    "files": {
+        "ignoreUnknown": false,
+        "includes": ["**", "!apps/website/src/lib/api/generated/**", "!apps/website/src/routeTree.gen.ts"]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineWidth": 120
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "recommended": false,
+            "complexity": {
+                "noUselessTypeConstraint": "error"
+            },
+            "correctness": {
+                "noUnusedVariables": "error"
+            },
+            "performance": {
+                "noImgElement": "warn",
+                "noUnwantedPolyfillio": "warn",
+                "useGoogleFontPreconnect": "warn"
+            },
+            "style": {
+                "noCommonJs": "error",
+                "noNamespace": "error",
+                "useArrayLiterals": "error",
+                "useAsConstAssertion": "error"
+            },
+            "suspicious": {
+                "noExplicitAny": "error",
+                "noExtraNonNullAssertion": "error",
+                "noMisleadingInstantiator": "error",
+                "noNonNullAssertedOptionalChain": "error",
+                "noUnsafeDeclarationMerging": "error",
+                "noUnusedExpressions": "off",
+                "useGoogleFontDisplay": "warn",
+                "useNamespaceKeyword": "error"
+            }
+        },
+        "includes": ["**", "!**/build/**"]
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "single"
+        },
+        "globals": []
+    },
+    "overrides": [
+        {
+            "includes": ["apps/**/*.{js,jsx,mjs,ts,tsx,mts,cts}", "packages/**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+            "linter": {
+                "rules": {
+                    "a11y": {
+                        "noAriaUnsupportedElements": "warn",
+                        "useAltText": "warn",
+                        "useAriaPropsForRole": "warn",
+                        "useAriaPropsSupportedByRole": "warn",
+                        "useValidAriaProps": "warn",
+                        "useValidAriaValues": "warn"
+                    },
+                    "correctness": {
+                        "noChildrenProp": "error",
+                        "useExhaustiveDependencies": "warn",
+                        "useHookAtTopLevel": "error",
+                        "useJsxKeyInIterable": "error"
+                    },
+                    "security": {
+                        "noDangerouslySetInnerHtmlWithChildren": "error"
+                    },
+                    "suspicious": {
+                        "noCommentText": "error",
+                        "noDuplicateJsxProps": "error"
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["packages/ui/src/**"],
+            "linter": {
+                "rules": {
+                    "style": {
+                        "noRestrictedImports": {
+                            "level": "error",
+                            "options": {
+                                "patterns": [
+                                    {
+                                        "group": ["..", "../*", "../**"],
+                                        "message": "No parent-relative imports in this package. Use the '#/...' subpath alias to reach anything outside the current directory; keep relative './' for same-directory siblings and subpaths only."
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "includes": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
+            "linter": {
+                "rules": {
+                    "complexity": {
+                        "noArguments": "error"
+                    },
+                    "style": {
+                        "useConst": "error"
+                    },
+                    "suspicious": {
+                        "noVar": "error"
+                    }
+                }
+            }
+        }
+    ],
+    "assist": {
+        "enabled": true,
+        "actions": {
+            "source": {
+                "organizeImports": "on"
+            }
+        }
+    },
+    "css": {
+        "parser": {
+            "tailwindDirectives": true
+        }
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "$schema": "https://turborepo.dev/schema.json",
+    "globalDependencies": ["tsconfig.base.json", ".env", ".env.local"],
+    "globalEnv": ["NODE_ENV", "PUBLIC_API_URL", "SITE_URL"],
+    "tasks": {
+        "build": {
+            // No ^build: an app build resolves the shared packages' src/ through the `source`
+            // condition (sourceCondition() in every vite config), so it never reads their dist/.
+            "outputs": ["dist/**"],
+            "inputs": ["$TURBO_DEFAULT$", "!**/*.md"]
+        },
+        "dev": {
+            "cache": false,
+            "persistent": true
+        },
+        "start": {
+            "cache": false,
+            "persistent": true,
+            "dependsOn": ["build"]
+        },
+        "check-types": {
+            // No ^build: tsconfig.base.json's `source` condition points every workspace at the shared
+            // packages' src/, so a type check never reads their dist/ and must not wait to build it.
+            "outputs": ["*.tsbuildinfo"]
+        },
+        "test": {
+            // No ^build, for the reason check-types gives: tests resolve the packages' source.
+            "passThroughEnv": ["VITEST_MAX_WORKERS"]
+        },
+        "lint-fix": {
+            "cache": false
+        },
+        "format-fix": {
+            "cache": false
+        },
+        "biome-fix": {
+            "cache": false
+        },
+        "generate:api": {
+            "cache": false,
+            "outputs": ["src/lib/api/generated/**"],
+            // The generator reads either a document on disk (OPENAPI_SPEC) or the running Public API
+            // (PUBLIC_API_URL). Turbo's strict env mode would otherwise drop both.
+            "passThroughEnv": ["OPENAPI_SPEC"]
+        }
+    }
+}
