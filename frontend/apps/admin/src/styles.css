@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* Build output never feeds the class scan: without a .git folder (Docker builds) Tailwind would scan the
+   client bundle while building the server, and the server would link a stylesheet that does not exist. */
+@source not "../dist";
 @import "@brickhouse/ui/styles/globals.css";
 
 /* The admin uses the package's neutral product tokens as they are; a site's brand never styles it. */
