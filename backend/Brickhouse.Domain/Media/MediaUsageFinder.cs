@@ -7,14 +7,14 @@ using Brickhouse.Domain.Pages;
 
 namespace Brickhouse.Domain.Media;
 
-/// <summary>Where a media file is used: a field of a section, a page's social image, or a global field.</summary>
+/// <summary>Where a media file is used: a field of a section, a page's social image, a post's cover image, or a global field.</summary>
 /// <param name="MediaId">The file.</param>
 /// <param name="TargetType"><c>page</c> or <c>globals</c>.</param>
 /// <param name="TargetId">The page; null for the globals.</param>
 /// <param name="TargetLabel">The page's label, or <c>Globals</c>.</param>
 /// <param name="SectionId">The section; null outside sections.</param>
 /// <param name="SectionLabel">The section type's label; null outside sections.</param>
-/// <param name="Field">The field, such as <c>image</c>, <c>videos.video</c> or <c>ogImage</c>.</param>
+/// <param name="Field">The field, such as <c>image</c>, <c>videos.video</c>, <c>ogImage</c> or <c>post.coverImage</c>.</param>
 /// <param name="Document"><c>draft</c> or <c>published</c>.</param>
 public sealed record MediaUsage(
     Guid MediaId, string TargetType, Guid? TargetId, string TargetLabel,
@@ -33,6 +33,7 @@ public sealed class MediaUsageFinder(
     public const string DraftDocument = "draft";
     public const string PublishedDocument = "published";
     private const string OgImageField = "ogImage";
+    private const string CoverImageField = "post.coverImage";
 
     public async Task<IReadOnlyList<MediaUsage>> FindAllAsync(CancellationToken cancellationToken)
     {
@@ -68,6 +69,11 @@ public sealed class MediaUsageFinder(
         foreach (var image in document.Localized.Values.Select(localization => localization.OgImage).OfType<ImageReference>())
         {
             yield return new MediaUsage(image.MediaId, PageTarget, pageId, label, null, null, OgImageField, documentState);
+        }
+
+        if (document.Post?.CoverImage is { } cover)
+        {
+            yield return new MediaUsage(cover.MediaId, PageTarget, pageId, label, null, null, CoverImageField, documentState);
         }
 
         foreach (var section in document.Sections)

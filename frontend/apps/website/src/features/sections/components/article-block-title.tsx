@@ -7,6 +7,7 @@ const TITLE_CLASSES: Readonly<Record<ArticleBlock['style'], string>> = {
     quote: 'text-xl font-semibold mb-3',
     column: 'font-semibold text-lg mb-2',
     conclusion: 'text-2xl font-semibold mb-3 text-accent-800',
+    image: 'text-xl font-semibold mb-3',
 };
 
 type ArticleBlockTitleProps = {

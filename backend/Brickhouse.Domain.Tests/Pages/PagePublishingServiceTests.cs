@@ -95,6 +95,38 @@ public class PagePublishingServiceTests
     }
 
     [Fact]
+    public async Task PublishAsync_TellsSearchEnginesEveryLivePath()
+    {
+        var page = _site.Add(DomainFixtures.Page(Complete(("nl", "over"), ("en", "about"))));
+
+        await _site.PagePublishing.PublishAsync(page.Id, DomainFixtures.Edit(), CancellationToken.None);
+
+        _site.SearchEngines.Batches.Should().ContainSingle().Which.Should().BeEquivalentTo(["/over", "/en/about"]);
+    }
+
+    [Fact]
+    public async Task PublishAsync_ChangedOrWithdrawnLanguage_AlsoTellsSearchEnginesTheOldPaths()
+    {
+        var page = _site.Add(DomainFixtures.PublishedPage(Complete(("nl", "over"), ("en", "about"), ("de", "ueber"))));
+        page.SaveDraft(page.Revision, Complete(("nl", "over-ons"), ("en", "about")), DomainFixtures.Edit());
+
+        await _site.PagePublishing.PublishAsync(page.Id, DomainFixtures.Edit(), CancellationToken.None);
+
+        _site.SearchEngines.Paths.Should().BeEquivalentTo(["/over", "/over-ons", "/en/about", "/de/ueber"]);
+    }
+
+    [Fact]
+    public async Task PublishAsync_Refused_TellsSearchEnginesNothing()
+    {
+        var page = _site.Add(DomainFixtures.Page(DomainFixtures.Document(("nl", "over")).WithSections(
+            DomainFixtures.Section("text", """{ "note": "n" }"""))));
+
+        await _site.PagePublishing.PublishAsync(page.Id, DomainFixtures.Edit(), CancellationToken.None);
+
+        _site.SearchEngines.Batches.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task ScheduleAsync_UnknownPage_FailsWithNotFound()
     {
         var (result, _) = await _site.PagePublishing.ScheduleAsync(
@@ -184,6 +216,17 @@ public class PagePublishingServiceTests
 
         outcome.Should().Be(new ScheduledPublication(1, 1));
         first.RouteKeys().Concat(second.RouteKeys()).Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task PublishDueAsync_TellsSearchEnginesThePathsOfThePublishedPagesOnly()
+    {
+        Scheduled(Complete(("nl", "klaar")), Now.AddHours(1));
+        Scheduled(DomainFixtures.Document(("nl", "kapot")).WithSections(DomainFixtures.Section("text", "{}")), Now.AddHours(1));
+
+        await _site.PagePublishing.PublishDueAsync(SchedulerEdit(Now.AddHours(2)), CancellationToken.None);
+
+        _site.SearchEngines.Paths.Should().Equal("/klaar");
     }
 
     private Page Scheduled(PageDocument document, DateTime at)

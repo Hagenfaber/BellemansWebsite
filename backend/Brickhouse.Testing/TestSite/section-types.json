@@ -51,6 +51,16 @@
       "fields": [
         { "name": "video", "kind": "video", "label": "Video", "required": true }
       ]
+    },
+    {
+      "type": "postList",
+      "label": "Posts",
+      "category": "content",
+      "fields": [
+        { "name": "title", "kind": "text", "label": "Title", "maxLength": 150 },
+        { "name": "limit", "kind": "number", "label": "Limit", "min": 1, "max": 50, "step": 1 },
+        { "name": "readMoreLabel", "kind": "text", "label": "Read more", "default": "Lees meer" }
+      ]
     }
   ],
   "globals": {

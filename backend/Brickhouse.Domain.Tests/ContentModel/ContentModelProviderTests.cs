@@ -16,7 +16,7 @@ public class ContentModelProviderTests
 
         provider.IsPresent.Should().BeTrue();
         provider.Definition.Version.Should().Be(1);
-        provider.Definition.SectionTypes.Select(sectionType => sectionType.Type).Should().Equal("hero", "text");
+        provider.Definition.SectionTypes.Select(sectionType => sectionType.Type).Should().Equal("hero", "text", "postList");
         provider.Definition.Globals.Fields.Select(field => field.Name).Should().Contain(["siteName", "logo", "socials"]);
         provider.RawJson.Should().Contain("\"sectionTypes\"");
     }
@@ -49,6 +49,17 @@ public class ContentModelProviderTests
         cards.Fields.Should().HaveCount(5);
         TestContentModel.Field("hero", "accent").Group.Should().Be("theme");
         TestContentModel.Field("hero", "opacity").Step.Should().Be(0.1);
+    }
+
+    [Fact]
+    public void Provider_WithTheTestLibrary_ReadsTheSeoAnnotations()
+    {
+        TestContentModel.Field("hero", "title").SeoRole.Should().Be(SeoRoles.Heading1);
+        TestContentModel.Field("hero", "cards").Fields[0].SeoRole.Should().Be(SeoRoles.Heading3);
+        TestContentModel.Field("text", "note").SeoRole.Should().Be(SeoRoles.Ignore);
+        TestContentModel.Field("hero", "intro").SeoRole.Should().BeNull();
+        TestContentModel.Definition.FindSectionType("text")!.ExcludeFromSeoAnalysis.Should().BeTrue();
+        TestContentModel.Definition.FindSectionType("hero")!.ExcludeFromSeoAnalysis.Should().BeFalse();
     }
 
     [Fact]

@@ -27,8 +27,9 @@ public sealed class DocumentValidationContextFactory(
     private static IEnumerable<PageSlug> SlugsOf(Page page)
     {
         var drafted = page.Draft.Localized
-            .Select(entry => new PageSlug(page.Id, entry.Key, entry.Value.Slug, IsPublishedRoute: false));
-        var live = page.Routes.Select(route => new PageSlug(page.Id, route.Language, route.Slug, IsPublishedRoute: true));
+            .Select(entry => new PageSlug(page.Id, entry.Key, entry.Value.Slug, IsPublishedRoute: false, page.ParentId));
+        var live = page.Routes.Select(route =>
+            new PageSlug(page.Id, route.Language, SiteRoutes.OwnSlug(route.Slug), IsPublishedRoute: true, page.ParentId));
         return drafted.Concat(live);
     }
 }

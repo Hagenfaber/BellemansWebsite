@@ -25,6 +25,8 @@ const nl = {
         loadFailed: "De pagina's konden niet geladen worden.",
         reordered: 'Volgorde opgeslagen.',
         empty: "Er zijn nog geen pagina's.",
+        posts: (count: number) => (count === 1 ? '1 artikel' : `${count} artikels`),
+        postsLabel: (title: string) => `De artikels van ${title} bekijken`,
     },
     create: {
         title: 'Nieuwe pagina',
@@ -48,12 +50,19 @@ const nl = {
         pending: 'Verwijderen…',
         done: (name: string) => `${name} is verwijderd.`,
         homeLocked: 'De homepagina kan niet verwijderd worden.',
+        postDescription:
+            'Het artikel en al zijn versies worden verwijderd. Bezoekers die het oude adres gebruiken, kun je naar een andere pagina sturen.',
+        blockedTitle: (name: string) => `${name} kan nog niet verwijderd worden`,
+        hasPosts: (count: number) =>
+            `Op deze pagina ${count === 1 ? 'staat nog 1 artikel' : `staan nog ${count} artikels`}. Verwijder die artikels eerst; daarna kun je de pagina verwijderen.`,
+        showPosts: 'Naar de artikels',
     },
     slug: {
         empty: 'Geef de pagina een slug.',
         invalid: 'Gebruik kleine letters, cijfers en koppeltekens, zonder spaties (bv. over-ons).',
         languageCode: 'Een slug mag geen taalcode zijn, zoals "en" of "fr".',
         duplicate: 'Een andere pagina gebruikt deze slug al in deze taal.',
+        duplicatePost: 'Een ander artikel op deze blogpagina gebruikt deze slug al in deze taal.',
         redirectNote:
             'Wijzig je de slug van een gepubliceerde pagina, dan maakt het systeem bij publiceren automatisch een 301-redirect van het oude adres.',
         home: 'De homepagina heeft geen slug.',
@@ -61,6 +70,7 @@ const nl = {
     builder: {
         documentTitle: 'Pagina bewerken',
         back: "Terug naar pagina's",
+        backToBlog: 'Terug naar de blog',
         untitled: 'Naamloze pagina',
         tabs: { sections: 'Secties', seo: 'SEO en instellingen', versions: 'Versies' },
         targetLanguage: 'Vertalen naar',
@@ -115,6 +125,9 @@ const nl = {
         metaTitleHelp: 'De titel in Google en in de browsertab. Ideaal 30 tot 60 tekens.',
         metaDescription: 'Meta-omschrijving',
         metaDescriptionHelp: 'De tekst onder de titel in Google. Ideaal 70 tot 160 tekens.',
+        focusKeyphrase: 'Focuszoekterm',
+        focusKeyphraseHelp:
+            'Het woord of de woordgroep waarop deze pagina gevonden moet worden, bv. "sportpsycholoog". Alleen voor de analyse hieronder; niet zichtbaar op de website.',
         ogImage: 'Afbeelding bij delen',
         ogImageHelp:
             'Getoond als de pagina gedeeld wordt op sociale media. Leeg: de standaardafbeelding uit de algemene teksten.',
@@ -137,6 +150,38 @@ const nl = {
         noIndex: 'Deze pagina is verborgen voor zoekmachines.',
         notPublished: 'De pagina is niet gepubliceerd in deze taal.',
         ogImageMissing: 'Geen eigen deelafbeelding: de standaardafbeelding wordt gebruikt.',
+    },
+    post: {
+        heading: 'Artikel',
+        intro: 'Dit is een blogartikel: het staat onder een blogpagina en verschijnt in de lijst van artikels zodra het gepubliceerd is.',
+        title: 'Titel van het artikel',
+        titleHelp: 'De titel in de lijst van artikels; ook de SEO-titel als je die leeg laat.',
+        date: 'Datum',
+        dateHelp: 'Getoond bij het artikel. De nieuwste artikels staan eerst.',
+        dateRequired: 'Geef het artikel een datum.',
+        coverImage: 'Omslagafbeelding',
+        coverImageHelp: 'Getoond bij het artikel in de lijst van artikels.',
+        blogPage: 'Blogpagina',
+        blogPageHelp: 'Het adres van het artikel begint met het adres van deze pagina.',
+        unknownBlogPage: 'Onbekende blogpagina',
+        excerpt: (language: string) => `Samenvatting (${language})`,
+        excerptHelp:
+            'De korte tekst in de lijst van artikels, ideaal 1 tot 2 zinnen. Leeg: de meta-omschrijving wordt gebruikt.',
+        excerptTooLong: 'De samenvatting mag maximaal 300 tekens lang zijn.',
+    },
+    analysis: {
+        heading: 'Analyse',
+        intro: 'De inhoudsanalyse van Yoast SEO voor deze taal: de zichtbare secties, de SEO-titel, de meta-omschrijving en het adres.',
+        seo: 'SEO',
+        readability: 'Leesbaarheid',
+        keyphrasePrompt: 'Vul een focuszoekterm in om de SEO-analyse te zien.',
+        overall: (group: string, rating: string) => `${group}: ${rating}`,
+        ratings: { bad: 'moet beter', ok: 'kan beter', good: 'goed' },
+        goodResults: (count: number) => (count === 1 ? '1 goed resultaat' : `${count} goede resultaten`),
+        analysing: 'Analyseren…',
+        failed: 'De analyse is mislukt. Probeer het opnieuw door de pagina te herladen.',
+        noResults: 'Nog niets om te beoordelen.',
+        opensInNewTab: '(opent in een nieuw tabblad)',
     },
     publish: {
         open: 'Publiceren',
@@ -212,11 +257,15 @@ const nl = {
             navigationLabel: 'Naam in het menu',
             metaTitle: 'SEO-titel',
             metaDescription: 'Meta-omschrijving',
+            focusKeyphrase: 'Focuszoekterm',
             ogImage: 'Afbeelding bij delen',
             noIndex: 'Verborgen voor zoekmachines',
             published: 'Gepubliceerd in deze taal',
+            excerpt: 'Samenvatting',
         },
         showInNavigation: 'In het menu',
+        postDate: 'Datum van het artikel',
+        coverImage: 'Omslagafbeelding',
     },
 };
 
@@ -244,6 +293,8 @@ const en: typeof nl = {
         loadFailed: 'The pages could not be loaded.',
         reordered: 'Order saved.',
         empty: 'There are no pages yet.',
+        posts: (count: number) => (count === 1 ? '1 article' : `${count} articles`),
+        postsLabel: (title: string) => `View the articles of ${title}`,
     },
     create: {
         title: 'New page',
@@ -267,12 +318,19 @@ const en: typeof nl = {
         pending: 'Deleting…',
         done: (name: string) => `${name} has been deleted.`,
         homeLocked: 'The home page cannot be deleted.',
+        postDescription:
+            'The article and all its versions will be deleted. You can send visitors who use the old address to another page.',
+        blockedTitle: (name: string) => `${name} cannot be deleted yet`,
+        hasPosts: (count: number) =>
+            `This page still has ${count === 1 ? '1 article' : `${count} articles`}. Delete those articles first; then you can delete the page.`,
+        showPosts: 'Go to the articles',
     },
     slug: {
         empty: 'Give the page a slug.',
         invalid: 'Use lower-case letters, numbers and hyphens, without spaces (e.g. about-us).',
         languageCode: 'A slug cannot be a language code, such as "en" or "fr".',
         duplicate: 'Another page already uses this slug in this language.',
+        duplicatePost: 'Another article on this blog page already uses this slug in this language.',
         redirectNote:
             'If you change the slug of a published page, the system automatically creates a 301 redirect from the old address when you publish.',
         home: 'The home page has no slug.',
@@ -280,6 +338,7 @@ const en: typeof nl = {
     builder: {
         documentTitle: 'Edit page',
         back: 'Back to pages',
+        backToBlog: 'Back to the blog',
         untitled: 'Untitled page',
         tabs: { sections: 'Sections', seo: 'SEO and settings', versions: 'Versions' },
         targetLanguage: 'Translate into',
@@ -334,6 +393,9 @@ const en: typeof nl = {
         metaTitleHelp: 'The title in Google and in the browser tab. Ideally 30 to 60 characters.',
         metaDescription: 'Meta description',
         metaDescriptionHelp: 'The text below the title in Google. Ideally 70 to 160 characters.',
+        focusKeyphrase: 'Focus keyphrase',
+        focusKeyphraseHelp:
+            'The word or phrase this page should be found for, e.g. "sports psychologist". Only used for the analysis below; not shown on the website.',
         ogImage: 'Sharing image',
         ogImageHelp:
             'Shown when the page is shared on social media. Empty: the default image from the site-wide texts.',
@@ -356,6 +418,38 @@ const en: typeof nl = {
         noIndex: 'This page is hidden from search engines.',
         notPublished: 'The page is not published in this language.',
         ogImageMissing: 'No sharing image of its own: the default image is used.',
+    },
+    post: {
+        heading: 'Article',
+        intro: 'This is a blog article: it sits under a blog page and appears in the list of articles once it is published.',
+        title: 'Title of the article',
+        titleHelp: 'The title in the list of articles; also the SEO title if you leave that empty.',
+        date: 'Date',
+        dateHelp: 'Shown with the article. The newest articles come first.',
+        dateRequired: 'Give the article a date.',
+        coverImage: 'Cover image',
+        coverImageHelp: 'Shown with the article in the list of articles.',
+        blogPage: 'Blog page',
+        blogPageHelp: "The article's address starts with the address of this page.",
+        unknownBlogPage: 'Unknown blog page',
+        excerpt: (language: string) => `Excerpt (${language})`,
+        excerptHelp:
+            'The short text in the list of articles, ideally 1 or 2 sentences. Empty: the meta description is used.',
+        excerptTooLong: 'The excerpt can be 300 characters long at most.',
+    },
+    analysis: {
+        heading: 'Analysis',
+        intro: "Yoast SEO's content analysis for this language: the visible sections, the SEO title, the meta description and the address.",
+        seo: 'SEO',
+        readability: 'Readability',
+        keyphrasePrompt: 'Enter a focus keyphrase to see the SEO analysis.',
+        overall: (group: string, rating: string) => `${group}: ${rating}`,
+        ratings: { bad: 'needs improvement', ok: 'could be better', good: 'good' },
+        goodResults: (count: number) => (count === 1 ? '1 good result' : `${count} good results`),
+        analysing: 'Analysing…',
+        failed: 'The analysis failed. Reload the page to try again.',
+        noResults: 'Nothing to assess yet.',
+        opensInNewTab: '(opens in a new tab)',
     },
     publish: {
         open: 'Publish',
@@ -431,11 +525,15 @@ const en: typeof nl = {
             navigationLabel: 'Name in the menu',
             metaTitle: 'SEO title',
             metaDescription: 'Meta description',
+            focusKeyphrase: 'Focus keyphrase',
             ogImage: 'Sharing image',
             noIndex: 'Hidden from search engines',
             published: 'Published in this language',
+            excerpt: 'Excerpt',
         },
         showInNavigation: 'In the menu',
+        postDate: 'Date of the article',
+        coverImage: 'Cover image',
     },
 };
 

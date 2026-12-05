@@ -7,6 +7,8 @@
 #   SITE_URL        public origin for canonical URLs, hreflang alternates and the sitemap
 #   ADMIN_URL       the admin app, the only origin allowed to frame the draft preview
 #   TRUST_PROXY     "true" behind a trusted reverse proxy (visitor IP from X-Forwarded-For)
+#   INDEXNOW_KEY    the site's IndexNow key (the Admin API's IndexNow__Key), served at /indexnow-key.txt;
+#                   unset → that URL is a 404. Runtime only: the key belongs to the site, not the image.
 # The image holds no client content: theme, logo, texts and tracking come from the site's CMS.
 
 # Install dependencies. Only the manifests are copied, so a source change does not invalidate this layer.

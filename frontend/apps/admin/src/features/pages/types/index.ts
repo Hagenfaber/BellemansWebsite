@@ -1,2 +1,2 @@
 export type { BuilderSession } from './builder-session';
-export type { PageDetail, PageSummary, PageVersionSummary } from './page-types';
+export type { PageDetail, PageKind, PageSummary, PageVersionSummary } from './page-types';

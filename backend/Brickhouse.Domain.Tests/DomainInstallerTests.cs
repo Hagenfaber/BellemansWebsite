@@ -8,6 +8,7 @@ using Brickhouse.Domain.Languages;
 using Brickhouse.Domain.Media;
 using Brickhouse.Domain.Pages;
 using Brickhouse.Domain.Redirects;
+using Brickhouse.Domain.Search;
 using Brickhouse.Domain.Seeding;
 using Brickhouse.Domain.Site;
 using Brickhouse.Domain.Tests.Fixtures;
@@ -69,6 +70,18 @@ public class DomainInstallerTests
         services.Should().ContainSingle(descriptor => descriptor.ServiceType == typeof(TimeProvider));
         services.Should().ContainSingle(descriptor => descriptor.ServiceType == typeof(IContentModelSource))
             .Which.ImplementationType.Should().Be<TestContentModel>();
+    }
+
+    [Fact]
+    public void AddBrickhouseEditing_TellsSearchEnginesNothingUnlessTheHostRegisteredANotifier()
+    {
+        new ServiceCollection().AddBrickhouseEditing()
+            .Should().ContainSingle(descriptor => descriptor.ServiceType == typeof(ISearchEngineNotifier))
+            .Which.ImplementationType.Should().Be<NoSearchEngineNotifier>();
+
+        new ServiceCollection().AddSingleton<ISearchEngineNotifier, RecordingSearchEngineNotifier>().AddBrickhouseEditing()
+            .Should().ContainSingle(descriptor => descriptor.ServiceType == typeof(ISearchEngineNotifier))
+            .Which.ImplementationType.Should().Be<RecordingSearchEngineNotifier>();
     }
 
     [Fact]

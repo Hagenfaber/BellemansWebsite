@@ -8,5 +8,12 @@ public sealed class SectionType
     public string? Description { get; init; }
     public required string Category { get; init; }
     public string? Icon { get; init; }
+
+    /// <summary>
+    /// Whether the admin's SEO content analysis skips the whole section, such as a form whose labels are
+    /// not page content.
+    /// </summary>
+    public bool ExcludeFromSeoAnalysis { get; init; }
+
     public IReadOnlyList<FieldDefinition> Fields { get; init; } = [];
 }

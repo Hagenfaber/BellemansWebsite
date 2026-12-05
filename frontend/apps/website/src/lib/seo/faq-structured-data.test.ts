@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFaqStructuredData, markdownToPlainText } from './faq-structured-data';
+import { buildFaqQuestions, markdownToPlainText } from './faq-structured-data';
 
 describe('markdownToPlainText', () => {
     it('drops emphasis, keeps link labels and joins lines', () => {
@@ -10,29 +10,25 @@ describe('markdownToPlainText', () => {
     });
 });
 
-describe('buildFaqStructuredData', () => {
-    it('builds FAQPage with every complete question', () => {
+describe('buildFaqQuestions', () => {
+    it('builds a Question for every complete question', () => {
         expect(
-            buildFaqStructuredData([
+            buildFaqQuestions([
                 { question: 'Moet ik ervaring hebben?', answer: 'Nee, voor **iedereen**.' },
                 { question: 'Leeg antwoord', answer: '  ' },
                 { question: '', answer: 'Zonder vraag' },
             ]),
-        ).toEqual({
-            '@context': 'https://schema.org',
-            '@type': 'FAQPage',
-            mainEntity: [
-                {
-                    '@type': 'Question',
-                    name: 'Moet ik ervaring hebben?',
-                    acceptedAnswer: { '@type': 'Answer', text: 'Nee, voor iedereen.' },
-                },
-            ],
-        });
+        ).toEqual([
+            {
+                '@type': 'Question',
+                name: 'Moet ik ervaring hebben?',
+                acceptedAnswer: { '@type': 'Answer', text: 'Nee, voor iedereen.' },
+            },
+        ]);
     });
 
-    it('is undefined without complete questions', () => {
-        expect(buildFaqStructuredData([])).toBeUndefined();
-        expect(buildFaqStructuredData([{ question: 'Vraag', answer: '' }])).toBeUndefined();
+    it('is empty without complete questions', () => {
+        expect(buildFaqQuestions([])).toEqual([]);
+        expect(buildFaqQuestions([{ question: 'Vraag', answer: '' }])).toEqual([]);
     });
 });

@@ -13,6 +13,7 @@ public class PageLocalizationValidatorTests
     private static readonly Guid VideoId = Guid.CreateVersion7();
     private static readonly Guid ThisPage = Guid.CreateVersion7();
     private static readonly Guid OtherPage = Guid.CreateVersion7();
+    private static readonly Guid BlogPage = Guid.CreateVersion7();
 
     [Fact]
     public void Page_WithValidSlugsInEveryLanguage_HasNoIssues()
@@ -169,18 +170,20 @@ public class PageLocalizationValidatorTests
     }
 
     [Theory]
-    [InlineData(PageLimits.NavigationLabelMaxLength, 0, 0, null)]
-    [InlineData(0, PageLimits.MetaTitleMaxLength, PageLimits.MetaDescriptionMaxLength, null)]
-    [InlineData(PageLimits.NavigationLabelMaxLength + 1, 0, 0, "localized.nl.navigationLabel")]
-    [InlineData(0, PageLimits.MetaTitleMaxLength + 1, 0, "localized.nl.metaTitle")]
-    [InlineData(0, 0, PageLimits.MetaDescriptionMaxLength + 1, "localized.nl.metaDescription")]
-    public void SeoTexts_AreLimitedInLength(int labelLength, int titleLength, int descriptionLength, string? tooLong)
+    [InlineData(PageLimits.NavigationLabelMaxLength, 0, 0, 0, null)]
+    [InlineData(0, PageLimits.MetaTitleMaxLength, PageLimits.MetaDescriptionMaxLength, PageLimits.FocusKeyphraseMaxLength, null)]
+    [InlineData(PageLimits.NavigationLabelMaxLength + 1, 0, 0, 0, "localized.nl.navigationLabel")]
+    [InlineData(0, PageLimits.MetaTitleMaxLength + 1, 0, 0, "localized.nl.metaTitle")]
+    [InlineData(0, 0, PageLimits.MetaDescriptionMaxLength + 1, 0, "localized.nl.metaDescription")]
+    [InlineData(0, 0, 0, PageLimits.FocusKeyphraseMaxLength + 1, "localized.nl.focusKeyphrase")]
+    public void SeoTexts_AreLimitedInLength(int labelLength, int titleLength, int descriptionLength, int keyphraseLength, string? tooLong)
     {
         var localization = DomainFixtures.Localization("over") with
         {
             NavigationLabel = new string('a', labelLength),
             MetaTitle = new string('a', titleLength),
             MetaDescription = new string('a', descriptionLength),
+            FocusKeyphrase = new string('a', keyphraseLength),
         };
 
         var issues = Validate(Single(localization));
@@ -232,11 +235,86 @@ public class PageLocalizationValidatorTests
             Warning(IssueCodes.LanguageUnknown, "localized.fr"), Error(IssueCodes.SlugInvalid, "localized.fr.slug"));
     }
 
+    [Fact]
+    public void Excerpt_OverTheLimit_IsAnError()
+    {
+        Validate(Single(DomainFixtures.Localization("over") with { Excerpt = new string('a', PageLimits.ExcerptMaxLength + 1) })).Summary()
+            .Should().Equal(Error(IssueCodes.ValueTooLong, "localized.nl.excerpt"));
+    }
+
+    [Fact]
+    public void PostMetadata_OnAPage_IsAnError()
+    {
+        var document = DomainFixtures.Document(("nl", "over")) with { Post = new PostMetadata(new DateOnly(2025, 1, 15), null) };
+
+        Validate(document).Summary().Should().Equal(Error(IssueCodes.PostOnlyOnPosts, "post"));
+    }
+
+    [Fact]
+    public void Post_WithADateAndACoverImage_HasNoIssues()
+    {
+        var document = DomainFixtures.Document(("nl", "artikel")) with
+        {
+            Post = new PostMetadata(new DateOnly(2025, 1, 15), new ImageReference(ImageId, null)),
+        };
+
+        ValidatePost(document).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Post_WithoutADateOrWithAVideoAsCover_IsFlagged()
+    {
+        var document = DomainFixtures.Document(("nl", "artikel")) with { Post = new PostMetadata(null, new ImageReference(VideoId, null)) };
+
+        ValidatePost(document).Summary().Should().Equal(
+            Warning(IssueCodes.PostDateRequired, "post.date"), Error(IssueCodes.MediaWrongKind, "post.coverImage.mediaId"));
+    }
+
+    [Fact]
+    public void Post_WithoutPostMetadata_MissesItsDate()
+    {
+        ValidatePost(DomainFixtures.Document(("nl", "artikel"))).Summary().Should().Equal(Warning(IssueCodes.PostDateRequired, "post.date"));
+    }
+
+    [Fact]
+    public void Post_WithALanguageCodeAsSlug_IsValid()
+    {
+        ValidatePost(DomainFixtures.Document(("nl", "en")) with { Post = new PostMetadata(new DateOnly(2025, 1, 15), null) })
+            .Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Post_WithTheSlugOfAPageOrOfAPostOfAnotherBlog_IsValid()
+    {
+        var document = DomainFixtures.Document(("nl", "artikel")) with { Post = new PostMetadata(new DateOnly(2025, 1, 15), null) };
+
+        ValidatePost(
+            document,
+            new PageSlug(OtherPage, "nl", "artikel", IsPublishedRoute: true),
+            new PageSlug(OtherPage, "nl", "artikel", IsPublishedRoute: true, ParentId: Guid.CreateVersion7()))
+            .Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Post_WithTheSlugOfAPostOfTheSameBlog_IsWarned()
+    {
+        var document = DomainFixtures.Document(("nl", "artikel")) with { Post = new PostMetadata(new DateOnly(2025, 1, 15), null) };
+
+        ValidatePost(document, new PageSlug(OtherPage, "nl", "artikel", IsPublishedRoute: true, ParentId: BlogPage)).Summary()
+            .Should().Equal(Warning(IssueCodes.SlugDuplicate, "localized.nl.slug"));
+    }
+
     private static PageDocument Single(PageLocalization localization) =>
         new() { Localized = new Dictionary<string, PageLocalization> { ["nl"] = localization } };
 
+    private static IReadOnlyList<Issue> ValidatePost(PageDocument document, params PageSlug[] slugs) =>
+        Validate(document, new PageIdentity(ThisPage, IsHome: false, BlogPage), ValidationMode.Draft, slugs);
+
     private static IReadOnlyList<Issue> Validate(
-        PageDocument document, bool isHome = false, ValidationMode mode = ValidationMode.Draft, params PageSlug[] slugs)
+        PageDocument document, bool isHome = false, ValidationMode mode = ValidationMode.Draft, params PageSlug[] slugs) =>
+        Validate(document, new PageIdentity(ThisPage, isHome), mode, slugs);
+
+    private static IReadOnlyList<Issue> Validate(PageDocument document, PageIdentity page, ValidationMode mode, PageSlug[] slugs)
     {
         var context = new DocumentValidationContext
         {
@@ -247,6 +325,6 @@ public class PageLocalizationValidatorTests
             Slugs = slugs,
         };
 
-        return new DocumentValidator(TestContentModel.Provider).ValidatePage(document, new PageIdentity(ThisPage, isHome), context, mode);
+        return new DocumentValidator(TestContentModel.Provider).ValidatePage(document, page, context, mode);
     }
 }

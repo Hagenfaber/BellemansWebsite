@@ -1,18 +1,29 @@
 using Brickhouse.Domain.Documents;
 using Brickhouse.Domain.Media;
+using Brickhouse.Domain.Pages;
+using Brickhouse.Domain.Redirects;
 
 namespace Brickhouse.Domain.Seeding;
 
-/// <summary>What the seed files declare: <c>languages.json</c>, <c>pages.json</c> and <c>media.json</c>.</summary>
+/// <summary>
+/// What the seed files declare: <c>languages.json</c>, <c>pages.json</c> (globals, pages and redirects)
+/// and <c>media.json</c>.
+/// </summary>
 public sealed record SeedData(
     IReadOnlyList<LanguageSeed> Languages,
     GlobalsDocument? Globals,
     IReadOnlyList<PageSeed> Pages,
-    IReadOnlyList<MediaSeed> Media);
+    IReadOnlyList<MediaSeed> Media)
+{
+    /// <summary>Redirects the site starts with, such as addresses of the old website.</summary>
+    public IReadOnlyList<RedirectRule> Redirects { get; init; } = [];
+}
 
 public sealed record LanguageSeed(string Code, string Name, bool IsDefault, bool IsPublished);
 
-public sealed record PageSeed(Guid Id, bool IsHome, int SortOrder, PageDocument Document);
+/// <param name="Kind">A page or a post.</param>
+/// <param name="ParentId">A post's blog page: a seeded page that is neither home nor a post.</param>
+public sealed record PageSeed(Guid Id, bool IsHome, int SortOrder, PageDocument Document, PageKind Kind = PageKind.Page, Guid? ParentId = null);
 
 /// <param name="Id">The id the seeded documents refer to.</param>
 /// <param name="Kind">Image or video.</param>

@@ -157,6 +157,18 @@ public static class ValidationKeys
         public static readonly ValidationKeyDefinition RedirectTargetInvalid =
             ValidationKeyDefinition.Create($"{Base}.RedirectTargetInvalid")
                 .WithFieldName("redirectToPageId");
+
+        public static readonly ValidationKeyDefinition BlogPageInvalid =
+            ValidationKeyDefinition.Create($"{Base}.BlogPageInvalid")
+                .WithFieldName("parentId");
+
+        public static readonly ValidationKeyDefinition ParentNotAllowed =
+            ValidationKeyDefinition.Create($"{Base}.ParentNotAllowed")
+                .WithFieldName("parentId");
+
+        public static readonly ValidationKeyDefinition HasPosts =
+            ValidationKeyDefinition.Create($"{Base}.HasPosts")
+                .WithIntParameter("count");
     }
 
     public static class Redirect

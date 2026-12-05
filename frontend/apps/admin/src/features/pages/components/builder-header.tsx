@@ -37,9 +37,20 @@ export const BuilderHeader = (props: BuilderHeaderProps) => {
         <header className="sticky top-0 z-20 -mx-1 grid gap-2 rounded-xl border border-border bg-card/95 p-3 shadow-sm backdrop-blur">
             <div className="flex flex-wrap items-center gap-3">
                 <Button asChild variant="ghost" size="icon" className="size-8">
-                    <Link to="/pages" aria-label={text.back} title={text.back}>
-                        <ArrowLeft aria-hidden="true" />
-                    </Link>
+                    {session.isPost ? (
+                        <Link
+                            to="/blog"
+                            search={session.blogId ? { blog: session.blogId } : {}}
+                            aria-label={text.backToBlog}
+                            title={text.backToBlog}
+                        >
+                            <ArrowLeft aria-hidden="true" />
+                        </Link>
+                    ) : (
+                        <Link to="/pages" aria-label={text.back} title={text.back}>
+                            <ArrowLeft aria-hidden="true" />
+                        </Link>
+                    )}
                 </Button>
                 <h1 className="text-xl font-semibold text-primary">{title}</h1>
                 <Badge variant={statusVariant(status)}>{PAGES_TEXT.status[status]}</Badge>

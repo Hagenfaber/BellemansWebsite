@@ -28,18 +28,47 @@ public sealed class PageEditingService(
     }
 
     /// <summary>A blank page, published in no language yet, with the title and slug in the default language.</summary>
-    public async Task<Result<PageChange>> CreateAsync(string? title, string? slug, Edit edit, CancellationToken cancellationToken)
+    public Task<Result<PageChange>> CreateAsync(string? title, string? slug, Edit edit, CancellationToken cancellationToken) =>
+        CreateAsync(new NewPage(title, slug), edit, cancellationToken);
+
+    /// <summary>
+    /// A blank page or post, published in no language yet, with the title and slug in the default language.
+    /// A post belongs to a page that is neither home nor a post, and is dated today unless a date is given.
+    /// </summary>
+    public async Task<Result<PageChange>> CreateAsync(NewPage request, Edit edit, CancellationToken cancellationToken)
     {
-        var titleCheck = CheckTitle(title);
+        var titleCheck = CheckTitle(request.Title);
         if (titleCheck.IsFailure)
         {
             return titleCheck;
         }
 
+        if (request.Kind == PageKind.Page && request.ParentId is not null)
+        {
+            return Result.Error(ValidationKeys.Page.ParentNotAllowed);
+        }
+
         var context = await contexts.CreateAsync(cancellationToken);
-        var document = BlankDocument(title!.Trim(), slug, context.DefaultLanguage);
-        var page = Page.Create(document, await NextSortOrderAsync(cancellationToken), edit);
-        return Add(page, context, ActivityActions.PageCreated, edit);
+        var document = BlankDocument(request.Title!.Trim(), request.Slug, context.DefaultLanguage);
+        if (request.Kind == PageKind.Page)
+        {
+            return Add(Page.Create(document, await NextSortOrderAsync(cancellationToken), edit), context, ActivityActions.PageCreated, edit);
+        }
+
+        return await AddPostAsync(request, document, context, edit, cancellationToken);
+    }
+
+    private async Task<Result<PageChange>> AddPostAsync(
+        NewPage request, PageDocument document, DocumentValidationContext context, Edit edit, CancellationToken cancellationToken)
+    {
+        var blog = request.ParentId is { } parentId ? await pages.GetNonTrackingAsync(parentId, cancellationToken) : null;
+        if (blog is null || blog.IsHome || blog.IsPost)
+        {
+            return Result.Error(ValidationKeys.Page.BlogPageInvalid);
+        }
+
+        var post = document with { Post = new PostMetadata(request.Date ?? DateOnly.FromDateTime(edit.At), CoverImage: null) };
+        return Add(Page.CreatePost(blog.Id, post, edit), context, ActivityActions.PageCreated, edit);
     }
 
     public async Task<Result<PageChange>> DuplicateAsync(Guid id, Edit edit, CancellationToken cancellationToken)
@@ -51,8 +80,10 @@ public sealed class PageEditingService(
         }
 
         var context = await contexts.CreateAsync(cancellationToken);
-        var document = WithFreeSlugs(DocumentIds.Regenerate(source.Draft), context);
-        var page = Page.Create(document, await NextSortOrderAsync(cancellationToken), edit);
+        var document = WithFreeSlugs(DocumentIds.Regenerate(source.Draft), source.ParentId, context);
+        var page = source.ParentId is { } blogId
+            ? Page.CreatePost(blogId, document, edit)
+            : Page.Create(document, await NextSortOrderAsync(cancellationToken), edit);
         return Add(page, context, ActivityActions.PageDuplicated, edit);
     }
 
@@ -141,7 +172,7 @@ public sealed class PageEditingService(
 
     private async Task<int> NextSortOrderAsync(CancellationToken cancellationToken)
     {
-        var all = await pages.GetAllNonTrackingAsync(cancellationToken);
+        var all = (await pages.GetAllNonTrackingAsync(cancellationToken)).FindAll(page => !page.IsPost);
         return all.Count == 0 ? 0 : all.Max(page => page.SortOrder) + 1;
     }
 
@@ -172,18 +203,23 @@ public sealed class PageEditingService(
         },
     };
 
-    /// <summary>Gives every slug of a copy a numeric suffix no other page uses in that language.</summary>
-    private static PageDocument WithFreeSlugs(PageDocument document, DocumentValidationContext context) => document with
+    /// <summary>
+    /// Gives every slug of a copy a numeric suffix no other page (or, for a post, no other post of the
+    /// blog page) uses in that language.
+    /// </summary>
+    private static PageDocument WithFreeSlugs(PageDocument document, Guid? parentId, DocumentValidationContext context) => document with
     {
         Localized = document.Localized.ToDictionary(
             entry => entry.Key,
-            entry => entry.Value with { Slug = FreeSlug(entry.Key, entry.Value, context) }),
+            entry => entry.Value with { Slug = FreeSlug(entry.Key, entry.Value, parentId, context) }),
     };
 
-    private static string FreeSlug(string language, PageLocalization localization, DocumentValidationContext context)
+    private static string FreeSlug(string language, PageLocalization localization, Guid? parentId, DocumentValidationContext context)
     {
         var stem = localization.Slug.Length > 0 ? localization.Slug : Slugs.FromTitle(localization.NavigationLabel ?? PageLabels.Home);
-        var taken = context.Slugs.Where(slug => slug.Language == language).Select(slug => slug.Slug).ToHashSet(StringComparer.Ordinal);
+        var taken = context.Slugs.Where(slug => slug.Language == language && slug.ParentId == parentId)
+            .Select(slug => slug.Slug)
+            .ToHashSet(StringComparer.Ordinal);
         var suffix = 2;
         while (taken.Contains(WithSuffix(stem, suffix)))
         {
@@ -201,3 +237,11 @@ public sealed class PageEditingService(
         return (stem.Length > room ? stem[..room].TrimEnd('-') : stem) + ending;
     }
 }
+
+/// <summary>What a new page starts as.</summary>
+/// <param name="Title">The title in the default language: the navigation label and the meta title.</param>
+/// <param name="Slug">The slug in the default language; derived from the title when empty.</param>
+/// <param name="Kind">A page or a post.</param>
+/// <param name="ParentId">A post's blog page; must be null for a page.</param>
+/// <param name="Date">A post's date; today when null.</param>
+public sealed record NewPage(string? Title, string? Slug, PageKind Kind = PageKind.Page, Guid? ParentId = null, DateOnly? Date = null);

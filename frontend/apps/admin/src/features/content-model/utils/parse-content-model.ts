@@ -5,8 +5,10 @@ import {
     type FieldKind,
     type FieldOption,
     SECTION_CATEGORIES,
+    SEO_ROLES,
     type SectionCategory,
     type SectionTypeDefinition,
+    type SeoRole,
 } from '../types';
 import { defaultTranslatable, isTextKind, textLimit } from './field-rules';
 
@@ -28,6 +30,9 @@ const asString = (value: unknown, fallback = ''): string => (typeof value === 's
 const asNumber = (value: unknown): number | undefined => (typeof value === 'number' ? value : undefined);
 
 const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+const asSeoRole = (value: unknown): SeoRole | undefined =>
+    SEO_ROLES.includes(value as SeoRole) ? (value as SeoRole) : undefined;
 
 const isFieldKind = (kind: unknown): kind is FieldKind => FIELD_KINDS.includes(kind as FieldKind);
 
@@ -77,6 +82,7 @@ const parseField = (raw: unknown, allowList: boolean): FieldDefinition | undefin
         max: asNumber(raw.max),
         step: asNumber(raw.step),
         group: typeof raw.group === 'string' && raw.group ? raw.group : undefined,
+        seoRole: asSeoRole(raw.seoRole),
         fields: kind === 'list' ? parseFields(raw.fields, false) : [],
     };
 };
@@ -101,6 +107,7 @@ const parseSectionType = (raw: unknown): SectionTypeDefinition | undefined => {
         description: asString(raw.description),
         category: asCategory(raw.category),
         icon: asString(raw.icon, 'square'),
+        excludeFromSeoAnalysis: raw.excludeFromSeoAnalysis === true,
         fields: parseFields(raw.fields),
     };
 };

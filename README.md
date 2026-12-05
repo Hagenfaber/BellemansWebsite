@@ -51,6 +51,10 @@ dotnet run --project backend/Brickhouse.Admin.Bff
 cd frontend && bun install && bun dev                 # website on :3000, admin on :3001
 ```
 
+To start over from the seed bundle (drops the site's development database; Keycloak and the media
+bucket are kept): stop the Admin and Public APIs, run `scripts/reset-dev-db.sh bellemans`, then start the
+Admin API again — it migrates and reseeds.
+
 Sign in to the admin as `admin` / `admin` or `editor` / `editor`. All credentials in `docker/` and
 `sites/*/site.env` are development values. In Development, contact mail is only logged, never sent.
 
@@ -91,3 +95,12 @@ Pushing to `dev` builds the images and triggers the Portainer webhook; a `v*.*.*
 production. The images are `ghcr.io/hagenfaber/bellemanswebsite-{frontend,public-api,admin-api,admin}` and
 are the same for every site; `admin` is the BFF serving the admin panel. Per-site configuration and
 secrets are described in [docs/new-site.md](docs/new-site.md).
+
+## Third-party licences
+
+The admin panel bundles [yoastseo](https://github.com/Yoast/wordpress-seo/tree/trunk/packages/yoastseo)
+(GPL-3.0) for the SEO and readability analysis of a page, and its Dutch messages are taken from the
+WordPress.org translations of the Yoast SEO plugin (GPL-2.0-or-later;
+`frontend/apps/admin/src/features/pages/analysis/translations/`, refreshed with
+`frontend/apps/admin/scripts/update-yoast-translations.ts`). Distributing the admin image therefore means
+distributing GPL-licensed code under the GPL's terms.

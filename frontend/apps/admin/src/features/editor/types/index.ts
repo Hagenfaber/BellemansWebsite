@@ -9,6 +9,7 @@ export type {
     ListItem,
     PageDocument,
     PageLocalized,
+    PostMeta,
     Section,
     Values,
     ValuesPath,

@@ -3,6 +3,8 @@ import type { ResolvedImage } from '@/lib/api/types';
 /** `sizes` for the layouts the sections use; the browser picks the srcset width from them. */
 export const IMAGE_SIZES = {
     fullWidth: '100vw',
+    /** The article column: at most 56rem (896px) wide, minus its padding. */
+    article: '(min-width: 896px) 832px, 100vw',
     half: '(min-width: 768px) 50vw, 100vw',
     third: '(min-width: 768px) 33vw, 100vw',
     quarter: '(min-width: 768px) 25vw, 100vw',

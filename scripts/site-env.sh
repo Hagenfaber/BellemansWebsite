@@ -87,6 +87,10 @@ _site_env_main() {
   ContactRequests__Graph__ClientId=$(site_env_value "$site_env" GRAPH_CLIENT_ID)
   ContactRequests__Graph__ClientSecret=$(site_secret_value "$site_dir" GRAPH_CLIENT_SECRET "")
   ContactRequests__Graph__SenderMailbox=$(site_env_value "$site_env" CONTACT_SENDER_MAILBOX)
+  IndexNow__Enabled=$(site_env_value "$site_env" INDEXNOW_ENABLED)
+  IndexNow__Enabled=${IndexNow__Enabled:-false}
+  IndexNow__Key=$(site_env_value "$site_env" INDEXNOW_KEY)
+  IndexNow__SiteUrl=$(site_env_value "$site_env" SITE_URL)
 
   # Public API: the website's dev server calls it from loopback.
   ForwardedHeaders__KnownNetworks__0=127.0.0.0/8
@@ -106,6 +110,7 @@ _site_env_main() {
     Media__Storage__AccessKey Media__Storage__SecretKey Media__Storage__EnsureBucket Translation__DeepL__ApiKey \
     ContactRequests__Sender ContactRequests__Graph__TenantId ContactRequests__Graph__ClientId \
     ContactRequests__Graph__ClientSecret ContactRequests__Graph__SenderMailbox \
+    IndexNow__Enabled IndexNow__Key IndexNow__SiteUrl \
     ForwardedHeaders__KnownNetworks__0 \
     Bff__AdminApiUrl Bff__WebsiteUrl Oidc__Authority Oidc__ClientId Oidc__ClientSecret Oidc__RequireHttpsMetadata
 

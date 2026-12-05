@@ -1,0 +1,72 @@
+{
+  "globals": {
+    "values": { "siteName": { "nl": "Testsite", "en": "Test site" }, "primaryColor": "#336699" }
+  },
+  "pages": [
+    {
+      "id": "0190d000-0000-7000-8000-00000000c001",
+      "isHome": true,
+      "sortOrder": 0,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": { "slug": "", "navigationLabel": "Home", "published": true },
+          "en": { "slug": "", "navigationLabel": "Home", "published": true }
+        },
+        "sections": [
+          { "id": "0190d000-0000-7000-8000-00000000c0a1", "type": "postList", "values": { "title": { "nl": "Laatste" }, "limit": 1 } }
+        ]
+      }
+    },
+    {
+      "id": "0190d000-0000-7000-8000-00000000c002",
+      "isHome": false,
+      "sortOrder": 1,
+      "document": {
+        "showInNavigation": true,
+        "localized": {
+          "nl": { "slug": "blog", "navigationLabel": "Blog", "published": true },
+          "en": { "slug": "news", "navigationLabel": "News", "published": true }
+        },
+        "sections": [
+          { "id": "0190d000-0000-7000-8000-00000000c0a2", "type": "postList", "values": {} }
+        ]
+      }
+    },
+    {
+      "id": "0190d000-0000-7000-8000-00000000c003",
+      "isHome": false,
+      "sortOrder": 0,
+      "kind": "post",
+      "parentId": "0190d000-0000-7000-8000-00000000c002",
+      "document": {
+        "post": { "date": "2025-01-15", "coverImage": null },
+        "localized": {
+          "nl": { "slug": "eerste", "navigationLabel": "Eerste artikel", "excerpt": "Over het eerste.", "published": true },
+          "en": { "slug": "first", "navigationLabel": "First article", "metaDescription": "About the first.", "published": true }
+        },
+        "sections": [
+          { "id": "0190d000-0000-7000-8000-00000000c0a3", "type": "richText", "values": { "body": { "nl": "Tekst", "en": "Text" } } }
+        ]
+      }
+    },
+    {
+      "id": "0190d000-0000-7000-8000-00000000c004",
+      "isHome": false,
+      "sortOrder": 0,
+      "kind": "post",
+      "parentId": "0190d000-0000-7000-8000-00000000c002",
+      "document": {
+        "post": { "date": "2025-03-01" },
+        "localized": {
+          "nl": { "slug": "tweede", "navigationLabel": "Tweede artikel", "published": true }
+        },
+        "sections": []
+      }
+    }
+  ],
+  "redirects": [
+    { "fromPath": "/wiki", "toPath": "/blog/eerste" },
+    { "fromPath": "/en/wiki", "toPath": "/en/news/first", "statusCode": 301 }
+  ]
+}

@@ -33,6 +33,15 @@ export const formatDateTime = (iso: string): string => dateTime().format(new Dat
 
 export const formatDate = (iso: string): string => date().format(new Date(iso));
 
+/**
+ * A calendar day (`YYYY-MM-DD`, no time) as "15 jan 2025", read as a local day so no time zone moves it;
+ * anything else is shown as it is.
+ */
+export const formatCalendarDate = (day: string): string => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+    return match ? date().format(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))) : day;
+};
+
 /** "15:02". */
 export const formatTime = (iso: string): string => time().format(new Date(iso));
 

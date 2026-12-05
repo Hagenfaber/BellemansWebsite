@@ -16,7 +16,7 @@ public interface IPageRepository : IBaseRepository<Page>
     /// <summary>Every page that has been published, read-only, by sort order.</summary>
     Task<List<Page>> ListPublishedNonTrackingAsync(CancellationToken cancellationToken);
 
-    /// <summary>The page published at this slug in this language: one indexed lookup.</summary>
+    /// <summary>The page published at this route slug (a post's is <c>blog/my-post</c>) in this language: one indexed lookup.</summary>
     Task<Guid?> FindPageIdByRouteAsync(string language, string slug, CancellationToken cancellationToken);
 
     Task<bool> AnyAsync(CancellationToken cancellationToken);

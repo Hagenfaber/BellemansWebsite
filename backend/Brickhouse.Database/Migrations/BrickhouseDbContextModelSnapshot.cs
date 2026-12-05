@@ -448,9 +448,19 @@ namespace Brickhouse.Database.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_home");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("kind");
+
                     b.Property<int>("LatestVersion")
                         .HasColumnType("integer")
                         .HasColumnName("latest_version");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
 
                     b.Property<string>("Published")
                         .HasColumnType("jsonb")
@@ -481,6 +491,9 @@ namespace Brickhouse.Database.Migrations
                     b.HasKey("Id")
                         .HasName("pk_pages");
 
+                    b.HasIndex("ParentId")
+                        .HasDatabaseName("ix_pages_parent_id");
+
                     b.HasIndex("ScheduledPublishAt")
                         .HasDatabaseName("ix_pages_scheduled_publish_at");
 
@@ -508,8 +521,8 @@ namespace Brickhouse.Database.Migrations
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasMaxLength(201)
+                        .HasColumnType("character varying(201)")
                         .HasColumnName("slug");
 
                     b.HasKey("Id")
@@ -633,6 +646,15 @@ namespace Brickhouse.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contact_delivery_attempts_contact_request_contact_request_id");
+                });
+
+            modelBuilder.Entity("Brickhouse.Domain.Pages.Page", b =>
+                {
+                    b.HasOne("Brickhouse.Domain.Pages.Page", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_pages_pages_parent_id");
                 });
 
             modelBuilder.Entity("Brickhouse.Domain.Pages.PageRoute", b =>

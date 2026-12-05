@@ -8,7 +8,7 @@
       "category": "hero",
       "icon": "image",
       "fields": [
-        { "name": "title", "kind": "text", "label": "Title", "help": "The main heading.", "required": true, "maxLength": 20 },
+        { "name": "title", "kind": "text", "label": "Title", "help": "The main heading.", "required": true, "maxLength": 20, "seoRole": "h1" },
         { "name": "intro", "kind": "longText", "label": "Intro", "maxLength": 50 },
         { "name": "body", "kind": "markdown", "label": "Body" },
         { "name": "image", "kind": "image", "label": "Image" },
@@ -36,7 +36,7 @@
           "maxItems": 3,
           "itemLabel": "Card",
           "fields": [
-            { "name": "title", "kind": "text", "label": "Card title", "required": true },
+            { "name": "title", "kind": "text", "label": "Card title", "required": true, "seoRole": "h3" },
             { "name": "photo", "kind": "image", "label": "Photo" },
             { "name": "clip", "kind": "video", "label": "Clip" },
             { "name": "icon", "kind": "icon", "label": "Card icon", "options": [ "star", "heart" ] },
@@ -49,9 +49,20 @@
       "type": "text",
       "label": "Text",
       "category": "content",
+      "excludeFromSeoAnalysis": true,
       "fields": [
         { "name": "body", "kind": "markdown", "label": "Text", "required": true },
-        { "name": "note", "kind": "text", "label": "Note", "translatable": false, "required": true }
+        { "name": "note", "kind": "text", "label": "Note", "translatable": false, "required": true, "seoRole": "ignore" }
+      ]
+    },
+    {
+      "type": "postList",
+      "label": "Posts",
+      "category": "content",
+      "fields": [
+        { "name": "title", "kind": "text", "label": "Title", "maxLength": 150 },
+        { "name": "limit", "kind": "number", "label": "Limit", "min": 1, "max": 50, "step": 1 },
+        { "name": "readMoreLabel", "kind": "text", "label": "Read more", "default": "Lees meer" }
       ]
     }
   ],

@@ -1,5 +1,5 @@
 import { isNotFound } from '@tanstack/react-router';
-import { collectFaqEntries } from '@/features/sections/utils';
+import { collectFaqEntries, collectListedPosts } from '@/features/sections/utils';
 import { buildNotFoundHead, buildPageHead, type HeadTags, withNoIndex } from '@/lib/seo/head';
 import { buildTrackingHead } from '@/lib/seo/tracking-head';
 import { readGlobals, type SiteGlobals } from '@/lib/site/globals';
@@ -8,7 +8,14 @@ import { isSiteData, type PageData, type PreviewLoadResult, type SiteData } from
 const EMPTY_HEAD: HeadTags = { meta: [], links: [], scripts: [] };
 
 export const pageHeadOf = (data: PageData): HeadTags =>
-    buildPageHead({ ...data, faqEntries: collectFaqEntries(data.page.sections) }, readGlobals(data.site.globals));
+    buildPageHead(
+        {
+            ...data,
+            faqEntries: collectFaqEntries(data.page.sections),
+            listedPosts: collectListedPosts(data.page.sections),
+        },
+        readGlobals(data.site.globals),
+    );
 
 export const notFoundHeadOf = (data: SiteData): HeadTags => buildNotFoundHead(readGlobals(data.site.globals));
 

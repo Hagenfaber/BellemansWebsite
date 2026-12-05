@@ -1,4 +1,3 @@
-using Brickhouse.Domain.Documents;
 using Brickhouse.Domain.Languages;
 using Brickhouse.Domain.Pages;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +15,7 @@ public class PageRouteConfiguration : IEntityTypeConfiguration<PageRoute>
         builder.Property(route => route.Id).ValueGeneratedNever();
 
         builder.Property(route => route.Language).HasMaxLength(Language.CodeMaxLength);
-        builder.Property(route => route.Slug).HasMaxLength(Slugs.MaxLength);
+        builder.Property(route => route.Slug).HasMaxLength(PageRoute.SlugMaxLength);
         builder.Ignore(route => route.Key);
 
         // Deleting a language takes its routes with it.
@@ -26,7 +25,7 @@ public class PageRouteConfiguration : IEntityTypeConfiguration<PageRoute>
             .HasPrincipalKey(language => language.Code)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // The path lookup: one language, one slug, one page.
+        // The path lookup: one language, one slug (a post's is blog/my-post), one page.
         builder.HasIndex(route => new { route.Language, route.Slug }).IsUnique();
     }
 }

@@ -30,6 +30,12 @@ public sealed class FieldDefinition
     /// <summary>The increment of a <see cref="FieldKind.Number"/>, from <see cref="Min"/> (or 0).</summary>
     public double? Step { get; init; }
 
+    /// <summary>
+    /// What the admin's SEO content analysis makes of the value: a heading (<c>h1</c>, <c>h2</c>, <c>h3</c>,
+    /// text kinds only) or nothing (<c>ignore</c>); null is body text. See <see cref="SeoRoles"/>.
+    /// </summary>
+    public string? SeoRole { get; init; }
+
     /// <summary>The fields of each item of a <see cref="FieldKind.List"/>.</summary>
     public IReadOnlyList<FieldDefinition> Fields { get; init; } = [];
 

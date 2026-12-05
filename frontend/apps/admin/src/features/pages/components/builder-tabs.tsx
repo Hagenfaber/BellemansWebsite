@@ -54,6 +54,16 @@ export const BuilderTabs = ({
                     model={session.model}
                     isHome={session.server.isHome}
                     languageCodes={session.languageCodes}
+                    pagePathOf={session.pagePathOf}
+                    ownPath={session.ownPath}
+                    article={
+                        session.isPost
+                            ? {
+                                  blogId: session.blogId,
+                                  blogLabel: session.blogId ? session.pageLabel(session.blogId) : undefined,
+                              }
+                            : undefined
+                    }
                     dispatch={editor.dispatch}
                 />
             </TabsContent>

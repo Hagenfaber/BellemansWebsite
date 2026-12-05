@@ -1,5 +1,6 @@
 /** Product-wide values that are configuration, not site content. */
 export const OG_TYPE = 'website';
+export const OG_ARTICLE_TYPE = 'article';
 
 /** Where the website runs locally; production sets `SITE_URL`. */
 export const DEFAULT_SITE_URL = 'http://localhost:3000';

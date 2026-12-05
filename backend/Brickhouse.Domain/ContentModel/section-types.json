@@ -12,6 +12,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h1",
           "required": true,
           "maxLength": 120,
           "help": "Grote titel (H1) bovenaan de pagina."
@@ -90,6 +91,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h1",
           "required": true,
           "maxLength": 120,
           "help": "Grote titel (H1) bovenaan de pagina."
@@ -148,6 +150,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": false,
           "maxLength": 150
         },
@@ -155,6 +158,7 @@
           "name": "subtitle",
           "kind": "text",
           "label": "Ondertitel",
+          "seoRole": "h3",
           "maxLength": 200,
           "help": "Kleinere kop onder de titel (optioneel)."
         },
@@ -383,6 +387,7 @@
               "name": "title",
               "kind": "text",
               "label": "Titel",
+              "seoRole": "h3",
               "required": true,
               "maxLength": 150
             },
@@ -438,6 +443,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": false,
           "maxLength": 150
         },
@@ -502,6 +508,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": false,
           "maxLength": 150
         },
@@ -509,6 +516,7 @@
           "name": "subtitle",
           "kind": "text",
           "label": "Ondertitel",
+          "seoRole": "h3",
           "maxLength": 200,
           "help": "Kleinere kop onder de titel (optioneel)."
         },
@@ -574,6 +582,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": false,
           "maxLength": 150
         },
@@ -581,6 +590,7 @@
           "name": "subtitle",
           "kind": "text",
           "label": "Ondertitel",
+          "seoRole": "h3",
           "maxLength": 200,
           "help": "Kleinere kop onder de titel (optioneel)."
         },
@@ -651,6 +661,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": false,
           "maxLength": 150
         },
@@ -658,6 +669,7 @@
           "name": "subtitle",
           "kind": "text",
           "label": "Ondertitel",
+          "seoRole": "h3",
           "maxLength": 200,
           "help": "Kleinere kop onder de titel (optioneel)."
         },
@@ -848,6 +860,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": true,
           "maxLength": 150
         },
@@ -899,6 +912,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": true,
           "maxLength": 200
         },
@@ -970,6 +984,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": false,
           "maxLength": 150
         },
@@ -1072,6 +1087,7 @@
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h2",
           "required": true,
           "maxLength": 150
         },
@@ -1120,6 +1136,7 @@
       "category": "contact",
       "icon": "mail",
       "description": "Formulier met naam, e-mail, telefoon en bericht; berichten worden bewaard en per e-mail bezorgd.",
+      "excludeFromSeoAnalysis": true,
       "fields": [
         {
           "name": "nameLabel",
@@ -1284,12 +1301,13 @@
       "label": "Artikel",
       "category": "article",
       "icon": "newspaper",
-      "description": "Lang artikel met kop en blokken: alinea's, uitgelichte inleiding, kaders, citaten en kolommen.",
+      "description": "Lang artikel met kop en blokken: alinea's, uitgelichte inleiding, kaders, citaten, kolommen en afbeeldingen.",
       "fields": [
         {
           "name": "title",
           "kind": "text",
           "label": "Titel",
+          "seoRole": "h1",
           "required": true,
           "maxLength": 200,
           "help": "Titel (H1) in het omkaderde kopblok."
@@ -1340,6 +1358,10 @@
                 {
                   "value": "conclusion",
                   "label": "Afsluitend kader"
+                },
+                {
+                  "value": "image",
+                  "label": "Afbeelding (met bijschrift)"
                 }
               ],
               "help": "Opeenvolgende kolomkaders komen naast elkaar te staan."
@@ -1348,17 +1370,97 @@
               "name": "title",
               "kind": "text",
               "label": "Titel",
+              "seoRole": "h2",
               "maxLength": 200,
               "help": "Alleen bij kaders."
+            },
+            {
+              "name": "image",
+              "kind": "image",
+              "label": "Afbeelding",
+              "help": "Bij 'Afbeelding' de afbeelding zelf; bij een kader staat ze bovenaan het kader. Vul de alt-tekst in."
+            },
+            {
+              "name": "caption",
+              "kind": "text",
+              "label": "Bijschrift",
+              "maxLength": 300,
+              "help": "Alleen bij 'Afbeelding': korte tekst onder de afbeelding (optioneel)."
             },
             {
               "name": "body",
               "kind": "markdown",
               "label": "Tekst",
-              "required": true,
-              "maxLength": 20000
+              "maxLength": 20000,
+              "help": "Niet nodig bij een afbeelding."
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "postList",
+      "label": "Artikellijst",
+      "category": "content",
+      "icon": "newspaper",
+      "description": "Kaarten met de artikels van de blog, nieuwste eerst: afbeelding, datum, titel, korte inleiding en een leeslink.",
+      "fields": [
+        {
+          "name": "background",
+          "kind": "select",
+          "label": "Achtergrond",
+          "options": [
+            {
+              "value": "white",
+              "label": "Wit"
+            },
+            {
+              "value": "surface",
+              "label": "Lichte huisstijlkleur"
+            },
+            {
+              "value": "pattern",
+              "label": "Wit met huisstijlpatroon"
+            }
+          ],
+          "default": "white",
+          "required": true
+        },
+        {
+          "name": "title",
+          "kind": "text",
+          "label": "Titel",
+          "seoRole": "h2",
+          "maxLength": 150
+        },
+        {
+          "name": "intro",
+          "kind": "longText",
+          "label": "Inleiding",
+          "maxLength": 600
+        },
+        {
+          "name": "limit",
+          "kind": "number",
+          "label": "Aantal artikels",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "help": "Leeg = alle artikels. Op een blogpagina (een pagina met artikels) toont de lijst de artikels van die pagina; op elke andere pagina, bijvoorbeeld de homepagina, de nieuwste artikels van de hele site."
+        },
+        {
+          "name": "readMoreLabel",
+          "kind": "text",
+          "label": "Tekst van de leeslink",
+          "maxLength": 50,
+          "default": "Lees meer"
+        },
+        {
+          "name": "emptyText",
+          "kind": "longText",
+          "label": "Tekst zonder artikels",
+          "maxLength": 300,
+          "default": "Er zijn nog geen artikels."
         }
       ]
     }
@@ -1696,6 +1798,76 @@
         ]
       },
       {
+        "name": "personName",
+        "kind": "text",
+        "label": "Naam van de oprichter",
+        "group": "organization",
+        "translatable": false,
+        "maxLength": 100,
+        "help": "De persoon achter de organisatie, voor zoekmachines (schema.org Person). Leeg laten als er geen is."
+      },
+      {
+        "name": "personJobTitle",
+        "kind": "text",
+        "label": "Functie van de oprichter",
+        "group": "organization",
+        "maxLength": 150,
+        "help": "Bijvoorbeeld Sport- en prestatiepsycholoog."
+      },
+      {
+        "name": "personDescription",
+        "kind": "longText",
+        "label": "Korte voorstelling van de oprichter",
+        "group": "organization",
+        "maxLength": 1000,
+        "help": "Een of twee zinnen voor zoekmachines."
+      },
+      {
+        "name": "personImage",
+        "kind": "image",
+        "label": "Foto van de oprichter",
+        "group": "organization",
+        "help": "Een portret; de alt-tekst noemt de persoon."
+      },
+      {
+        "name": "personCredentials",
+        "kind": "list",
+        "label": "Diploma's en opleidingen",
+        "group": "organization",
+        "maxItems": 10,
+        "itemLabel": "Diploma",
+        "help": "Voor zoekmachines (schema.org hasCredential).",
+        "fields": [
+          {
+            "name": "name",
+            "kind": "text",
+            "label": "Naam van het diploma",
+            "group": "organization",
+            "required": true,
+            "maxLength": 200
+          }
+        ]
+      },
+      {
+        "name": "personKnowsAbout",
+        "kind": "list",
+        "label": "Vakgebieden",
+        "group": "organization",
+        "maxItems": 20,
+        "itemLabel": "Vakgebied",
+        "help": "Onderwerpen waarin de oprichter deskundig is (schema.org knowsAbout).",
+        "fields": [
+          {
+            "name": "topic",
+            "kind": "text",
+            "label": "Onderwerp",
+            "group": "organization",
+            "required": true,
+            "maxLength": 150
+          }
+        ]
+      },
+      {
         "name": "contactEmail",
         "kind": "text",
         "label": "E-mailadres",
@@ -1828,6 +2000,33 @@
         "label": "Kop van de talenlijst",
         "group": "llms",
         "maxLength": 100
+      },
+      {
+        "name": "blogBackLabel",
+        "kind": "text",
+        "label": "Link terug naar de blog",
+        "group": "blog",
+        "maxLength": 100,
+        "default": "Terug naar de blog",
+        "help": "Boven elk artikel, naar de blogpagina."
+      },
+      {
+        "name": "blogPublishedLabel",
+        "kind": "text",
+        "label": "Tekst voor de datum",
+        "group": "blog",
+        "maxLength": 50,
+        "default": "Gepubliceerd op",
+        "help": "Boven elk artikel, voor de datum: \"Gepubliceerd op 15 januari 2025\"."
+      },
+      {
+        "name": "blogByLabel",
+        "kind": "text",
+        "label": "Tekst voor de auteur",
+        "group": "blog",
+        "maxLength": 50,
+        "default": "door",
+        "help": "Boven elk artikel, voor de naam van de persoon uit de bedrijfsgegevens: \"door Jan Peeters\". Zonder persoon geen auteur."
       }
     ]
   }

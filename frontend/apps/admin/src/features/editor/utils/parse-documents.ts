@@ -1,4 +1,4 @@
-import type { GlobalsDocument, ListItem, PageDocument, PageLocalized, Section, Values } from '../types';
+import type { GlobalsDocument, ListItem, PageDocument, PageLocalized, PostMeta, Section, Values } from '../types';
 
 type Json = Record<string, unknown>;
 
@@ -26,11 +26,15 @@ const toLocalized = (value: unknown): PageLocalized => {
         navigationLabel: asString(raw.navigationLabel),
         metaTitle: asString(raw.metaTitle),
         metaDescription: asString(raw.metaDescription),
+        focusKeyphrase: asString(raw.focusKeyphrase),
         ogImage: toImage(raw.ogImage),
         noIndex: raw.noIndex === true,
         published: raw.published === true,
     };
 };
+
+const toPost = (value: unknown): PostMeta | null =>
+    isObject(value) ? { ...value, date: asString(value.date), coverImage: toImage(value.coverImage) } : null;
 
 const toSection = (value: unknown): Section | undefined => {
     if (!isObject(value) || typeof value.id !== 'string' || typeof value.type !== 'string') {
@@ -51,6 +55,7 @@ export const toPageDocument = (raw: unknown): PageDocument => {
         sections: (Array.isArray(document.sections) ? document.sections : [])
             .map(toSection)
             .filter((section): section is Section => section !== undefined),
+        ...(isObject(document.post) ? { post: toPost(document.post) } : {}),
     };
 };
 
@@ -70,6 +75,7 @@ export const emptyLocalized = (slug: string, navigationLabel: string): PageLocal
     navigationLabel,
     metaTitle: '',
     metaDescription: '',
+    focusKeyphrase: '',
     ogImage: null,
     noIndex: false,
     published: false,

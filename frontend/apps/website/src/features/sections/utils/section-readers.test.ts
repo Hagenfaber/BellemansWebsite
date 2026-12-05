@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CONTACT_FORM_TEXT_FIELDS } from '@/features/contact/types';
-import { readGlobals } from '@/lib/site/globals';
+import { PERSON_FIELDS, readGlobals } from '@/lib/site/globals';
 import { IMAGE } from '@/lib/site/test-fixtures';
 import { THEME_STYLE_FIELDS } from '@/lib/site/theme';
 import {
@@ -46,8 +46,9 @@ describe('section-types.json and the website', () => {
         expect(fieldsOf('contactForm').map((field) => field.name)).toEqual([...CONTACT_FORM_TEXT_FIELDS]);
     });
 
-    it('reads every globals field, the theme style fields through themeStyle', () => {
-        const read = [...Object.keys(readGlobals({})), ...THEME_STYLE_FIELDS].sort();
+    it('reads every globals field, the theme style fields through themeStyle, the person fields as person', () => {
+        const globals = Object.keys(readGlobals({})).filter((name) => name !== 'person');
+        const read = [...globals, ...Object.values(PERSON_FIELDS), ...THEME_STYLE_FIELDS].sort();
         expect(read).toEqual(model.globals.fields.map((field) => field.name).sort());
     });
 });
@@ -123,6 +124,16 @@ describe('section readers', () => {
         expect(readArticle({ blocks: [{ id: 'b', values: { style: 'unknown', body: 'x' } }] }).blocks[0]?.style).toBe(
             'paragraph',
         );
+    });
+
+    it('reads an image block with its image and caption', () => {
+        const values = { style: 'image', image: IMAGE, caption: 'Op de piste' };
+        expect(readArticle({ blocks: [{ id: 'i', values }] }).blocks[0]).toMatchObject({
+            style: 'image',
+            image: IMAGE,
+            caption: 'Op de piste',
+            body: '',
+        });
     });
 
     it('reads every contact form text, "" when missing', () => {

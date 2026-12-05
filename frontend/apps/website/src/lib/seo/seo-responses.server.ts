@@ -1,13 +1,17 @@
-import { getLanguages, getSite, getSitemap, resolveRoute } from '@/lib/api/public-api.server';
+import { getFeed, getLanguages, getSite, getSitemap, resolveRoute } from '@/lib/api/public-api.server';
 import type { SitemapPage, SitemapResponse, SiteResponse } from '@/lib/api/types';
 import { readGlobals } from '@/lib/site/globals';
+import { readIndexNowKey } from './indexnow';
 import { buildLlmsTxt, type LlmsPage } from './llms';
 import { buildRobotsTxt } from './robots';
+import { buildRssXml, feedLanguage } from './rss';
 import { getSiteUrl } from './site-url.server';
 import { buildSitemapXml } from './sitemap';
 
 const XML = 'application/xml; charset=utf-8';
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
+const RSS = 'application/rss+xml; charset=utf-8';
+const NOT_FOUND = 404;
 const SERVICE_UNAVAILABLE = 503;
 /** Crawlers fetch these often; the content changes rarely. */
 const CACHE_CONTROL = 'public, max-age=300';
@@ -18,6 +22,9 @@ const textResponse = (body: string, contentType: string) =>
 // Hardcoded on purpose: the CMS that holds every text is what cannot be reached.
 const unavailableResponse = () =>
     new Response('Service Unavailable', { status: SERVICE_UNAVAILABLE, headers: { 'Content-Type': PLAIN_TEXT } });
+
+const notFoundResponse = () =>
+    new Response('Not Found', { status: NOT_FOUND, headers: { 'Content-Type': PLAIN_TEXT } });
 
 type SeoSources = { sitemap: SitemapResponse; site: SiteResponse };
 
@@ -95,4 +102,43 @@ export const llmsResponse = async () => {
     );
 };
 
+/** The RSS 2.0 feed of a language's live posts: `/rss.xml` (default language) or `/{lang}/rss.xml`. */
+export const feedResponse = async (prefix?: string) => {
+    const languages = await getLanguages();
+    if (languages.status !== 'ok') {
+        return unavailableResponse();
+    }
+
+    const language = feedLanguage(languages.data, prefix);
+    const defaultLanguage = languages.data.find((candidate) => candidate.isDefault);
+    if (!language || !defaultLanguage) {
+        return notFoundResponse();
+    }
+
+    const feed = await getFeed(language.code);
+    if (feed.status === 'not-found') {
+        return notFoundResponse();
+    }
+
+    if (feed.status !== 'ok') {
+        return unavailableResponse();
+    }
+
+    return textResponse(
+        buildRssXml({
+            siteUrl: getSiteUrl(),
+            language: language.code,
+            defaultLanguage: defaultLanguage.code,
+            feed: feed.data,
+        }),
+        RSS,
+    );
+};
+
 export const robotsResponse = () => textResponse(buildRobotsTxt(getSiteUrl()), PLAIN_TEXT);
+
+/** The IndexNow key file: the bare key as plain text, or a 404 when the site has no key. */
+export const indexNowKeyResponse = (env: NodeJS.ProcessEnv = process.env) => {
+    const key = readIndexNowKey(env);
+    return key ? textResponse(key, PLAIN_TEXT) : notFoundResponse();
+};

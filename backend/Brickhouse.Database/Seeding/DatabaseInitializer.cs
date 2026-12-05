@@ -33,7 +33,7 @@ public sealed class DatabaseInitializer(
         await context.SaveChangesAsync(cancellationToken);
         await seeder.SeedMediaAsync(seed.Media, seedDataSource, report, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
-        await seeder.SeedContentAsync(seed.Globals, seed.Pages, report, cancellationToken);
+        await seeder.SeedContentAsync(seed.Globals, seed.Pages, seed.Redirects, report, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
@@ -45,8 +45,8 @@ public sealed class DatabaseInitializer(
     {
         logger.LogInformation(
             "Seeded {LanguagesAdded} languages, {MediaAdded} media files ({MediaRestored} restored to storage), "
-            + "{PagesAdded} pages and {Globals} globals; {Warnings} content warnings.",
-            report.LanguagesAdded, report.MediaAdded, report.MediaRestored, report.PagesAdded,
+            + "{PagesAdded} pages, {RedirectsAdded} redirects and {Globals} globals; {Warnings} content warnings.",
+            report.LanguagesAdded, report.MediaAdded, report.MediaRestored, report.PagesAdded, report.RedirectsAdded,
             report.GlobalsAdded ? "the" : "no", report.Warnings);
 
         foreach (var rejection in report.Rejections)

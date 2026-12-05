@@ -93,6 +93,83 @@
           }
         }
       ],
+      "personName": "Dieter Bellemans",
+      "personJobTitle": {
+        "nl": "Sport- en prestatiepsycholoog",
+        "en": "Sport and performance psychologist"
+      },
+      "personDescription": {
+        "nl": "Als sportpsycholoog help ik atleten, teams en coaches om mentaal sterker te worden en te presteren onder druk, uitsluitend met wetenschappelijk onderbouwde methodes.",
+        "en": "As a sport psychologist, I help athletes, teams and coaches become mentally stronger and perform under pressure, using only evidence-based methods."
+      },
+      "personImage": {
+        "nl": {
+          "mediaId": "55b1c939-5a9e-533e-b143-a5030f85357a",
+          "alt": "Dieter Bellemans, sport- en prestatiepsycholoog"
+        },
+        "en": {
+          "mediaId": "55b1c939-5a9e-533e-b143-a5030f85357a",
+          "alt": "Dieter Bellemans, sport and performance psychologist"
+        }
+      },
+      "personCredentials": [
+        {
+          "id": "666a26fb-b268-53ce-b577-b89bb2f975e3",
+          "values": {
+            "name": {
+              "nl": "Master in de Psychologie",
+              "en": "Master's degree in Psychology"
+            }
+          }
+        },
+        {
+          "id": "30f33473-62ac-5c15-909e-55f0dbdb9399",
+          "values": {
+            "name": {
+              "nl": "Praktijkgerichte sportpsychologie (KU Leuven)",
+              "en": "Applied sport psychology (KU Leuven)"
+            }
+          }
+        }
+      ],
+      "personKnowsAbout": [
+        {
+          "id": "8ee19194-ff7c-5583-ada9-fb4bb2167131",
+          "values": {
+            "topic": {
+              "nl": "Sportpsychologie",
+              "en": "Sport psychology"
+            }
+          }
+        },
+        {
+          "id": "12bb3875-d55a-592a-98d1-d69f58ab36f9",
+          "values": {
+            "topic": {
+              "nl": "Prestatiepsychologie",
+              "en": "Performance psychology"
+            }
+          }
+        },
+        {
+          "id": "1806c092-b4ad-54cf-ab2e-45fab65b8f31",
+          "values": {
+            "topic": {
+              "nl": "Mentale training",
+              "en": "Mental training"
+            }
+          }
+        },
+        {
+          "id": "ba420ce7-289b-5326-9197-450318bc3010",
+          "values": {
+            "topic": {
+              "nl": "Faalangst en prestatiedruk",
+              "en": "Performance anxiety and pressure"
+            }
+          }
+        }
+      ],
       "contactEmail": "dieter.bellemans@buildyouredge.be",
       "contactPhone": "+32 494 82 18 17",
       "contactLocations": {
@@ -154,6 +231,18 @@
       "llmsLanguagesTitle": {
         "nl": "Talen",
         "en": "Languages"
+      },
+      "blogBackLabel": {
+        "nl": "Terug naar de blog",
+        "en": "Back to the blog"
+      },
+      "blogPublishedLabel": {
+        "nl": "Gepubliceerd op",
+        "en": "Published on"
+      },
+      "blogByLabel": {
+        "nl": "door",
+        "en": "by"
       }
     }
   },
@@ -1560,22 +1649,87 @@
       "isHome": false,
       "sortOrder": 4,
       "document": {
-        "showInNavigation": false,
+        "showInNavigation": true,
         "localized": {
           "nl": {
-            "slug": "wiki",
-            "navigationLabel": "Wiki",
-            "metaTitle": "Build your edge - Wiki",
-            "metaDescription": "Professionele begeleiding op basis van sportpsychologie en prestatiepsychologie",
+            "slug": "blog",
+            "navigationLabel": "Blog",
+            "metaTitle": "Build your edge - Blog",
+            "metaDescription": "Artikels over sportpsychologie, prestatiepsychologie en mentale training.",
             "ogImage": null,
             "noIndex": false,
             "published": true
           },
           "en": {
-            "slug": "wiki",
-            "navigationLabel": "Wiki",
-            "metaTitle": "Build your edge - Wiki",
-            "metaDescription": "Professional guidance based on sport and performance psychology",
+            "slug": "blog",
+            "navigationLabel": "Blog",
+            "metaTitle": "Build your edge - Blog",
+            "metaDescription": "Articles on sport psychology, performance psychology and mental training.",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          }
+        },
+        "sections": [
+          {
+            "id": "884a9c0c-1800-5a95-9fe0-5c4c9cb5d820",
+            "type": "postList",
+            "hidden": false,
+            "values": {
+              "background": "white",
+              "title": {
+                "nl": "Blog",
+                "en": "Blog"
+              },
+              "intro": {
+                "nl": "Inzichten uit de praktijk van sport- en prestatiepsychologie: over mentale veerkracht, faalangst, prestatiedruk en zelfvertrouwen.",
+                "en": "Insights from the practice of sport and performance psychology: on mental resilience, fear of failure, performance pressure and self-confidence."
+              },
+              "readMoreLabel": {
+                "nl": "Lees meer",
+                "en": "Read more"
+              },
+              "emptyText": {
+                "nl": "Er zijn nog geen artikels.",
+                "en": "There are no articles yet."
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "86c7a601-6098-5ae6-ac2f-c33a1d7370c3",
+      "isHome": false,
+      "sortOrder": 0,
+      "kind": "post",
+      "parentId": "e7badc8c-4f5e-5d69-9858-f72b96a8fa4f",
+      "document": {
+        "showInNavigation": false,
+        "post": {
+          "date": "2025-01-15",
+          "coverImage": {
+            "mediaId": "2b57dbfc-2d2d-5150-b6f4-82c00fc0455c",
+            "alt": null
+          }
+        },
+        "localized": {
+          "nl": {
+            "slug": "de-rol-van-sportpsychologie",
+            "navigationLabel": "De rol van sportpsychologie in mentaal welzijn en prestaties",
+            "metaTitle": "De rol van sportpsychologie in mentaal welzijn en prestaties | Build your edge",
+            "metaDescription": "Een diepere kijk op sportpsychologie en mentale begeleiding: faalangst, prestatiedruk, zelfvertrouwen en mentaal welzijn.",
+            "excerpt": "Sportpsychologie speelt een essentiële rol bij het versterken van mentale en emotionele veerkracht, in de sport en in het dagelijks leven: van faalangst en prestatiedruk tot zelfvertrouwen.",
+            "ogImage": null,
+            "noIndex": false,
+            "published": true
+          },
+          "en": {
+            "slug": "the-role-of-sport-psychology",
+            "navigationLabel": "The role of sport psychology in mental well-being and performance",
+            "metaTitle": "The role of sport psychology in mental well-being and performance | Build your edge",
+            "metaDescription": "A closer look at sport psychology and mental support: fear of failure, performance pressure, self-confidence and mental well-being.",
+            "excerpt": "Sport psychology plays an essential role in building mental and emotional resilience, in sport and in daily life: from fear of failure and performance pressure to self-confidence.",
             "ogImage": null,
             "noIndex": false,
             "published": true
@@ -1737,6 +1891,18 @@
           }
         ]
       }
+    }
+  ],
+  "redirects": [
+    {
+      "fromPath": "/wiki",
+      "toPath": "/blog/de-rol-van-sportpsychologie",
+      "statusCode": 301
+    },
+    {
+      "fromPath": "/en/wiki",
+      "toPath": "/en/blog/the-role-of-sport-psychology",
+      "statusCode": 301
     }
   ]
 }

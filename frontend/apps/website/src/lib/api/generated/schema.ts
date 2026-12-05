@@ -171,6 +171,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/site/{languageCode}/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the posts feed of a language.
+         * @description Returns the live posts of the language, newest first (at most 50), with the site's name and description, for the website's RSS feed. An unknown or unpublished language is a 404.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    languageCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The feed. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeedResponse"];
+                    };
+                };
+                /** @description The language is unknown or not published. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/routes/resolve": {
         parameters: {
             query?: never;
@@ -230,7 +280,7 @@ export interface paths {
         };
         /**
          * Get the sitemap.
-         * @description Lists every published page with its indexable paths per language.
+         * @description Lists every published page, then every published post, with its indexable paths per language.
          */
         get: {
             parameters: {
@@ -402,6 +452,17 @@ export interface components {
             /** @description Honeypot: hidden from people and left empty by them. A filled-in value is answered 202 and dropped. */
             website?: null | string;
         };
+        FeedResponse: {
+            language: string;
+            /** @description The site's name (global siteName) in this language: the channel title. */
+            title: string;
+            /** @description The site's description (global organizationDescription) in this language. */
+            description: string;
+            /** @description The home page's path in this language (/ or /en): the channel link. */
+            path: string;
+            /** @description The live posts of the language, newest first, at most 50. */
+            posts: components["schemas"]["PostSummary"][];
+        };
         JsonObject: Record<string, never>;
         LanguageResponse: {
             /** @description The language code, such as nl or en. The default language has no URL prefix; the others use it. */
@@ -418,11 +479,37 @@ export interface components {
             /** @description The site-relative path, such as / or /en/over. */
             href: string;
         };
+        /** @enum {unknown} */
+        PageKind: "page" | "post";
         PageSeo: {
             title: string;
             description: string;
             noIndex: boolean;
             ogImage?: null | components["schemas"]["JsonObject"];
+        };
+        PostBlog: {
+            /** Format: uuid */
+            pageId: string;
+            /** @description The blog page's navigation label in this language. */
+            title: string;
+            /** @description The blog page's site-relative path in this language. */
+            path: string;
+        };
+        PostSummary: {
+            /** Format: uuid */
+            id: string;
+            /** @description The post's navigation label, else its meta title. */
+            title: string;
+            /** @description The post's site-relative path in this language, such as /blog/my-post or /en/blog/my-post. */
+            path: string;
+            /**
+             * Format: date
+             * @description The post's date (YYYY-MM-DD).
+             */
+            date?: null | string;
+            /** @description The post's excerpt, else its meta description. */
+            excerpt: string;
+            coverImage?: null | components["schemas"]["JsonObject"];
         };
         ProblemDetails: {
             type?: null | string;
@@ -436,6 +523,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             isHome: boolean;
+            /** @description page or post. */
+            kind: components["schemas"]["PageKind"];
             language: string;
             /** @description The page's site-relative path in this language. */
             path: string;
@@ -444,13 +533,29 @@ export interface components {
             alternates: components["schemas"]["Alternate"][];
             /** @description The visible sections in order, their values resolved for the language with fallback. */
             sections: components["schemas"]["ResolvedSection"][];
+            post?: null | components["schemas"]["ResolvedPost"];
+            /**
+             * Format: date-time
+             * @description When the page was last published (UTC); in preview, when its draft was last saved.
+             */
+            dateModified: string;
+        };
+        ResolvedPost: {
+            /**
+             * Format: date
+             * @description The post's date (YYYY-MM-DD): shown with the post, and the order of blog lists.
+             */
+            date?: null | string;
+            coverImage?: null | components["schemas"]["JsonObject"];
+            /** @description The blog page the post belongs to. */
+            blog: components["schemas"]["PostBlog"];
         };
         ResolvedSection: {
             /** Format: uuid */
             id: string;
             /** @description The section type from the section library. */
             type: string;
-            /** @description The resolved values by field name; their shape follows the section type. */
+            /** @description The resolved values by field name; their shape follows the section type. A postList section also has posts: [{ id, title, path, date, excerpt, coverImage }] (see PostSummary). */
             values: components["schemas"]["JsonObject"];
         };
         RouteResolution: components["schemas"]["RouteResolutionPageRouteResolution"] | components["schemas"]["RouteResolutionRedirectRouteResolution"];
@@ -479,6 +584,11 @@ export interface components {
             noIndex: boolean;
             /** @description The page's indexable paths per language. */
             urls: components["schemas"]["SitemapUrl"][];
+            /**
+             * Format: date-time
+             * @description When the page was last published (UTC): the sitemap's lastmod.
+             */
+            lastModified: string;
         };
         SitemapResponse: {
             pages: components["schemas"]["SitemapPage"][];

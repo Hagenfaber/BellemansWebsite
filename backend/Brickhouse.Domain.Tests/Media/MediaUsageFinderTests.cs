@@ -70,6 +70,19 @@ public class MediaUsageFinderTests
     }
 
     [Fact]
+    public async Task FindAsync_AsAPostsCoverImage_IsAUsageOutsideSections()
+    {
+        var blog = _site.Add(DomainFixtures.Page(DomainFixtures.Document(("nl", "blog"))));
+        var document = DomainFixtures.Document(("nl", "artikel")) with { Post = new PostMetadata(null, new ImageReference(MediaId, null)) };
+        var post = _site.Add(DomainFixtures.Post(blog, document));
+
+        var usages = await FindAsync();
+
+        usages.Should().Equal(new MediaUsage(
+            MediaId, MediaUsageFinder.PageTarget, post.Id, "artikel", null, null, "post.coverImage", MediaUsageFinder.DraftDocument));
+    }
+
+    [Fact]
     public async Task FindAsync_InTheGlobals_IsUsedByTheDraftAndThePublishedGlobals()
     {
         _site.AddGlobals(new GlobalsDocument

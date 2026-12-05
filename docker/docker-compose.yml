@@ -128,6 +128,11 @@ services:
       # recipient needs ContactRequests__Graph__Recipients__1 (an override file), unless the backend
       # splits a comma-separated entry. scripts/site-env.sh splits it for host runs.
       ContactRequests__Graph__Recipients__0: ${CONTACT_RECIPIENTS:-}
+      # IndexNow (Bing, Yandex, …): changed pages are submitted after publishing. The website serves the
+      # same key at /indexnow-key.txt (docs/search-engines.md).
+      IndexNow__Enabled: ${INDEXNOW_ENABLED:-false}
+      IndexNow__Key: ${INDEXNOW_KEY:-}
+      IndexNow__SiteUrl: ${SITE_URL}
     ports:
       - "5201:8080"
     volumes:

@@ -12,6 +12,17 @@ export const languageHomePath = (languageCode: string, defaultLanguageCode: stri
     return `/${languageCode}`;
 };
 
+export const FEED_FILE = 'rss.xml';
+
+/** The RSS feed of a language: `/rss.xml` for the default language, `/en/rss.xml` for English. */
+export const feedPath = (languageCode: string, defaultLanguageCode: string): string => {
+    if (languageCode === defaultLanguageCode) {
+        return `/${FEED_FILE}`;
+    }
+
+    return `/${languageCode}/${FEED_FILE}`;
+};
+
 export const toAbsoluteUrl = (siteUrl: string, path: string): string => `${siteUrl}${path}`;
 
 /** The splat param of the catch-all route for a site path: `/en/over` → `en/over`, `/` → ``. */

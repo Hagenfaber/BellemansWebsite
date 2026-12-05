@@ -1,89 +1,87 @@
-import type { SiteGlobals, SiteLocation } from '@/lib/site/globals';
+import type { ResolvedPage, SiteResponse } from '@/lib/api/types';
+import { type ListedPost, postMetaOf } from '@/lib/blog/posts';
+import { readText, toImage } from '@/lib/content/resolved-values';
+import type { SiteGlobals } from '@/lib/site/globals';
+import { toAbsoluteUrl } from '@/lib/site/paths';
+import { buildBlog, buildBlogPosting } from './blog-structured-data';
+import { buildFaqQuestions, type FaqEntry } from './faq-structured-data';
+import { SCHEMA_CONTEXT, type StructuredDataGraph, type StructuredDataNode } from './json-ld';
+import { buildOrganizationNodes } from './organization-structured-data';
+import { buildBreadcrumb, buildWebPage, buildWebSite } from './page-structured-data';
+import { structuredDataIds } from './structured-data-ids';
 
-const SCHEMA_CONTEXT = 'https://schema.org';
-const BASE_BUSINESS_TYPE = 'LocalBusiness';
-
-type JsonLdNode = Record<string, unknown>;
-
-const isEmpty = (value: unknown) => value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
-
-/** Drops empty properties, so a field the site leaves blank is simply absent from the JSON-LD. */
-const compact = (node: JsonLdNode): JsonLdNode =>
-    Object.fromEntries(Object.entries(node).filter(([, value]) => !isEmpty(value)));
-
-/** `LocalBusiness` alone, or together with a more specific type such as `ProfessionalService`. */
-const businessType = (type: string) => {
-    if (!type || type === BASE_BUSINESS_TYPE) {
-        return BASE_BUSINESS_TYPE;
-    }
-
-    return [BASE_BUSINESS_TYPE, type];
+export type StructuredDataOptions = {
+    site: Pick<SiteResponse, 'defaultLanguage' | 'languages' | 'navigation'>;
+    siteUrl: string;
+    page: ResolvedPage;
+    globals: SiteGlobals;
+    faqEntries?: readonly FaqEntry[];
+    /** The posts the page's post lists show; undefined when it has none. */
+    listedPosts?: readonly ListedPost[];
 };
 
-const buildGeo = ({ latitude, longitude }: SiteLocation) => {
-    if (latitude === undefined || longitude === undefined) {
-        return undefined;
-    }
-
-    return { '@type': 'GeoCoordinates', latitude, longitude };
+/** A post's headline: the title its first titled section shows (the article's H1), else its SEO title. */
+const headlineOf = (page: ResolvedPage): string => {
+    const titled = page.sections.find((section) => readText(section.values, 'title').trim());
+    return titled ? readText(titled.values, 'title').trim() : page.seo.title;
 };
-
-const buildAddress = (location: SiteLocation) =>
-    compact({
-        '@type': 'PostalAddress',
-        streetAddress: location.streetAddress,
-        addressLocality: location.locality,
-        postalCode: location.postalCode,
-        addressRegion: location.region,
-        addressCountry: location.country,
-    });
-
-type LocationContext = { globals: SiteGlobals; siteUrl: string; organizationId: string };
-
-const buildLocation = ({ globals, siteUrl, organizationId }: LocationContext, location: SiteLocation, index: number) =>
-    compact({
-        '@type': businessType(globals.organizationType),
-        '@id': `${siteUrl}/#location-${index + 1}`,
-        name: globals.siteName,
-        url: `${siteUrl}/`,
-        parentOrganization: { '@id': organizationId },
-        telephone: globals.contactPhone,
-        address: buildAddress(location),
-        geo: buildGeo(location),
-        openingHours: location.openingHours,
-        hasMap: location.mapUrl,
-        areaServed: location.country,
-    });
 
 /**
- * JSON-LD for the organisation and each of its locations, entirely from the globals. Undefined when the site
- * has no organisation name; empty fields are left out.
+ * The posts of a blog page: a page (not home, not a post) whose post list shows its own posts, which live
+ * under its path. A post list elsewhere shows the whole site's posts and does not make its page a blog.
  */
-export const buildStructuredData = (globals: SiteGlobals, siteUrl: string) => {
-    if (!globals.siteName) {
+const blogPostsOf = (page: ResolvedPage, listedPosts: readonly ListedPost[] | undefined) => {
+    if (!listedPosts || page.isHome || page.kind === 'post') {
         return undefined;
     }
 
-    const organizationId = `${siteUrl}/#organization`;
-    const organization = compact({
-        '@type': 'Organization',
-        '@id': organizationId,
-        name: globals.siteName,
-        url: `${siteUrl}/`,
-        logo: globals.logo?.url,
-        image: globals.logo?.url,
-        description: globals.organizationDescription,
-        email: globals.contactEmail,
-        telephone: globals.contactPhone,
-        sameAs: globals.sameAs,
-    });
-    const context = { globals, siteUrl, organizationId };
+    const prefix = `${page.path}/`;
+    return listedPosts.every((post) => post.path.startsWith(prefix)) ? listedPosts : undefined;
+};
+
+const present = <T>(nodes: ReadonlyArray<T | undefined>): T[] => nodes.filter((node): node is T => node !== undefined);
+
+/**
+ * The page's JSON-LD: one `@graph` holding the organisation, its locations and founder (from the globals), the
+ * website, the page (an FAQPage when it answers questions, a CollectionPage on a blog page) and its breadcrumb
+ * trail, plus the blog on blog pages and posts and the BlogPosting on posts, linked by `@id`.
+ */
+export const buildStructuredData = ({
+    site,
+    siteUrl,
+    page,
+    globals,
+    faqEntries = [],
+    listedPosts,
+}: StructuredDataOptions): StructuredDataGraph => {
+    const post = postMetaOf(page);
+    const ids = structuredDataIds(siteUrl, toAbsoluteUrl(siteUrl, page.path));
+    const context = {
+        site,
+        siteUrl,
+        siteName: globals.siteName,
+        page,
+        image: toImage(page.seo.ogImage) ?? globals.ogImage,
+        questions: buildFaqQuestions(faqEntries),
+        hasOrganization: Boolean(globals.siteName),
+        hasPerson: Boolean(globals.person),
+        ids,
+        post,
+        headline: post ? headlineOf(page) : page.seo.title,
+        blogPosts: blogPostsOf(page, listedPosts),
+    };
 
     return {
         '@context': SCHEMA_CONTEXT,
         '@graph': [
-            organization,
-            ...globals.locations.map((location, index) => buildLocation(context, location, index)),
+            ...buildOrganizationNodes({ globals, siteUrl, ids }),
+            buildWebSite(context),
+            ...present<StructuredDataNode>([
+                buildWebPage(context),
+                buildBreadcrumb(context),
+                buildBlog(context),
+                buildBlogPosting(context),
+            ]),
         ],
     };
 };

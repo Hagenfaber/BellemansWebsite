@@ -5,6 +5,8 @@ export {
     type FieldKind,
     type FieldOption,
     SECTION_CATEGORIES,
+    SEO_ROLES,
     type SectionCategory,
     type SectionTypeDefinition,
+    type SeoRole,
 } from './content-model';

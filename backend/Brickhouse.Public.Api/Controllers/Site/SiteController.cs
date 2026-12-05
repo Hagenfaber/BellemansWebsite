@@ -24,6 +24,22 @@ public class SiteController(SiteContentService site) : ControllerBase
     public async Task<ActionResult<SiteResponse>> GetSite(string languageCode, CancellationToken cancellationToken) =>
         SiteOrNotFound(this, await site.GetSiteAsync(languageCode, SiteMode.Published, cancellationToken), languageCode);
 
+    [HttpGet("site/{languageCode}/feed")]
+    [EndpointSummary("Get the posts feed of a language.")]
+    [EndpointDescription("Returns the live posts of the language, newest first (at most 50), with the site's name and description, for the website's RSS feed. An unknown or unpublished language is a 404.")]
+    [ProducesResponseType<FeedResponse>(200, Description = "The feed.")]
+    [ProducesResponseType<ProblemDetails>(404, Description = "The language is unknown or not published.")]
+    public async Task<ActionResult<FeedResponse>> Feed(string languageCode, CancellationToken cancellationToken)
+    {
+        var feed = await site.GetFeedAsync(languageCode, cancellationToken);
+        if (feed is null)
+        {
+            return this.ResultProblem(Result.Error(ValidationKeys.Language.NotFound, languageCode), StatusCodes.Status404NotFound);
+        }
+
+        return Ok(feed);
+    }
+
     [HttpGet("routes/resolve")]
     [EndpointSummary("Resolve a site path.")]
     [EndpointDescription("Resolves a site-relative path to a published page in a language, or to a redirect (a prefix equal to the default language, or the redirect table). Anything else is a 404.")]
@@ -34,7 +50,7 @@ public class SiteController(SiteContentService site) : ControllerBase
 
     [HttpGet("sitemap")]
     [EndpointSummary("Get the sitemap.")]
-    [EndpointDescription("Lists every published page with its indexable paths per language.")]
+    [EndpointDescription("Lists every published page, then every published post, with its indexable paths per language.")]
     [ProducesResponseType<SitemapResponse>(200, Description = "The sitemap.")]
     public async Task<ActionResult<SitemapResponse>> Sitemap(CancellationToken cancellationToken) =>
         Ok(await site.GetSitemapAsync(cancellationToken));

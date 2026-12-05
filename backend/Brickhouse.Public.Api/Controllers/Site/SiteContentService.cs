@@ -3,7 +3,7 @@ using Brickhouse.Public.Api.Controllers.Site.Models;
 
 namespace Brickhouse.Public.Api.Controllers.Site;
 
-/// <summary>The three site reads, shared by the published and the preview endpoints.</summary>
+/// <summary>The site reads, shared by the published and the preview endpoints.</summary>
 public sealed class SiteContentService(SiteSnapshotLoader loader, SiteRenderer renderer, RouteResolver routes)
 {
     public async Task<SiteResponse?> GetSiteAsync(string languageCode, SiteMode mode, CancellationToken cancellationToken)
@@ -17,6 +17,13 @@ public sealed class SiteContentService(SiteSnapshotLoader loader, SiteRenderer r
     {
         var resolution = await routes.ResolveAsync(path, mode, cancellationToken);
         return resolution is Domain.Site.RouteOutcome.NotFound ? null : RouteResolution.Map(resolution);
+    }
+
+    public async Task<FeedResponse?> GetFeedAsync(string languageCode, CancellationToken cancellationToken)
+    {
+        var snapshot = await loader.LoadAsync(SiteMode.Published, cancellationToken);
+        var feed = renderer.BuildFeed(snapshot, languageCode);
+        return feed is null ? null : FeedResponse.Map(feed);
     }
 
     public async Task<SitemapResponse> GetSitemapAsync(CancellationToken cancellationToken)

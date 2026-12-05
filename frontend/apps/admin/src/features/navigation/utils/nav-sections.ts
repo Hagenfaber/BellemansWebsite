@@ -5,6 +5,7 @@ import { NAVIGATION_TEXT } from './navigation-text';
 export type NavRoute =
     | '/'
     | '/pages'
+    | '/blog'
     | '/globals/theme'
     | '/globals/organization'
     | '/globals'
@@ -35,6 +36,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         heading: NAVIGATION_TEXT.website,
         links: [
             { to: '/pages', label: NAVIGATION_TEXT.pages },
+            { to: '/blog', label: NAVIGATION_TEXT.blog },
             { to: '/globals/theme', label: NAVIGATION_TEXT.theme },
             { to: '/globals/organization', label: NAVIGATION_TEXT.organization },
             { to: '/globals', label: NAVIGATION_TEXT.globals, exact: true },

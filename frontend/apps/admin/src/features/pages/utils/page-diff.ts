@@ -22,6 +22,22 @@ const show = (value: unknown): string => {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
+/** A post's date and cover image; a first publication shows everything as new, like the rest. */
+const postChanges = (before: PageDocument | null, after: PageDocument): DocumentChange[] => {
+    if (!after.post && !before?.post) {
+        return [];
+    }
+
+    const scope = PAGES_TEXT.diff.settings;
+    const fields = [
+        { label: PAGES_TEXT.diff.postDate, old: before?.post?.date, current: after.post?.date },
+        { label: PAGES_TEXT.diff.coverImage, old: before?.post?.coverImage, current: after.post?.coverImage },
+    ];
+    return fields
+        .filter((field) => !same(field.old, field.current))
+        .map((field) => ({ scope, label: field.label, before: show(field.old), after: show(field.current) }));
+};
+
 const settingsChanges = (before: PageDocument | null, after: PageDocument): DocumentChange[] => {
     const scope = PAGES_TEXT.diff.settings;
     const changes: DocumentChange[] = [];
@@ -34,6 +50,7 @@ const settingsChanges = (before: PageDocument | null, after: PageDocument): Docu
         });
     }
 
+    changes.push(...postChanges(before, after));
     const languages = new Set([...Object.keys(before?.localized ?? {}), ...Object.keys(after.localized)]);
     for (const language of languages) {
         const old: Partial<PageLocalized> = before?.localized[language] ?? {};

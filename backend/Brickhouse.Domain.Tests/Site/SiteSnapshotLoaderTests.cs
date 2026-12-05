@@ -44,6 +44,20 @@ public class SiteSnapshotLoaderTests
     }
 
     [Fact]
+    public async Task LoadAsync_LastModified_IsThePublicationForVisitorsAndTheDraftSaveInPreview()
+    {
+        var publishedAt = DomainFixtures.Now.AddDays(-3);
+        var draftSavedAt = DomainFixtures.Now.AddDays(-1);
+        var page = DomainFixtures.Page(DomainFixtures.Document(("nl", "over")));
+        page.Publish(DomainFixtures.Edit(publishedAt));
+        page.SaveDraft(page.Revision, DomainFixtures.Document(("nl", "concept")), DomainFixtures.Edit(draftSavedAt));
+        _site.Add(page);
+
+        (await _site.SnapshotAsync()).Pages.Single().LastModified.Should().Be(publishedAt);
+        (await _site.SnapshotAsync(SiteMode.Preview)).Pages.Single().LastModified.Should().Be(draftSavedAt);
+    }
+
+    [Fact]
     public async Task LoadAsync_GlobalsNeverPublished_AreEmptyForVisitors()
     {
         _site.AddGlobals(Globals("Draft"), publish: false);

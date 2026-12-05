@@ -13,6 +13,9 @@ public sealed record PageDocument
 
     public bool ShowInNavigation { get; init; }
 
+    /// <summary>The post's date and cover image; null for an ordinary page.</summary>
+    public PostMetadata? Post { get; init; }
+
     /// <summary>Per language code; a language with no entry is not published for this page.</summary>
     public IReadOnlyDictionary<string, PageLocalization> Localized
     {
@@ -46,10 +49,26 @@ public sealed record PageLocalization
     public string? NavigationLabel { get; init; }
     public string? MetaTitle { get; init; }
     public string? MetaDescription { get; init; }
+
+    /// <summary>
+    /// The search phrase this language of the page should rank for; only the admin's content analysis
+    /// reads it, so the site never shows it.
+    /// </summary>
+    public string? FocusKeyphrase { get; init; }
+
     public ImageReference? OgImage { get; init; }
+
+    /// <summary>A post's teaser on the blog list and in the feed; the meta description stands in when empty.</summary>
+    public string? Excerpt { get; init; }
+
     public bool NoIndex { get; init; }
     public bool Published { get; init; }
 }
+
+/// <summary>What a post has besides a page's content.</summary>
+/// <param name="Date">The date shown with the post and by which blog lists are ordered, newest first.</param>
+/// <param name="CoverImage">The image of the post on the blog list; null for none.</param>
+public sealed record PostMetadata(DateOnly? Date, ImageReference? CoverImage);
 
 /// <summary>An image chosen from the media library, with the alt text for this place.</summary>
 public sealed record ImageReference(Guid MediaId, string? Alt);

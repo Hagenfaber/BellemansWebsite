@@ -67,6 +67,8 @@ deployment overrides them in the environment of the services (step 7).
 | `CONTACT_RECIPIENTS` | comma-separated addresses that receive it | |
 | `GRAPH_TENANT_ID` | the client's Entra tenant id | |
 | `GRAPH_CLIENT_ID` | the app registration (client) id | |
+| `INDEXNOW_ENABLED` | `true` submits changed pages to IndexNow ([search-engines.md](search-engines.md)); turn on once the website runs at `SITE_URL` | `false` |
+| `INDEXNOW_KEY` | the site's IndexNow key, 32 hex characters, public by design; `scripts/new-site.sh` generates it | |
 
 ## 3. Secrets
 
@@ -200,6 +202,7 @@ URL in `Authority` must be the issuer the tokens carry.
 | `ContactRequests__Sender` | `${CONTACT_SENDER}` |
 | `ContactRequests__Graph__TenantId`, `__ClientId`, `__ClientSecret`, `__SenderMailbox` | `${GRAPH_TENANT_ID}`, `${GRAPH_CLIENT_ID}`, `${GRAPH_CLIENT_SECRET}`, `${CONTACT_SENDER_MAILBOX}` |
 | `ContactRequests__Graph__Recipients__0`, `__1`, … | one key per recipient address |
+| `IndexNow__Enabled`, `IndexNow__Key`, `IndexNow__SiteUrl` | `${INDEXNOW_ENABLED:-false}`, `${INDEXNOW_KEY}`, `${SITE_URL}` ([search-engines.md](search-engines.md)) |
 
 Compose cannot split a list, so it passes `CONTACT_RECIPIENTS` as `Recipients__0`: with more than one
 recipient, add `ContactRequests__Graph__Recipients__1`, … in a compose override or the deployment's
@@ -242,7 +245,7 @@ The admin SPA reads the website URL at runtime from the BFF (`GET /bff/config`, 
 so every site runs the same BFF image; set `WEBSITE_URL` in `sites/<slug>/site.env`.
 
 **Website**: the public URL (`SITE_URL`) and the Public API's internal URL; see the website's own
-documentation for the exact variable names.
+documentation for the exact variable names. It also serves `INDEXNOW_KEY` at `/indexnow-key.txt`.
 
 **On the host.** `source scripts/site-env.sh <slug>` exports all of the above for running the services
 with `dotnet run` against the local stack: the same keys with `localhost` endpoints (Postgres
@@ -268,7 +271,7 @@ The Admin API reads the seed bundle from `Site:SeedPath` (`Site__SeedPath`), a d
 | File | Content |
 |---|---|
 | `languages.json` | the languages, which one is the default and which are published |
-| `pages.json` | `globals` (theme, organisation, navigation, footer, SEO, analytics, contact) and `pages` (id, home flag, order, document) |
+| `pages.json` | `globals` (theme, organisation, navigation, footer, SEO, analytics, contact), `pages` (id, home flag, order, `kind`, `parentId`, document) and `redirects` (optional) |
 | `media.json` + `media/**` | the media entries (id, kind, file, focal point, alt texts) and the original files |
 
 On every start, after migrating, the Admin API seeds idempotently:
@@ -277,8 +280,19 @@ On every start, after migrating, the Admin API seeds idempotently:
   default while there is none);
 - media whose id is missing in the database are uploaded and processed; files missing from the bucket
   are stored again;
-- pages only when the site has no page at all;
+- pages only when the site has no page at all, with the seed's redirects;
 - globals only when they are absent.
+
+A page's `kind` is `page` (the default) or `post`. A post (a blog article) has a `parentId`: the id of
+the seeded page that is its blog page (not home, not a post). Its address is the blog page's address
+plus its own slug (`/blog/my-post`, `/en/blog/my-post`), it is live in a language only while the blog
+page is, and it is never in the navigation. Its document has `post: { "date": "YYYY-MM-DD",
+"coverImage": { "mediaId": "…", "alt": null } }` and an optional `excerpt` per language (the teaser on
+the blog list and in the RSS feed; the meta description stands in when empty). A `postList` section
+lists the posts: on the blog page its own, on any other page all of the site's.
+
+`redirects` are `{ "fromPath": "/old", "toPath": "/new", "statusCode": 301 }` (301 when omitted), for
+addresses of a previous website. One from a path that a seeded page lives at is skipped and reported.
 
 Seeded pages and globals are published (version 1, by `seed`). After the first start, the admin is the
 source of truth: changing the seed bundle does not change existing content. Without `Site:SeedPath` the
@@ -310,6 +324,11 @@ Switching sites: stop the running stack first (`docker compose -f docker/docker-
 sites/<other>/site.env stop`; volumes are kept), then start the other one. Or run the services on the
 host: `source scripts/site-env.sh <slug>`, then `dotnet run --project backend/Brickhouse.Admin.Api` (and the
 Public API and the BFF).
+
+Starting over from the seed bundle (development only: it deletes every edit, version and redirect of the
+site's database; Keycloak and the media bucket are kept): stop the Admin and Public APIs, run
+`scripts/reset-dev-db.sh <slug>`, then start the Admin API again. It migrates and seeds the empty
+database; media files already in the bucket are reused, missing ones are uploaded again.
 
 Keycloak's admin console is <http://localhost:8190> (`admin`/`admin`); the RustFS console is
 <http://localhost:9401> (`rustfsadmin`/`rustfsadmin`).

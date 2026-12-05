@@ -45,6 +45,26 @@ public class PageStructureServiceTests
     }
 
     [Fact]
+    public async Task DeleteAsync_TellsSearchEnginesThePagesFormerPaths()
+    {
+        var page = _site.Add(DomainFixtures.PublishedPage(DomainFixtures.Document(("nl", "oud"), ("en", "old"))));
+
+        await _site.PageStructure.DeleteAsync(page.Id, null, DomainFixtures.Edit(), CancellationToken.None);
+
+        _site.SearchEngines.Paths.Should().BeEquivalentTo(["/oud", "/en/old"]);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_Refused_TellsSearchEnginesNothing()
+    {
+        var home = _site.Add(DomainFixtures.HomePage());
+
+        await _site.PageStructure.DeleteAsync(home.Id, null, DomainFixtures.Edit(), CancellationToken.None);
+
+        _site.SearchEngines.Batches.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task DeleteAsync_RedirectingToAnUnknownPage_IsRefused()
     {
         var page = _site.Add(DomainFixtures.PublishedPage(DomainFixtures.Document(("nl", "oud"))));

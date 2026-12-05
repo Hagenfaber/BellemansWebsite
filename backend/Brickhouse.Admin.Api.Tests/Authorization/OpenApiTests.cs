@@ -19,4 +19,13 @@ public class OpenApiTests(DevelopmentAdminApiFixture fixture) : IClassFixture<De
         paths.TryGetProperty("/api/media/{id}", out _).Should().BeTrue();
         paths.TryGetProperty("/api/redirects", out _).Should().BeTrue();
     }
+
+    [Fact]
+    public async Task OpenApi_describes_the_focus_keyphrase_of_a_page_language()
+    {
+        var document = await (await fixture.CreateClient(null).GetAsync("/openapi/v1.json")).ReadJsonAsync();
+
+        document.GetProperty("components").GetProperty("schemas").GetProperty("PageLocalization")
+            .GetProperty("properties").TryGetProperty("focusKeyphrase", out _).Should().BeTrue();
+    }
 }

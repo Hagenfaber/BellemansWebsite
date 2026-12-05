@@ -12,9 +12,18 @@ type TextFieldProps = {
     serverError?: string;
     autoComplete?: string;
     autoFocus?: boolean;
+    /** `date` gives the browser's date picker; the value stays `YYYY-MM-DD`. */
+    type?: 'text' | 'date';
 };
 
-export const TextField = ({ label, hint, serverError, autoComplete = 'off', autoFocus }: TextFieldProps) => {
+export const TextField = ({
+    label,
+    hint,
+    serverError,
+    autoComplete = 'off',
+    autoFocus,
+    type = 'text',
+}: TextFieldProps) => {
     const field = useFieldContext<string>();
     const id = useId();
     const shown = field.state.meta.isTouched ? errorMessages(field.state.meta.errors) : [];
@@ -33,6 +42,7 @@ export const TextField = ({ label, hint, serverError, autoComplete = 'off', auto
             )}
             <Input
                 id={id}
+                type={type}
                 name={field.name}
                 value={field.state.value}
                 onChange={(event) => field.handleChange(event.target.value)}
@@ -41,7 +51,7 @@ export const TextField = ({ label, hint, serverError, autoComplete = 'off', auto
                 aria-describedby={describedBy || undefined}
                 autoComplete={autoComplete}
                 autoFocus={autoFocus}
-                className="bg-card"
+                className={type === 'date' ? 'w-fit bg-card' : 'bg-card'}
             />
             {messages.length > 0 && (
                 <p id={errorId} role="alert" className="text-sm text-destructive">

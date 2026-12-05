@@ -13,21 +13,23 @@ type SeoLanguageFormProps = {
     language: string;
     localized: PageLocalized;
     isHome: boolean;
+    /** A post: the menu name is the article's title. */
+    isPost?: boolean;
     onChange: (patch: Partial<PageLocalized>, key: keyof PageLocalized) => void;
 };
 
 /** The page's share image: an image field like any other, outside the section values. */
 const [OG_IMAGE_FIELD] = parseFields([{ name: 'ogImage', kind: 'image', label: 'ogImage', translatable: false }]);
 
-/** One language's settings: published, menu name, slug, SEO texts, share image and noindex. */
-export const SeoLanguageForm = ({ language, localized, isHome, onChange }: SeoLanguageFormProps) => {
+/** One language's settings: published, menu name, slug, focus keyphrase, SEO texts, share image and noindex. */
+export const SeoLanguageForm = ({ language, localized, isHome, isPost, onChange }: SeoLanguageFormProps) => {
     const { languages, languageName, issues } = useEditorContext();
     const text = PAGES_TEXT.seo;
     const isDefault = language === languages.defaultLanguage;
     const at = (key: keyof PageLocalized) => issuesAt(issues, localizedPath(language, key));
 
     return (
-        <div className="grid gap-4">
+        <div className="grid content-start gap-4">
             <SettingSwitch
                 label={text.publishedInLanguage(languageName(language))}
                 help={isHome && isDefault ? text.defaultAlwaysPublished : text.publishedHelp}
@@ -36,7 +38,8 @@ export const SeoLanguageForm = ({ language, localized, isHome, onChange }: SeoLa
                 onChange={(published) => onChange({ published }, 'published')}
             />
             <SettingTextField
-                label={text.navigationLabel}
+                label={isPost ? PAGES_TEXT.post.title : text.navigationLabel}
+                help={isPost ? PAGES_TEXT.post.titleHelp : undefined}
                 value={localized.navigationLabel}
                 issues={at('navigationLabel')}
                 onChange={(navigationLabel) => onChange({ navigationLabel }, 'navigationLabel')}
@@ -50,6 +53,13 @@ export const SeoLanguageForm = ({ language, localized, isHome, onChange }: SeoLa
                     onChange={(slug) => onChange({ slug: slug.trim().toLowerCase() }, 'slug')}
                 />
             )}
+            <SettingTextField
+                label={text.focusKeyphrase}
+                help={text.focusKeyphraseHelp}
+                value={localized.focusKeyphrase}
+                issues={at('focusKeyphrase')}
+                onChange={(focusKeyphrase) => onChange({ focusKeyphrase }, 'focusKeyphrase')}
+            />
             <SettingTextField
                 label={text.metaTitle}
                 help={text.metaTitleHelp}

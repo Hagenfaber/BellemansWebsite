@@ -26,7 +26,8 @@ public sealed record LanguageExport(string Code, string Name, bool IsDefault, bo
 public sealed record DocumentExport<TDocument>(
     TDocument Draft, TDocument? Published, int Revision, DateTime? PublishedAt, string? PublishedBy);
 
-public sealed record PageExport(Guid Id, bool IsHome, int SortOrder, DocumentExport<PageDocument> Document);
+/// <param name="ParentId">A post's blog page; null for an ordinary page.</param>
+public sealed record PageExport(Guid Id, bool IsHome, PageKind Kind, Guid? ParentId, int SortOrder, DocumentExport<PageDocument> Document);
 
 public sealed record RedirectExport(string FromPath, string ToPath, int StatusCode, bool Automatic);
 
@@ -58,7 +59,7 @@ public sealed class SiteExporter(
             time.GetUtcNow().UtcDateTime,
             [.. allLanguages.Select(language => new LanguageExport(language.Code, language.Name, language.IsDefault, language.IsPublished))],
             siteGlobals is null ? null : DocumentOf(siteGlobals),
-            [.. allPages.Select(page => new PageExport(page.Id, page.IsHome, page.SortOrder, DocumentOf(page)))],
+            [.. allPages.Select(page => new PageExport(page.Id, page.IsHome, page.Kind, page.ParentId, page.SortOrder, DocumentOf(page)))],
             [.. allRedirects.Select(redirect => new RedirectExport(redirect.FromPath, redirect.ToPath, redirect.StatusCode, redirect.IsAutomatic))],
             [.. allMedia.Select(MediaOf)]);
     }

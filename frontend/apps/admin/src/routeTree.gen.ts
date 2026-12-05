@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedBlogRouteImport } from './routes/_authenticated/blog'
 import { Route as AuthenticatedLanguagesRouteImport } from './routes/_authenticated/languages'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
 import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
@@ -28,6 +29,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedBlogRoute = AuthenticatedBlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLanguagesRoute = AuthenticatedLanguagesRouteImport.update({
@@ -82,6 +88,7 @@ const AuthenticatedPagesPageIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/blog': typeof AuthenticatedBlogRoute
   '/languages': typeof AuthenticatedLanguagesRoute
   '/media': typeof AuthenticatedMediaRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/pages/': typeof AuthenticatedPagesIndexRoute
 }
 export interface FileRoutesByTo {
+  '/blog': typeof AuthenticatedBlogRoute
   '/languages': typeof AuthenticatedLanguagesRoute
   '/media': typeof AuthenticatedMediaRoute
   '/messages': typeof AuthenticatedMessagesRoute
@@ -107,6 +115,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/_authenticated/blog': typeof AuthenticatedBlogRoute
   '/_authenticated/languages': typeof AuthenticatedLanguagesRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
   '/_authenticated/messages': typeof AuthenticatedMessagesRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/blog'
     | '/languages'
     | '/media'
     | '/messages'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/pages/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/blog'
     | '/languages'
     | '/media'
     | '/messages'
@@ -146,6 +157,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_authenticated'
+    | '/_authenticated/blog'
     | '/_authenticated/languages'
     | '/_authenticated/media'
     | '/_authenticated/messages'
@@ -176,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/blog': {
+      id: '/_authenticated/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof AuthenticatedBlogRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/languages': {
@@ -245,6 +264,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedBlogRoute: typeof AuthenticatedBlogRoute
   AuthenticatedLanguagesRoute: typeof AuthenticatedLanguagesRoute
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
   AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
@@ -258,6 +278,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedBlogRoute: AuthenticatedBlogRoute,
   AuthenticatedLanguagesRoute: AuthenticatedLanguagesRoute,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
   AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,

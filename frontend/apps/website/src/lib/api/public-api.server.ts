@@ -1,7 +1,7 @@
 import type { paths } from '@generated/schema';
 import createClient from 'openapi-fetch';
 import { resolvePublicApiUrl } from './public-api-url';
-import type { LanguageResponse, RouteResolution, SitemapResponse, SiteResponse } from './types';
+import type { FeedResponse, LanguageResponse, RouteResolution, SitemapResponse, SiteResponse } from './types';
 
 /** A request the API does not answer within this time counts as the API being unavailable. */
 const REQUEST_TIMEOUT_MS = 5000;
@@ -80,6 +80,12 @@ export const getSite = (languageCode: string, { previewToken }: ContentSource = 
         }),
     );
 };
+
+/** The live posts of one language for its RSS feed. */
+export const getFeed = (languageCode: string) =>
+    request<FeedResponse>(`GET /api/site/${languageCode}/feed`, () =>
+        client.GET('/api/site/{languageCode}/feed', { params: { path: { languageCode } }, signal: timeoutSignal() }),
+    );
 
 export const resolveRoute = (path: string, { previewToken }: ContentSource = {}) => {
     if (previewToken === undefined) {

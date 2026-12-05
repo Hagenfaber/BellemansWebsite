@@ -1,4 +1,5 @@
 import { CONTACT_FORM_TEXT_FIELDS, type ContactFormTexts } from '@/features/contact/types';
+import { readListedPosts } from '@/lib/blog/posts';
 import {
     type ResolvedLink,
     type ResolvedVideo,
@@ -6,6 +7,7 @@ import {
     readImage,
     readLink,
     readList,
+    readNumber,
     readOption,
     readText,
     readVideo,
@@ -31,6 +33,7 @@ export const SECTION_TYPES = [
     'contactDetails',
     'contactForm',
     'article',
+    'postList',
 ] as const;
 
 export type SectionType = (typeof SECTION_TYPES)[number];
@@ -41,7 +44,15 @@ const LIGHT_BACKGROUNDS = ['white', 'surface'] as const;
 const CARD_BACKGROUNDS = ['white', 'surface', 'pattern'] as const;
 const QUOTE_BACKGROUNDS = ['white', 'surface', 'primary'] as const;
 const IMAGE_POSITIONS = ['left', 'right'] as const;
-export const ARTICLE_BLOCK_STYLES = ['paragraph', 'highlight', 'card', 'quote', 'column', 'conclusion'] as const;
+export const ARTICLE_BLOCK_STYLES = [
+    'paragraph',
+    'highlight',
+    'card',
+    'quote',
+    'column',
+    'conclusion',
+    'image',
+] as const;
 
 export type Background = (typeof QUOTE_BACKGROUNDS)[number] | 'pattern';
 export type ImagePosition = (typeof IMAGE_POSITIONS)[number];
@@ -145,10 +156,22 @@ export const readContactForm = (values: Values): ContactFormTexts => readTexts(v
 export const readArticle = (values: Values) => ({
     ...readTexts(values, ['title', 'subtitle']),
     blocks: readItems(values, 'blocks', (item) => ({
-        ...readTexts(item, ['title', 'body']),
+        ...readTexts(item, ['title', 'body', 'caption']),
         style: readOption(item, 'style', ARTICLE_BLOCK_STYLES, 'paragraph'),
+        image: readImage(item, 'image'),
     })),
 });
+
+/** `limit` is applied by the API already; the website keeps to it too, so a stale response never shows more. */
+export const readPostList = (values: Values) => {
+    const limit = readNumber(values, 'limit');
+    const posts = readListedPosts(values);
+    return {
+        ...readTexts(values, ['title', 'intro', 'readMoreLabel', 'emptyText']),
+        background: readOption(values, 'background', CARD_BACKGROUNDS, 'white'),
+        posts: limit !== undefined && limit > 0 ? posts.slice(0, limit) : posts,
+    };
+};
 
 export type CardGridValues = ReturnType<typeof readCardGrid>;
 export type ArticleBlock = ReturnType<typeof readArticle>['blocks'][number];

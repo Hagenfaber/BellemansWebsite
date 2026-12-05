@@ -28,24 +28,25 @@ public class PagesController(
     [HttpGet]
     [Authorize(Policy = AdminPolicies.ContentEditor)]
     [EndpointSummary("List the pages.")]
-    [EndpointDescription("Lists every page in order, with its draft's address per language, its publication status and schedule.")]
+    [EndpointDescription("Lists every page in order, then the posts, with its kind, a post's blog page and date, its draft's address per language, its publication status and schedule.")]
     [ProducesResponseType<List<PageSummaryResponse>>(200, Description = "The pages.")]
     public async Task<ActionResult<List<PageSummaryResponse>>> List(CancellationToken cancellationToken)
     {
         var pages = await pageRepository.ListNonTrackingAsync(cancellationToken);
-        return Ok(pages.Select(PageSummaryResponse.Map).ToList());
+        var ordered = pages.OrderBy(page => page.IsPost).ThenByDescending(page => page.Draft.Post?.Date);
+        return Ok(ordered.Select(PageSummaryResponse.Map).ToList());
     }
 
     [HttpPost]
     [Authorize(Policy = AdminPolicies.ContentEditor)]
-    [EndpointSummary("Create a page.")]
-    [EndpointDescription("Creates a blank, unpublished page with the title and address in the default language.")]
+    [EndpointSummary("Create a page or a post.")]
+    [EndpointDescription("Creates a blank, unpublished page with the title and address in the default language. A post (kind post) belongs to the blog page parentId and is dated today unless a date is given.")]
     [ProducesResponseType<PageDetailResponse>(201, Description = "The new page.")]
-    [ProducesResponseType<IssuesProblemDetails>(400, Description = "The title or address is invalid.")]
+    [ProducesResponseType<IssuesProblemDetails>(400, Description = "The title, address or blog page is invalid.")]
     public async Task<ActionResult<PageDetailResponse>> Create(
         [FromBody] CreatePageRequest request, CancellationToken cancellationToken)
     {
-        var result = await editing.CreateAsync(request.Title, request.Slug, User.EditAt(time), cancellationToken);
+        var result = await editing.CreateAsync(request.ToNewPage(), User.EditAt(time), cancellationToken);
         return CreatedPage(result);
     }
 
@@ -73,9 +74,9 @@ public class PagesController(
     [HttpDelete("{id:guid}")]
     [Authorize(Policy = AdminPolicies.ContentAdmin)]
     [EndpointSummary("Delete a page.")]
-    [EndpointDescription("Deletes the page, its versions and routes (never the home page). With redirectToPageId, every live address of the page redirects permanently to that page.")]
+    [EndpointDescription("Deletes the page, its versions and routes (never the home page, nor a blog page that still has posts). With redirectToPageId, every live address of the page redirects permanently to that page.")]
     [ProducesResponseType(204, Description = "Page deleted.")]
-    [ProducesResponseType<ValidationProblemDetails>(400, Description = "The home page, or an invalid redirect target.")]
+    [ProducesResponseType<ValidationProblemDetails>(400, Description = "The home page, a blog page with posts, or an invalid redirect target.")]
     [ProducesResponseType<ProblemDetails>(404, Description = "No page with this id.")]
     public async Task<IActionResult> Delete(
         Guid id, [FromQuery] Guid? redirectToPageId, CancellationToken cancellationToken)
@@ -93,9 +94,9 @@ public class PagesController(
     [HttpPut("order")]
     [Authorize(Policy = AdminPolicies.ContentEditor)]
     [EndpointSummary("Reorder the pages.")]
-    [EndpointDescription("Puts the pages in the given order, which is also the order of the navigation.")]
+    [EndpointDescription("Puts the pages in the given order, which is also the order of the navigation. Posts are not in the page order.")]
     [ProducesResponseType(204, Description = "Pages reordered.")]
-    [ProducesResponseType<ValidationProblemDetails>(400, Description = "The list does not name every page exactly once.")]
+    [ProducesResponseType<ValidationProblemDetails>(400, Description = "The list does not name every page (and no post) exactly once.")]
     public async Task<IActionResult> Reorder([FromBody] PageOrderRequest request, CancellationToken cancellationToken)
     {
         var result = await structure.ReorderAsync(request.PageIds, User.EditAt(time), cancellationToken);

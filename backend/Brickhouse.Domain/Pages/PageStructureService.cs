@@ -2,6 +2,7 @@ using Brickhouse.Domain.Activity;
 using Brickhouse.Domain.Documents;
 using Brickhouse.Domain.Publishing;
 using Brickhouse.Domain.Redirects;
+using Brickhouse.Domain.Search;
 using JV.ResultUtilities;
 
 namespace Brickhouse.Domain.Pages;
@@ -11,13 +12,15 @@ public sealed class PageStructureService(
     IPageRepository pages,
     DocumentValidationContextFactory contexts,
     RedirectAutomation redirects,
-    ActivityLog activity)
+    ActivityLog activity,
+    ISearchEngineNotifier searchEngines)
 {
     private const string PagesLabel = "Pages";
 
     /// <summary>
-    /// Deletes a page (never home). With <paramref name="redirectToPageId"/>, every live path of the
+    /// Deletes a page (never home, nor a blog page that still has posts). With <paramref name="redirectToPageId"/>, every live path of the
     /// page redirects permanently to that page in the same language (else its default-language path).
+    /// Search engines are told that its former paths changed.
     /// </summary>
     public async Task<Result> DeleteAsync(Guid id, Guid? redirectToPageId, Edit edit, CancellationToken cancellationToken)
     {
@@ -33,6 +36,12 @@ public sealed class PageStructureService(
             return Result.Error(ValidationKeys.Page.HomeCannotBeDeleted);
         }
 
+        var posts = all.Count(candidate => candidate.ParentId == page.Id);
+        if (posts > 0)
+        {
+            return Result.Error(ValidationKeys.Page.HasPosts, posts);
+        }
+
         var context = await contexts.CreateAsync(cancellationToken);
         var redirected = await RedirectAsync(page, all, redirectToPageId, context.DefaultLanguage, edit, cancellationToken);
         if (redirected.IsFailure)
@@ -42,13 +51,14 @@ public sealed class PageStructureService(
 
         pages.Delete(page);
         activity.Record(ActivityActions.PageDeleted, PageTargets.For(page, context.DefaultLanguage), edit);
+        searchEngines.Notify(SiteRoutes.LivePathsOf(page, context.DefaultLanguage));
         return Result.Ok();
     }
 
-    /// <summary>Puts the pages in the given order; the list must name every page exactly once.</summary>
+    /// <summary>Puts the pages in the given order; the list must name every page exactly once and no post.</summary>
     public async Task<Result> ReorderAsync(IReadOnlyList<Guid> pageIds, Edit edit, CancellationToken cancellationToken)
     {
-        var all = await pages.GetAllAsync(cancellationToken);
+        var all = (await pages.GetAllAsync(cancellationToken)).FindAll(page => !page.IsPost);
         var complete = pageIds.Count == all.Count && pageIds.Distinct().Count() == all.Count
             && all.TrueForAll(page => pageIds.Contains(page.Id));
         if (!complete)

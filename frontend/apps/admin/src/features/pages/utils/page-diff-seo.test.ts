@@ -67,6 +67,19 @@ describe('diffPages', () => {
         ]);
     });
 
+    it('reports a changed focus keyphrase per language', () => {
+        const before = page();
+        const after = page({
+            localized: {
+                nl: { ...emptyLocalized('over', 'Over'), published: true, focusKeyphrase: 'sportpsycholoog' },
+            },
+        });
+
+        expect(diffPages(before, after, model, context).map((c) => [c.label, c.language, c.before, c.after])).toEqual([
+            ['Focuszoekterm', 'nl', '—', 'sportpsycholoog'],
+        ]);
+    });
+
     it('notices sections that only moved', () => {
         const before = page();
         const after = page({ sections: [...before.sections].reverse() });

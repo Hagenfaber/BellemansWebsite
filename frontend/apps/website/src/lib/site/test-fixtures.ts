@@ -42,6 +42,7 @@ export const buildSite = (language = 'nl', languages: readonly LanguageResponse[
 export const buildPage = (overrides: Partial<ResolvedPage> = {}): ResolvedPage => ({
     id: '33333333-3333-4333-8333-333333333333',
     isHome: false,
+    kind: 'page',
     language: 'nl',
     path: '/over',
     seo: { title: 'Voorbeeld - Over', description: 'Over ons', noIndex: false, ogImage: null },
@@ -50,6 +51,7 @@ export const buildPage = (overrides: Partial<ResolvedPage> = {}): ResolvedPage =
         { language: 'en', href: '/en/over' },
     ],
     sections: [],
+    dateModified: '2026-12-01T09:00:00Z',
     ...overrides,
 });
 

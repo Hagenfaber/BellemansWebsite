@@ -77,6 +77,7 @@ public static partial class ContentModelSchemaValidator
 
         CheckNumber(field, path, problems);
         CheckGroup(field, path, problems);
+        CheckSeoRole(field, path, problems);
     }
 
     private static void CheckNumber(FieldDefinition field, string path, List<string> problems)
@@ -103,6 +104,25 @@ public static partial class ContentModelSchemaValidator
         if (field.Group is not null && !NamePattern().IsMatch(field.Group))
         {
             problems.Add($"Field '{path}' has group '{field.Group}', which is not a valid name.");
+        }
+    }
+
+    private static void CheckSeoRole(FieldDefinition field, string path, List<string> problems)
+    {
+        if (field.SeoRole is not { } role)
+        {
+            return;
+        }
+
+        if (!SeoRoles.All.Contains(role))
+        {
+            problems.Add($"Field '{path}' has seoRole '{role}'; use one of {string.Join(", ", SeoRoles.All)}.");
+            return;
+        }
+
+        if (!SeoRoles.FitsKind(role, field.Kind))
+        {
+            problems.Add($"Field '{path}' has seoRole '{role}', but only a text or longText field can be a heading.");
         }
     }
 

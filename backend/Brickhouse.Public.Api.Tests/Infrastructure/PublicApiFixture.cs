@@ -26,6 +26,9 @@ public class PublicApiFixture : IAsyncLifetime
     /// <summary>Development validates every registration when the host is built (ValidateOnBuild).</summary>
     protected virtual string Environment => "Testing";
 
+    /// <summary>The seed bundle the database starts from.</summary>
+    protected virtual string SeedPath => TestSite.SeedPath;
+
     public HttpClient CreateClient() => Factory.CreateClient();
 
     public async Task<JsonElement> GetJsonAsync(string path) => await CreateClient().GetFromJsonAsync<JsonElement>(path);
@@ -38,7 +41,7 @@ public class PublicApiFixture : IAsyncLifetime
     public async Task InitializeAsync()
     {
         ConnectionString = await SharedPostgres.CreateDatabaseAsync();
-        await DatabaseRunner.MigrateAndSeedAsync(ConnectionString, TestSite.SeedPath, TestSite.ContentModel, new InMemoryMediaStorage());
+        await DatabaseRunner.MigrateAndSeedAsync(ConnectionString, SeedPath, TestSite.ContentModel, new InMemoryMediaStorage());
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

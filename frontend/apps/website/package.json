@@ -41,6 +41,7 @@
         "@types/react-dom": "catalog:tooling",
         "@vitejs/plugin-react": "catalog:tooling",
         "openapi-typescript": "catalog:api",
+        "schema-dts": "catalog:seo",
         "typescript": "catalog:tooling",
         "vite": "catalog:tooling",
         "vitest": "catalog:tooling"

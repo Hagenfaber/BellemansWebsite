@@ -19,8 +19,8 @@ public class ValueResolverTests
     private static readonly MediaAsset DutchAltPhoto = DomainFixtures.Image(alt: new Dictionary<string, string?> { ["nl"] = "Alleen Nederlands" });
     private static readonly MediaAsset Logo = DomainFixtures.Image(width: 200);
     private static readonly MediaAsset Clip = DomainFixtures.Video();
-    private static readonly SitePage About = new(Guid.CreateVersion7(), false, 1, DomainFixtures.Document(("nl", "over"), ("en", "about")));
-    private static readonly SitePage DutchOnly = new(Guid.CreateVersion7(), false, 2, DomainFixtures.Document(("nl", "alleen")));
+    private static readonly SitePage About = new(Guid.CreateVersion7(), false, 1, DomainFixtures.Document(("nl", "over"), ("en", "about")), DomainFixtures.Now);
+    private static readonly SitePage DutchOnly = new(Guid.CreateVersion7(), false, 2, DomainFixtures.Document(("nl", "alleen")), DomainFixtures.Now);
 
     private static readonly SiteSnapshot Snapshot =
         DomainFixtures.Snapshot(pages: [About, DutchOnly], media: [Photo, DutchAltPhoto, Logo, Clip]);

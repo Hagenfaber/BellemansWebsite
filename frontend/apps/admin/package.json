@@ -32,6 +32,7 @@
         "@tiptap/pm": "catalog:editor",
         "@tiptap/react": "catalog:editor",
         "@tiptap/starter-kit": "catalog:editor",
+        "@wordpress/i18n": "catalog:seo",
         "diff": "catalog:editor",
         "lucide-react": "catalog:ui",
         "openapi-fetch": "catalog:api",
@@ -40,6 +41,7 @@
         "react-markdown": "catalog:ui",
         "sonner": "catalog:ui",
         "tailwindcss": "catalog:styling",
+        "yoastseo": "catalog:seo",
         "zod": "catalog:validation"
     },
     "devDependencies": {

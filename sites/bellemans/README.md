@@ -38,6 +38,12 @@ The Admin API seeds it on start (`Site:SeedPath`): pages only when no page exist
 absent, media when missing from the database or the bucket. After the first start, the admin is the
 source of truth; the seed is not re-applied.
 
+The old website's "Wiki" page is now the **Blog** page (`/blog`, `/en/blog`, in the navigation) with one
+article, "De rol van sportpsychologie in mentaal welzijn en prestaties" (`/blog/de-rol-van-sportpsychologie`,
+`/en/blog/the-role-of-sport-psychology`). The seed redirects the old `/wiki` and `/en/wiki` to it (301).
+**To check with the practice:** the article's date, `2025-01-15`, is a placeholder (the real publication
+date is unknown); its cover image is `media/images/runningladies.jpg`.
+
 ## Look and organisation
 
 The theme (brand colours, fonts, corner radius, logo, favicon), the practice's details (structured

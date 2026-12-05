@@ -9,8 +9,20 @@ public class PageSummaryResponse
 {
     public required Guid Id { get; init; }
     public required bool IsHome { get; init; }
+
+    [Description("page or post.")]
+    public required PageKind Kind { get; init; }
+
+    [Description("A post's blog page; null for a page.")]
+    public Guid? ParentId { get; init; }
+
+    [Description("The page order; 0 for posts, which are ordered by their date.")]
     public required int SortOrder { get; init; }
+
     public required bool ShowInNavigation { get; init; }
+
+    [Description("The draft's post date and cover image; null for a page.")]
+    public PostMetadata? Post { get; init; }
 
     [Description("The draft's address, navigation label and published flag per language code.")]
     public required IReadOnlyDictionary<string, PageLocalizedSummary> Localized { get; init; }
@@ -28,8 +40,11 @@ public class PageSummaryResponse
     {
         Id = page.Id,
         IsHome = page.IsHome,
+        Kind = page.Kind,
+        ParentId = page.ParentId,
         SortOrder = page.SortOrder,
         ShowInNavigation = page.Draft.ShowInNavigation,
+        Post = page.Draft.Post,
         Localized = page.Draft.Localized.ToDictionary(entry => entry.Key, entry => PageLocalizedSummary.Map(entry.Value)),
         Status = page.Status,
         DraftUpdatedAt = page.DraftUpdatedAt,
@@ -58,6 +73,13 @@ public class PageDetailResponse
 {
     public required Guid Id { get; init; }
     public required bool IsHome { get; init; }
+
+    [Description("page or post.")]
+    public required PageKind Kind { get; init; }
+
+    [Description("A post's blog page; null for a page.")]
+    public Guid? ParentId { get; init; }
+
     public required int SortOrder { get; init; }
 
     [Description("The draft's revision; send it with the next draft save.")]
@@ -80,6 +102,8 @@ public class PageDetailResponse
     {
         Id = change.Page.Id,
         IsHome = change.Page.IsHome,
+        Kind = change.Page.Kind,
+        ParentId = change.Page.ParentId,
         SortOrder = change.Page.SortOrder,
         Revision = change.Page.Revision,
         Status = change.Page.Status,

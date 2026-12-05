@@ -50,7 +50,7 @@ public class SiteRendererTests
         var services = Page(2, ("nl", new() { Slug = "diensten" }), ("en", new() { Slug = "services", MetaTitle = "Services" }));
         var contact = Page(4, ("nl", new() { Slug = "contact" }), ("en", new() { Slug = "contact-en" }));
         var dutchOnly = Page(0, ("nl", new() { Slug = "alleen", NavigationLabel = "Alleen" }));
-        var notInNavigation = new SitePage(Guid.CreateVersion7(), false, 5, DomainFixtures.Document(("en", "hidden")));
+        var notInNavigation = new SitePage(Guid.CreateVersion7(), false, 5, DomainFixtures.Document(("en", "hidden")), DomainFixtures.Now);
         var snapshot = DomainFixtures.Snapshot(pages: [about, team, services, contact, dutchOnly, notInNavigation]);
 
         var navigation = Renderer.BuildSite(snapshot, "en")!.Navigation;
@@ -111,11 +111,20 @@ public class SiteRendererTests
 
         sitemap.Should().BeEquivalentTo(
             [
-                new SitemapPageView(home.Id, true, false, [new AlternateView("nl", "/"), new AlternateView("en", "/en")]),
-                new SitemapPageView(hidden.Id, false, true, []),
-                new SitemapPageView(partly.Id, false, false, [new AlternateView("nl", "/drie")]),
+                new SitemapPageView(home.Id, true, false, [new AlternateView("nl", "/"), new AlternateView("en", "/en")], DomainFixtures.Now),
+                new SitemapPageView(hidden.Id, false, true, [], DomainFixtures.Now),
+                new SitemapPageView(partly.Id, false, false, [new AlternateView("nl", "/drie")], DomainFixtures.Now),
             ],
             options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void BuildSitemap_CarriesWhenEachPageWasLastPublished()
+    {
+        var publishedAt = new DateTime(2026, 11, 2, 8, 30, 0, DateTimeKind.Utc);
+        var page = Page(0, ("nl", new() { Slug = "over" })) with { LastModified = publishedAt };
+
+        Renderer.BuildSitemap(DomainFixtures.Snapshot(pages: [page])).Single().LastModified.Should().Be(publishedAt);
     }
 
     [Fact]
@@ -134,5 +143,5 @@ public class SiteRendererTests
         {
             ShowInNavigation = true,
             Localized = localizations.ToDictionary(entry => entry.Language, entry => entry.Localization with { Published = true }),
-        });
+        }, DomainFixtures.Now);
 }

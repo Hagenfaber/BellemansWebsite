@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { groupArticleRows } from './article-rows';
 import type { ArticleBlock } from './section-readers';
 
-const block = (id: string, style: ArticleBlock['style']): ArticleBlock => ({ id, style, title: '', body: id });
+const block = (id: string, style: ArticleBlock['style']): ArticleBlock => ({
+    id,
+    style,
+    title: '',
+    body: id,
+    caption: '',
+    image: undefined,
+});
 
 describe('groupArticleRows', () => {
     it('puts consecutive column blocks in one row and keeps the rest single', () => {

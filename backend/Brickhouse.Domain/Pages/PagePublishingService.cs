@@ -2,20 +2,23 @@ using Brickhouse.Domain.Activity;
 using Brickhouse.Domain.Documents;
 using Brickhouse.Domain.Publishing;
 using Brickhouse.Domain.Redirects;
+using Brickhouse.Domain.Search;
 using JV.ResultUtilities;
 
 namespace Brickhouse.Domain.Pages;
 
 /// <summary>
 /// Publishing pages, now or at a scheduled moment. Publishing validates strictly, snapshots a
-/// version, updates the live routes and turns every changed slug into a permanent redirect.
+/// version, updates the live routes (a blog page's posts follow its slug and languages), turns every
+/// changed path into a permanent redirect and tells search engines which paths changed.
 /// </summary>
 public sealed class PagePublishingService(
     IPageRepository pages,
     DocumentValidator validator,
     DocumentValidationContextFactory contexts,
     RedirectAutomation redirects,
-    ActivityLog activity)
+    ActivityLog activity,
+    ISearchEngineNotifier searchEngines)
 {
     public async Task<Result<PageChange>> PublishAsync(Guid id, Edit edit, CancellationToken cancellationToken)
     {
@@ -73,7 +76,8 @@ public sealed class PagePublishingService(
             RecordIfFailed(change, context.DefaultLanguage, edit);
 
             // Nothing is saved until the run ends, so later pages must see this page's new routes here.
-            context = context.WithLiveRoutes(page.Id, page.RouteKeys().Select(route => (route.Language, route.Slug)));
+            context = context.WithLiveRoutes(
+                page.Id, page.RouteKeys().Select(route => (route.Language, SiteRoutes.OwnSlug(route.Slug))), page.ParentId);
         }
 
         return new ScheduledPublication(published, due.Count - published);
@@ -88,11 +92,13 @@ public sealed class PagePublishingService(
             return new PageChange(page, issues, Applied: false);
         }
 
-        var publication = page.Publish(edit);
+        var publication = page.Publish(edit, all.Find(candidate => candidate.Id == page.ParentId));
         pages.AddVersion(PageVersion.Create(page, publication.Version, edit));
-        var moves = SiteRoutes.Moves(publication, context.DefaultLanguage);
+        IReadOnlyList<RouteChange> changes = [publication, .. all.Where(post => post.ParentId == page.Id).Select(post => post.FollowBlog(page))];
+        var moves = changes.SelectMany(change => SiteRoutes.Moves(change, context.DefaultLanguage)).ToList();
         await redirects.ApplyAsync(moves, SiteRoutes.LivePaths(all, context.DefaultLanguage), edit, cancellationToken);
         activity.Record(ActivityActions.PagePublished, PageTargets.For(page, context.DefaultLanguage), edit);
+        searchEngines.Notify(changes.SelectMany(change => SiteRoutes.TouchedPaths(change, context.DefaultLanguage)));
         return new PageChange(page, issues, Applied: true);
     }
 

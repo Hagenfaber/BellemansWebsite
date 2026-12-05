@@ -12,6 +12,7 @@ export type Alternate = Schemas['Alternate'];
 export type SitemapResponse = Schemas['SitemapResponse'];
 export type SitemapPage = Schemas['SitemapPage'];
 export type ContactRequestBody = Schemas['ContactRequestBody'];
+export type FeedResponse = Schemas['FeedResponse'];
 
 /**
  * An image value as the API resolves it (CONTRACT-v2 `ResolvedValue`). The OpenAPI document types image
@@ -32,9 +33,18 @@ export type ResolvedImage = {
 export type SiteResponse = Omit<Schemas['SiteResponse'], 'globals'> & { globals: JsonObject };
 export type ResolvedSection = Omit<Schemas['ResolvedSection'], 'values'> & { values: JsonObject };
 export type PageSeo = Omit<Schemas['PageSeo'], 'ogImage'> & { ogImage?: JsonValue };
-export type ResolvedPage = Omit<Schemas['ResolvedPage'], 'sections' | 'seo'> & {
+/** The blog page a post belongs to. */
+export type PostBlog = Schemas['PostBlog'];
+export type PageKind = Schemas['PageKind'];
+
+/** A post's own metadata (CONTRACT-v5): the date it shows and is ordered by, its cover and its blog page. */
+export type PostView = Omit<Schemas['ResolvedPost'], 'coverImage'> & { coverImage?: JsonValue };
+
+export type ResolvedPage = Omit<Schemas['ResolvedPage'], 'sections' | 'seo' | 'post'> & {
     seo: PageSeo;
     sections: ResolvedSection[];
+    /** Set for posts only. */
+    post?: PostView | null;
 };
 export type PageRouteResolution = Omit<Schemas['RouteResolutionPageRouteResolution'], 'page'> & {
     kind?: 'page';

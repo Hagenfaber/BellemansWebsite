@@ -8,11 +8,10 @@ const globals = readGlobals(buildPageData().site.globals);
 const metaContent = (head: HeadTags, attribute: 'name' | 'property', value: string) =>
     head.meta.find((meta) => meta[attribute] === value)?.content;
 
-const jsonLdTypes = (head: HeadTags) =>
-    head.scripts.map((script) => {
-        const data = JSON.parse(String(script.children));
-        return data['@type'] ?? data['@graph'][0]['@type'];
-    });
+const jsonLdGraphs = (head: HeadTags) =>
+    head.scripts
+        .filter((script) => script.type === 'application/ld+json')
+        .map((script) => JSON.parse(String(script.children)));
 
 describe('buildPageHead', () => {
     it('describes a page with canonical, alternates and x-default', () => {
@@ -65,14 +64,63 @@ describe('buildPageHead', () => {
         expect(metaContent(head, 'name', 'robots')).toBe('noindex');
     });
 
-    it('adds organisation JSON-LD with the globals and FAQ JSON-LD when the page has questions', () => {
-        const plain = buildPageHead(buildPageData(), globals);
-        expect(jsonLdTypes(plain)).toEqual(['Organization']);
-        const organization = JSON.parse(String(plain.scripts[0]?.children))['@graph'][0];
-        expect(organization).toMatchObject({ email: 'info@example.be', url: 'https://www.example.be/' });
+    it('adds exactly one JSON-LD graph, the questions in it when the page has any', () => {
+        const [plain, ...others] = jsonLdGraphs(buildPageHead(buildPageData(), globals));
+        expect(others).toEqual([]);
+        const types = plain['@graph'].map((node: { '@type': string }) => node['@type']);
+        expect(types).toEqual(['Organization', 'WebSite', 'WebPage', 'BreadcrumbList']);
+        expect(plain['@graph'][0]).toMatchObject({ email: 'info@example.be', url: 'https://www.example.be/' });
 
         const withFaq = buildPageHead({ ...buildPageData(), faqEntries: [{ question: 'Q?', answer: 'A' }] }, globals);
-        expect(jsonLdTypes(withFaq)).toEqual(['Organization', 'FAQPage']);
+        const [graph] = jsonLdGraphs(withFaq);
+        expect(graph['@graph']).toContainEqual(expect.objectContaining({ '@type': 'FAQPage' }));
+    });
+
+    it('escapes < in the JSON-LD so CMS text cannot close the script element', () => {
+        const head = buildPageHead(
+            buildPageData({ seo: { title: '</script><b>', description: 'd', noIndex: false, ogImage: null } }),
+            globals,
+        );
+        const json = String(head.scripts[0]?.children);
+        expect(json).not.toContain('</script>');
+        expect(JSON.parse(json)['@graph']).toContainEqual(expect.objectContaining({ name: '</script><b>' }));
+    });
+});
+
+describe('buildPageHead: blog', () => {
+    const POST = {
+        kind: 'post' as const,
+        path: '/en/blog/the-role',
+        post: {
+            date: '2025-01-15',
+            coverImage: IMAGE,
+            blog: { pageId: '44444444-4444-4444-8444-444444444444', title: 'Blog', path: '/en/blog' },
+        },
+        dateModified: '2026-12-05T10:00:00Z',
+    };
+    const feedLinks = (head: HeadTags) => head.links.filter((link) => link.type === 'application/rss+xml');
+
+    it('announces the language feed on posts and on pages listing posts, nowhere else', () => {
+        expect(feedLinks(buildPageHead(buildPageData(POST, 'en'), globals))).toEqual([
+            {
+                rel: 'alternate',
+                type: 'application/rss+xml',
+                title: 'Voorbeeld',
+                href: 'https://www.example.be/en/rss.xml',
+            },
+        ]);
+        const blog = buildPageHead({ ...buildPageData({ path: '/blog' }), listedPosts: [] }, globals);
+        expect(feedLinks(blog).map((link) => link.href)).toEqual(['https://www.example.be/rss.xml']);
+        expect(feedLinks(buildPageHead(buildPageData(), globals))).toEqual([]);
+    });
+
+    it('shares a post as an article with its dates and cover', () => {
+        const head = buildPageHead(buildPageData(POST, 'en'), globals);
+        expect(metaContent(head, 'property', 'og:type')).toBe('article');
+        expect(metaContent(head, 'property', 'article:published_time')).toBe('2025-01-15');
+        expect(metaContent(head, 'property', 'article:modified_time')).toBe('2026-12-05T10:00:00Z');
+        expect(metaContent(head, 'property', 'og:image')).toBe(IMAGE.url);
+        expect(metaContent(buildPageHead(buildPageData(), globals), 'property', 'og:type')).toBe('website');
     });
 });
 

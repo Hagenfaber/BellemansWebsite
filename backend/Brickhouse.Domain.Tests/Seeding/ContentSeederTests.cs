@@ -1,7 +1,9 @@
 using AwesomeAssertions;
 using Brickhouse.Domain.Documents;
 using Brickhouse.Domain.Media;
+using Brickhouse.Domain.Pages;
 using Brickhouse.Domain.Publishing;
+using Brickhouse.Domain.Redirects;
 using Brickhouse.Domain.Seeding;
 using Brickhouse.Domain.Tests.Fixtures;
 using Moq;
@@ -154,7 +156,7 @@ public class ContentSeederTests
                   "cta": { "nl": { "label": "Home", "target": { "kind": "page", "pageId": "{{home.Id}}" } } } }
                 """)));
 
-        await site.Seeder.SeedContentAsync(Globals("""{ "siteName": { "nl": "Example" } }"""), [home, about], _report, CancellationToken.None);
+        await site.Seeder.SeedContentAsync(Globals("""{ "siteName": { "nl": "Example" } }"""), [home, about], [], _report, CancellationToken.None);
 
         var globals = site.Globals.Items.Should().ContainSingle().Which;
         globals.Should().BeEquivalentTo(new { Status = PublicationStatus.Published, LatestVersion = 1, PublishedBy = Edit.SeedUser });
@@ -177,6 +179,7 @@ public class ContentSeederTests
         await site.Seeder.SeedContentAsync(
             Globals("""{ "siteName": { "nl": "Seed" } }"""),
             [new PageSeed(Guid.CreateVersion7(), false, 1, DomainFixtures.Document(("nl", "over")))],
+            [],
             _report,
             CancellationToken.None);
 
@@ -191,7 +194,7 @@ public class ContentSeederTests
     {
         var site = InMemorySite.WithLanguages();
 
-        await site.Seeder.SeedContentAsync(null, [], _report, CancellationToken.None);
+        await site.Seeder.SeedContentAsync(null, [], [], _report, CancellationToken.None);
 
         site.Globals.Items.Should().BeEmpty();
         _report.GlobalsAdded.Should().BeFalse();
@@ -207,7 +210,7 @@ public class ContentSeederTests
             DomainFixtures.Section("text", """{ "note": "n" }""")));
 
         await site.Seeder.SeedContentAsync(
-            Globals("""{ "siteName": { "nl": "Example" }, "primary": "red" }"""), [broken, incomplete], _report, CancellationToken.None);
+            Globals("""{ "siteName": { "nl": "Example" }, "primary": "red" }"""), [broken, incomplete], [], _report, CancellationToken.None);
 
         _report.Rejections.Should().BeEquivalentTo(
         [
@@ -217,6 +220,76 @@ public class ContentSeederTests
         site.Pages.Items.Select(page => page.Id).Should().Equal(incomplete.Id);
         _report.PagesAdded.Should().Be(1);
         _report.Warnings.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SeedContentAsync_PostBeforeItsBlogPage_IsSeededUnderIt()
+    {
+        var site = InMemorySite.WithLanguages();
+        var blog = new PageSeed(Guid.CreateVersion7(), false, 1, DomainFixtures.Document(("nl", "blog"), ("en", "blog")));
+        var post = new PageSeed(
+            Guid.CreateVersion7(), false, 0, DomainFixtures.PostDocument(new DateOnly(2025, 1, 15), ("nl", "artikel"), ("en", "article")),
+            PageKind.Post, blog.Id);
+
+        await site.Seeder.SeedContentAsync(null, [post, blog], [], _report, CancellationToken.None);
+
+        _report.Rejections.Should().BeEmpty();
+        var seeded = site.Pages.Items.Single(page => page.Id == post.Id);
+        seeded.Should().BeEquivalentTo(new { Kind = PageKind.Post, ParentId = (Guid?)blog.Id });
+        seeded.RouteKeys().Should().BeEquivalentTo([new RouteKey("nl", "blog/artikel"), new RouteKey("en", "blog/article")]);
+    }
+
+    [Fact]
+    public async Task SeedContentAsync_PostWithoutAValidBlogPageOrPageWithAParent_IsRejected()
+    {
+        var site = InMemorySite.WithLanguages();
+        var home = new PageSeed(Guid.CreateVersion7(), true, 0, DomainFixtures.Document(("nl", "")));
+        var orphan = new PageSeed(
+            Guid.CreateVersion7(), false, 0, DomainFixtures.PostDocument(new DateOnly(2025, 1, 15), ("nl", "artikel")), PageKind.Post, home.Id);
+        var child = new PageSeed(Guid.CreateVersion7(), false, 1, DomainFixtures.Document(("nl", "kind")), PageKind.Page, home.Id);
+
+        await site.Seeder.SeedContentAsync(null, [home, orphan, child], [], _report, CancellationToken.None);
+
+        _report.Rejections.Should().BeEquivalentTo(
+        [
+            new SeedRejection(child.Id.ToString(), [ValidationKeys.Page.ParentNotAllowed.TranslationKey]),
+            new SeedRejection(orphan.Id.ToString(), [ValidationKeys.Page.BlogPageInvalid.TranslationKey]),
+        ]);
+        site.Pages.Items.Select(page => page.Id).Should().Equal(home.Id);
+    }
+
+    [Fact]
+    public async Task SeedContentAsync_SeedsTheRedirectsExceptFromLivePathsAndDuplicates()
+    {
+        var site = InMemorySite.WithLanguages();
+        var about = new PageSeed(Guid.CreateVersion7(), false, 1, DomainFixtures.Document(("nl", "over")));
+        RedirectRule[] redirects =
+        [
+            new("/wiki", "/over", 301), new("/OVER", "/", 301), new("/wiki/", "/", 302), new("oud", "/over", 302), new("", "/", 301),
+        ];
+
+        await site.Seeder.SeedContentAsync(null, [about], redirects, _report, CancellationToken.None);
+
+        site.Redirects.Items.Select(redirect => (redirect.FromPath, redirect.ToPath, redirect.StatusCode, redirect.IsAutomatic))
+            .Should().Equal(("/wiki", "/over", 301, false), ("/oud", "/over", 302, false));
+        _report.RedirectsAdded.Should().Be(2);
+        _report.Rejections.Should().BeEquivalentTo(
+        [
+            new SeedRejection("/OVER", [ValidationKeys.Redirect.FromPathIsLivePage.TranslationKey]),
+            new SeedRejection("/wiki/", [ValidationKeys.Redirect.AlreadyExists.TranslationKey]),
+            new SeedRejection("", [ValidationKeys.Redirect.FromPathInvalid.TranslationKey]),
+        ]);
+    }
+
+    [Fact]
+    public async Task SeedContentAsync_SiteWithPages_SeedsNoRedirects()
+    {
+        var site = InMemorySite.WithLanguages();
+        site.Add(DomainFixtures.Page(DomainFixtures.Document(("nl", "bestaand"))));
+
+        await site.Seeder.SeedContentAsync(null, [], [new("/wiki", "/", 301)], _report, CancellationToken.None);
+
+        site.Redirects.Items.Should().BeEmpty();
     }
 
     private static GlobalsDocument Globals(string values) => new() { Values = DomainFixtures.Json(values) };

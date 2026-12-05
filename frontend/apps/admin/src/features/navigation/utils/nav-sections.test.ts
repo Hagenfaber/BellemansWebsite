@@ -16,6 +16,7 @@ describe('visibleSections', () => {
         expect(linkTargets([ROLES.editor, ROLES.admin])).toEqual([
             '/',
             '/pages',
+            '/blog',
             '/globals/theme',
             '/globals/organization',
             '/globals',
@@ -30,6 +31,7 @@ describe('visibleSections', () => {
         expect(linkTargets([ROLES.editor])).toEqual([
             '/',
             '/pages',
+            '/blog',
             '/globals/theme',
             '/globals/organization',
             '/globals',

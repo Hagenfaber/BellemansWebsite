@@ -11,6 +11,7 @@ public sealed class SeedReport
     public int MediaAdded { get; private set; }
     public int MediaRestored { get; private set; }
     public int PagesAdded { get; private set; }
+    public int RedirectsAdded { get; private set; }
     public bool GlobalsAdded { get; private set; }
 
     /// <summary>Warnings in seeded documents (incomplete content); they are seeded regardless.</summary>
@@ -26,6 +27,8 @@ public sealed class SeedReport
 
     internal void PageAdded() => PagesAdded++;
 
+    internal void RedirectAdded() => RedirectsAdded++;
+
     internal void GlobalsSeeded() => GlobalsAdded = true;
 
     internal void Warned(int count) => Warnings += count;
@@ -38,6 +41,6 @@ public sealed class SeedReport
             .Select(issue => $"{issue.Path}: {issue.Code} — {issue.Message}"));
 }
 
-/// <param name="Subject">The language code, media file, page id or <c>globals</c> that was skipped.</param>
+/// <param name="Subject">The language code, media file, page id, redirect path or <c>globals</c> that was skipped.</param>
 /// <param name="Reasons">Why.</param>
 public sealed record SeedRejection(string Subject, IReadOnlyList<string> Reasons);

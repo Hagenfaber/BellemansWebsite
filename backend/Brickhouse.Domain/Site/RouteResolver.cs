@@ -16,11 +16,15 @@ public abstract record RouteOutcome
 /// <summary>
 /// Resolves a site path. A first segment that is a published non-default language code selects that
 /// language; the default language's code redirects (301) to the unprefixed path; anything else is the
-/// default language. Then the slug, then (not in preview) the redirect table, else nothing.
+/// default language. Then the slug (a post's is two segments, <c>blog/my-post</c>), then (not in preview)
+/// the redirect table, else nothing.
 /// </summary>
 public sealed class RouteResolver(
     SiteSnapshotLoader loader, SiteRenderer renderer, IPageRepository pages, IRedirectRepository redirects, TimeProvider time)
 {
+    /// <summary>A page's slug, or a post's blog page slug and its own.</summary>
+    private const int MaxSegments = 2;
+
     private static readonly RouteOutcome NotFound = new RouteOutcome.NotFound();
 
     public async Task<RouteOutcome> ResolveAsync(string? path, SiteMode mode, CancellationToken cancellationToken)
@@ -42,8 +46,8 @@ public sealed class RouteResolver(
             ? segments[0]
             : snapshot.DefaultLanguage;
         var rest = language == snapshot.DefaultLanguage ? segments : segments.Skip(1).ToList();
-        var page = rest.Count <= 1
-            ? await FindPageAsync(snapshot, language, rest.Count == 0 ? string.Empty : rest[0], cancellationToken)
+        var page = rest.Count <= MaxSegments
+            ? await FindPageAsync(snapshot, language, string.Join('/', rest), cancellationToken)
             : null;
 
         if (page is not null)
@@ -59,7 +63,7 @@ public sealed class RouteResolver(
         if (snapshot.Mode == SiteMode.Preview)
         {
             return snapshot.Pages.FirstOrDefault(page =>
-                snapshot.IsPageVisibleIn(page, language) && page.Document.LocalizationFor(language)!.Slug == slug);
+                snapshot.IsPageVisibleIn(page, language) && snapshot.RouteSlugOf(page, language) == slug);
         }
 
         var pageId = await pages.FindPageIdByRouteAsync(language, slug, cancellationToken);

@@ -29,8 +29,9 @@ public sealed class SiteSnapshotLoader(
         };
     }
 
-    private static SitePage ToSitePage(Page page, SiteMode mode) =>
-        new(page.Id, page.IsHome, page.SortOrder, mode == SiteMode.Preview ? page.Draft : page.Published!);
+    private static SitePage ToSitePage(Page page, SiteMode mode) => mode == SiteMode.Preview
+        ? new(page.Id, page.IsHome, page.SortOrder, page.Draft, page.DraftUpdatedAt, page.ParentId)
+        : new(page.Id, page.IsHome, page.SortOrder, page.Published!, page.PublishedAt!.Value, page.ParentId);
 
     private static GlobalsDocument GlobalsFor(SiteGlobals? siteGlobals, SiteMode mode)
     {

@@ -18,6 +18,11 @@ export type FieldKind = (typeof FIELD_KINDS)[number];
 
 export type FieldOption = { value: string; label: string };
 
+/** How the SEO analysis reads a field: as a heading of that level, or not at all. */
+export const SEO_ROLES = ['h1', 'h2', 'h3', 'ignore'] as const;
+
+export type SeoRole = (typeof SEO_ROLES)[number];
+
 /** A field as the admin uses it: the schema's optional flags resolved to their defaults. */
 export type FieldDefinition = {
     name: string;
@@ -39,6 +44,8 @@ export type FieldDefinition = {
     /** Splits a long form into tabs, e.g. `theme` or `organization` in the globals. */
     group?: string;
     itemLabel?: string;
+    /** The SEO analysis reads the text as this heading, or skips it (`ignore`); unset: body text. */
+    seoRole?: SeoRole;
     /** List kind only: the item's fields. */
     fields: FieldDefinition[];
 };
@@ -54,6 +61,8 @@ export type SectionTypeDefinition = {
     category: SectionCategory;
     /** A lucide icon name (kebab-case). */
     icon: string;
+    /** Left out of the SEO analysis entirely (e.g. a contact form). */
+    excludeFromSeoAnalysis: boolean;
     fields: FieldDefinition[];
 };
 

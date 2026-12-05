@@ -807,7 +807,7 @@ export interface paths {
         };
         /**
          * List the pages.
-         * @description Lists every page in order, with its draft's address per language, its publication status and schedule.
+         * @description Lists every page in order, then the posts, with its kind, a post's blog page and date, its draft's address per language, its publication status and schedule.
          */
         get: {
             parameters: {
@@ -849,8 +849,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Create a page.
-         * @description Creates a blank, unpublished page with the title and address in the default language.
+         * Create a page or a post.
+         * @description Creates a blank, unpublished page with the title and address in the default language. A post (kind post) belongs to the blog page parentId and is dated today unless a date is given.
          */
         post: {
             parameters: {
@@ -876,7 +876,7 @@ export interface paths {
                         "application/json": components["schemas"]["PageDetailResponse"];
                     };
                 };
-                /** @description The title or address is invalid. */
+                /** @description The title, address or blog page is invalid. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -975,7 +975,7 @@ export interface paths {
         post?: never;
         /**
          * Delete a page.
-         * @description Deletes the page, its versions and routes (never the home page). With redirectToPageId, every live address of the page redirects permanently to that page.
+         * @description Deletes the page, its versions and routes (never the home page, nor a blog page that still has posts). With redirectToPageId, every live address of the page redirects permanently to that page.
          */
         delete: {
             parameters: {
@@ -999,7 +999,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description The home page, or an invalid redirect target. */
+                /** @description The home page, a blog page with posts, or an invalid redirect target. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1120,7 +1120,7 @@ export interface paths {
         get?: never;
         /**
          * Reorder the pages.
-         * @description Puts the pages in the given order, which is also the order of the navigation.
+         * @description Puts the pages in the given order, which is also the order of the navigation. Posts are not in the page order.
          */
         put: {
             parameters: {
@@ -1146,7 +1146,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description The list does not name every page exactly once. */
+                /** @description The list does not name every page (and no post) exactly once. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3185,6 +3185,17 @@ export interface components {
             title: null | string;
             /** @description The address in the default language, such as 'over-ons'. Derived from the title when empty. */
             slug?: null | string;
+            kind?: null | components["schemas"]["PageKind"];
+            /**
+             * Format: uuid
+             * @description A post's blog page: a page that is neither the home page nor a post. Must be empty for a page.
+             */
+            parentId?: null | string;
+            /**
+             * Format: date
+             * @description A post's date (YYYY-MM-DD); today when empty. Ignored for a page.
+             */
+            date?: null | string;
         };
         CurrentUserResponse: {
             /** @description The token's subject (sub): the user's stable Keycloak identifier. */
@@ -3415,6 +3426,13 @@ export interface components {
             /** Format: uuid */
             id: string;
             isHome: boolean;
+            /** @description page or post. */
+            kind: components["schemas"]["PageKind"];
+            /**
+             * Format: uuid
+             * @description A post's blog page; null for a page.
+             */
+            parentId?: null | string;
             /** Format: int32 */
             sortOrder: number;
             /**
@@ -3438,6 +3456,7 @@ export interface components {
         };
         PageDocument: {
             showInNavigation?: boolean;
+            post?: null | components["schemas"]["PostMetadata"];
             localized?: {
                 [key: string]: components["schemas"]["PageLocalization"];
             };
@@ -3447,16 +3466,23 @@ export interface components {
             /** Format: uuid */
             id: string;
             isHome: boolean;
+            kind: components["schemas"]["PageKind"];
+            /** Format: uuid */
+            parentId: null | string;
             /** Format: int32 */
             sortOrder: number;
             document: components["schemas"]["DocumentExportOfPageDocument"];
         };
+        /** @enum {unknown} */
+        PageKind: "page" | "post";
         PageLocalization: {
             slug?: string;
             navigationLabel?: null | string;
             metaTitle?: null | string;
             metaDescription?: null | string;
+            focusKeyphrase?: null | string;
             ogImage?: null | components["schemas"]["ImageReference"];
+            excerpt?: null | string;
             noIndex?: boolean;
             published?: boolean;
         };
@@ -3466,16 +3492,27 @@ export interface components {
             published: boolean;
         };
         PageOrderRequest: {
-            /** @description Every page id exactly once, in the new order. */
+            /** @description Every page id exactly once (posts excluded), in the new order. */
             pageIds: string[];
         };
         PageSummaryResponse: {
             /** Format: uuid */
             id: string;
             isHome: boolean;
-            /** Format: int32 */
+            /** @description page or post. */
+            kind: components["schemas"]["PageKind"];
+            /**
+             * Format: uuid
+             * @description A post's blog page; null for a page.
+             */
+            parentId?: null | string;
+            /**
+             * Format: int32
+             * @description The page order; 0 for posts, which are ordered by their date.
+             */
             sortOrder: number;
             showInNavigation: boolean;
+            post?: null | components["schemas"]["PostMetadata"];
             /** @description The draft's address, navigation label and published flag per language code. */
             localized: {
                 [key: string]: components["schemas"]["PageLocalizedSummary"];
@@ -3490,6 +3527,11 @@ export interface components {
             publishedBy?: null | string;
             /** Format: date-time */
             scheduledPublishAt?: null | string;
+        };
+        PostMetadata: {
+            /** Format: date */
+            date: null | string;
+            coverImage: null | components["schemas"]["ImageReference"];
         };
         PreviewTokenResponse: {
             /** @description Send as X-Preview-Token to the Public API's preview endpoints. */

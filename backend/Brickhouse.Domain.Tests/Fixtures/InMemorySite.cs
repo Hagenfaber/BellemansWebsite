@@ -5,6 +5,7 @@ using Brickhouse.Domain.Globals;
 using Brickhouse.Domain.Media;
 using Brickhouse.Domain.Pages;
 using Brickhouse.Domain.Redirects;
+using Brickhouse.Domain.Search;
 using Brickhouse.Domain.Seeding;
 using Brickhouse.Domain.Site;
 using Microsoft.Extensions.Options;
@@ -28,14 +29,15 @@ public sealed class InMemorySite
     public InMemoryActivityRepository Activity { get; } = new();
     public InMemoryMediaStorage Storage { get; } = new();
     public FakeImageProcessor ImageProcessor { get; } = new();
+    public RecordingSearchEngineNotifier SearchEngines { get; } = new();
     public FakeTimeProvider Time { get; } = new(new DateTimeOffset(DomainFixtures.Now));
     public MediaUrls MediaUrls { get; } = new(Options.Create(new MediaOptions { PublicBaseUrl = MediaBaseUrl + "/" }));
 
     public DocumentValidator Validator => new(TestContentModel.Provider);
     public DocumentValidationContextFactory Contexts => new(Languages, Media, Pages);
     public PageEditingService PageEditing => new(Pages, Validator, Contexts, new ActivityLog(Activity));
-    public PagePublishingService PagePublishing => new(Pages, Validator, Contexts, new RedirectAutomation(Redirects), new ActivityLog(Activity));
-    public PageStructureService PageStructure => new(Pages, Contexts, new RedirectAutomation(Redirects), new ActivityLog(Activity));
+    public PagePublishingService PagePublishing => new(Pages, Validator, Contexts, new RedirectAutomation(Redirects), new ActivityLog(Activity), SearchEngines);
+    public PageStructureService PageStructure => new(Pages, Contexts, new RedirectAutomation(Redirects), new ActivityLog(Activity), SearchEngines);
     public GlobalsService GlobalsService => new(Globals, Validator, Contexts, new ActivityLog(Activity));
     public MediaUsageFinder UsageFinder => new(Pages, Globals, Languages, TestContentModel.Provider);
     public MediaService MediaService => new(Media, Storage, ImageProcessor, UsageFinder, new ActivityLog(Activity));
@@ -44,7 +46,7 @@ public sealed class InMemorySite
     public SiteRenderer Renderer => new(TestContentModel.Provider, MediaUrls);
     public RouteResolver RouteResolver => new(SnapshotLoader, Renderer, Pages, Redirects, Time);
     public SiteExporter Exporter => new(Languages, Globals, Pages, Redirects, Media, MediaUrls, Time);
-    public ContentSeeder Seeder => new(Languages, Media, Storage, MediaService, Pages, Globals, Validator, Contexts, Time);
+    public ContentSeeder Seeder => new(Languages, Media, Storage, MediaService, Pages, Globals, Redirects, Validator, Contexts, Time);
 
     /// <summary>A site with <see cref="DomainFixtures.SiteLanguages"/>.</summary>
     public static InMemorySite WithLanguages()

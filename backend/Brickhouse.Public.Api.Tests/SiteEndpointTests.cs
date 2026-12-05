@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using AwesomeAssertions;
@@ -76,6 +77,20 @@ public class SiteEndpointTests(PublicApiFixture fixture) : IClassFixture<PublicA
     }
 
     [Fact]
+    public async Task Sitemap_gives_every_page_its_publication_time_in_utc()
+    {
+        var sitemap = await fixture.GetJsonAsync("/api/sitemap");
+
+        foreach (var page in sitemap.GetProperty("pages").EnumerateArray())
+        {
+            var lastModified = page.GetProperty("lastModified").GetString();
+            lastModified.Should().EndWith("Z");
+            DateTime.Parse(lastModified!, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal)
+                .Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromHours(1));
+        }
+    }
+
+    [Fact]
     public async Task Health_reports_postgres_and_openapi_describes_the_routes()
     {
         var health = await fixture.GetJsonAsync("/health");
@@ -88,11 +103,16 @@ public class SiteEndpointTests(PublicApiFixture fixture) : IClassFixture<PublicA
             paths.TryGetProperty(path, out _).Should().BeTrue(path);
         }
 
-        document.GetProperty("components").GetProperty("schemas").GetProperty("RouteResolution").TryGetProperty("discriminator", out _).Should().BeTrue();
+        var schemas = document.GetProperty("components").GetProperty("schemas");
+        schemas.GetProperty("RouteResolution").TryGetProperty("discriminator", out _).Should().BeTrue();
+        RequiredOf(schemas.GetProperty("SitemapPage")).Should().Contain("lastModified");
     }
 
     private static List<(string?, string?)> Navigation(JsonElement site) =>
         [.. site.GetProperty("navigation").EnumerateArray().Select(item => (item.GetProperty("label").GetString(), item.GetProperty("href").GetString()))];
+
+    private static List<string?> RequiredOf(JsonElement schema) =>
+        [.. schema.GetProperty("required").EnumerateArray().Select(name => name.GetString())];
 
     private static List<(string?, string?)> Urls(JsonElement page) =>
         [.. page.GetProperty("urls").EnumerateArray().Select(url => (url.GetProperty("language").GetString(), url.GetProperty("path").GetString()))];

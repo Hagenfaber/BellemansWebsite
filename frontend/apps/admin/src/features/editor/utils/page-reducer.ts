@@ -1,4 +1,4 @@
-import type { PageDocument, PageLocalized, Section } from '../types';
+import type { PageDocument, PageLocalized, PostMeta, Section } from '../types';
 import { moveElement } from './list-ops';
 import { emptyLocalized } from './parse-documents';
 import { applyValuesAction, isValuesAction, type ValuesAccess, type ValuesAction } from './values-reducer';
@@ -12,7 +12,9 @@ export type PageAction =
     | { type: 'removeSection'; sectionId: string }
     | { type: 'setSectionHidden'; sectionId: string; hidden: boolean }
     | { type: 'setLocalized'; language: string; patch: Partial<PageLocalized> }
-    | { type: 'setShowInNavigation'; value: boolean };
+    | { type: 'setShowInNavigation'; value: boolean }
+    /** Posts only: the date or the cover image. */
+    | { type: 'setPost'; patch: Partial<PostMeta> };
 
 const sectionValues: ValuesAccess<PageDocument> = (document, sectionId, update) => ({
     ...document,
@@ -53,6 +55,8 @@ const setLocalized = (document: PageDocument, language: string, patch: Partial<P
     },
 });
 
+const EMPTY_POST: PostMeta = { date: '', coverImage: null };
+
 type SectionAction = Exclude<PageAction, ValuesAction>;
 
 const applySectionAction = (document: PageDocument, action: SectionAction): PageDocument => {
@@ -71,6 +75,8 @@ const applySectionAction = (document: PageDocument, action: SectionAction): Page
             return setLocalized(document, action.language, action.patch);
         case 'setShowInNavigation':
             return { ...document, showInNavigation: action.value };
+        case 'setPost':
+            return { ...document, post: { ...(document.post ?? EMPTY_POST), ...action.patch } };
         default: {
             const unknownAction: never = action;
             throw new Error(`Unknown page action ${JSON.stringify(unknownAction)}`);

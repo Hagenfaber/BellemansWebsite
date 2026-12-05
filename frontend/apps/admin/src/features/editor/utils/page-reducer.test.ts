@@ -4,6 +4,7 @@ import type { PageDocument } from '../types';
 import { cloneSection, newSection } from './field-defaults';
 import { createHistory, withHistory } from './history';
 import { pageReducer } from './page-reducer';
+import { toPageDocument } from './parse-documents';
 
 const model = fixtureContentModel();
 const [heroType, cardsType] = model.sectionTypes;
@@ -74,6 +75,31 @@ describe('pageReducer: sections', () => {
         const next = pageReducer(emptyPage(), { type: 'setLocalized', language: 'en', patch: { slug: 'about' } });
 
         expect(next.localized.en).toMatchObject({ slug: 'about', published: false, noIndex: false, ogImage: null });
+    });
+
+    it("sets a post's date and cover image, keeping the other", () => {
+        const post: PageDocument = { ...emptyPage(), post: { date: '2025-01-15', coverImage: null } };
+        const cover = { mediaId: 'm1', alt: 'Cover' };
+
+        const withCover = pageReducer(post, { type: 'setPost', patch: { coverImage: cover } });
+        const redated = pageReducer(withCover, { type: 'setPost', patch: { date: '2025-02-01' } });
+
+        expect(redated.post).toEqual({ date: '2025-02-01', coverImage: cover });
+        expect(post.post).toEqual({ date: '2025-01-15', coverImage: null });
+    });
+});
+
+describe('toPageDocument: posts', () => {
+    it("reads a post's metadata and excerpt, and leaves an ordinary page without post data", () => {
+        const post = toPageDocument({
+            localized: { nl: { slug: 'artikel', excerpt: 'Kort.' } },
+            post: { date: '2025-01-15', coverImage: { mediaId: 'm1', alt: null } },
+        });
+        const page = toPageDocument({ localized: { nl: { slug: 'over' } } });
+
+        expect(post.post).toEqual({ date: '2025-01-15', coverImage: { mediaId: 'm1', alt: '' } });
+        expect(post.localized.nl?.excerpt).toBe('Kort.');
+        expect(page).not.toHaveProperty('post');
     });
 });
 

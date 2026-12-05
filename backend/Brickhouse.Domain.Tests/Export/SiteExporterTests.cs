@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Brickhouse.Domain.Documents;
 using Brickhouse.Domain.Export;
 using Brickhouse.Domain.Media;
+using Brickhouse.Domain.Pages;
 using Brickhouse.Domain.Redirects;
 using Brickhouse.Domain.Tests.Fixtures;
 
@@ -42,6 +43,22 @@ public class SiteExporterTests
             new Dictionary<string, string> { ["nl"] = "Foto" },
             $"{Base}/images/{image.Id}/640.webp",
             [$"{Base}/images/{image.Id}/original.jpg", $"{Base}/images/{image.Id}/320.webp", $"{Base}/images/{image.Id}/640.webp"]));
+    }
+
+    [Fact]
+    public async Task ExportAsync_Post_HasItsKindAndBlogPage()
+    {
+        var blog = _site.Add(DomainFixtures.Page(DomainFixtures.Document(("nl", "blog"))));
+        var post = _site.Add(DomainFixtures.Post(blog, DomainFixtures.PostDocument(new DateOnly(2025, 1, 15), ("nl", "artikel"))));
+
+        var export = await _site.Exporter.ExportAsync(CancellationToken.None);
+
+        export.Pages.Should().BeEquivalentTo(
+        [
+            new { blog.Id, Kind = PageKind.Page, ParentId = (Guid?)null },
+            new { post.Id, Kind = PageKind.Post, ParentId = (Guid?)blog.Id },
+        ]);
+        export.Pages.Single(page => page.Id == post.Id).Document.Draft.Post!.Date.Should().Be(new DateOnly(2025, 1, 15));
     }
 
     [Fact]

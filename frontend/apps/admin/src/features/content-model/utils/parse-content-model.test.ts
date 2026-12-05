@@ -60,6 +60,26 @@ describe('parseContentModel', () => {
         expect(fields[1]?.fields.map((f) => f.name)).toEqual(['a']);
     });
 
+    it('reads SEO roles and the analysis exclusion, dropping unknown roles', () => {
+        const parsed = parseContentModel({
+            sectionTypes: [
+                {
+                    type: 'x',
+                    excludeFromSeoAnalysis: true,
+                    fields: [
+                        { name: 'title', kind: 'text', seoRole: 'h1' },
+                        { name: 'note', kind: 'text', seoRole: 'ignore' },
+                        { name: 'odd', kind: 'text', seoRole: 'h7' },
+                    ],
+                },
+                { type: 'y' },
+            ],
+        });
+
+        expect(parsed.sectionTypes.map((type) => type.excludeFromSeoAnalysis)).toEqual([true, false]);
+        expect(parsed.sectionTypes[0]?.fields.map((field) => field.seoRole)).toEqual(['h1', 'ignore', undefined]);
+    });
+
     it('defaults an unknown category to content and refuses a document without section types', () => {
         expect(parseContentModel({ sectionTypes: [{ type: 'x', category: 'odd' }] }).sectionTypes[0]?.category).toBe(
             'content',

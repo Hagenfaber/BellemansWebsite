@@ -180,6 +180,58 @@ public class ContentModelSchemaValidatorTests
         Validate(field).Should().Equal($"Field 'hero.accent' has group '{group}', which is not a valid name.");
     }
 
+    [Theory]
+    [InlineData(FieldKind.Text, "h1")]
+    [InlineData(FieldKind.Text, "h2")]
+    [InlineData(FieldKind.LongText, "h3")]
+    [InlineData(FieldKind.Text, "ignore")]
+    [InlineData(FieldKind.Markdown, "ignore")]
+    [InlineData(FieldKind.Image, "ignore")]
+    [InlineData(FieldKind.List, "ignore")]
+    public void Validate_SeoRoleThatFitsTheKind_IsAccepted(FieldKind kind, string role)
+    {
+        var field = kind == FieldKind.List ? List("title", Field("text")) : Field("title", kind);
+
+        Validate(WithSeoRole(field, role)).Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("H1")]
+    [InlineData("h4")]
+    [InlineData("heading")]
+    [InlineData("")]
+    public void Validate_UnknownSeoRole_IsAProblem(string role)
+    {
+        Validate(WithSeoRole(Field("title"), role)).Should().Equal(
+            $"Field 'hero.title' has seoRole '{role}'; use one of h1, h2, h3, ignore.");
+    }
+
+    [Theory]
+    [InlineData(FieldKind.Markdown)]
+    [InlineData(FieldKind.Link)]
+    [InlineData(FieldKind.Image)]
+    [InlineData(FieldKind.Select)]
+    public void Validate_HeadingSeoRoleOnAKindThatIsNotPlainText_IsAProblem(FieldKind kind)
+    {
+        var field = new FieldDefinition
+        {
+            Name = "title",
+            Kind = kind,
+            Label = "Title",
+            SeoRole = "h2",
+            Options = [new FieldOption("a", null)],
+        };
+
+        Validate(field).Should().Equal("Field 'hero.title' has seoRole 'h2', but only a text or longText field can be a heading.");
+    }
+
+    [Fact]
+    public void Validate_SeoRoleOfAListItemField_IsChecked()
+    {
+        Validate(List("items", WithSeoRole(Field("title"), "h5"))).Should().Equal(
+            "Field 'hero.items.title' has seoRole 'h5'; use one of h1, h2, h3, ignore.");
+    }
+
     [Fact]
     public void Validate_GlobalFields_AreCheckedToo()
     {
@@ -203,6 +255,15 @@ public class ContentModelSchemaValidatorTests
     private static SectionType Section(string type) => new() { Type = type, Label = type, Category = "content" };
 
     private static FieldDefinition Field(string name, FieldKind kind = FieldKind.Text) => new() { Name = name, Kind = kind, Label = name };
+
+    private static FieldDefinition WithSeoRole(FieldDefinition field, string role) => new()
+    {
+        Name = field.Name,
+        Kind = field.Kind,
+        Label = field.Label,
+        Fields = field.Fields,
+        SeoRole = role,
+    };
 
     private static FieldDefinition List(string name, params FieldDefinition[] fields) =>
         new() { Name = name, Kind = FieldKind.List, Label = name, Fields = fields };

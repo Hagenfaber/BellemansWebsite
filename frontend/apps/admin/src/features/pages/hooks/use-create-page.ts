@@ -4,7 +4,8 @@ import type { FieldErrors, ValidationMessages } from '@/lib/api/problem-details'
 import { type CreatePageInput, useCreatePageMutation } from '../api/use-create-page-mutation';
 import { PAGES_TEXT } from '../utils/pages-text';
 
-const CREATE_PAGE_MESSAGES: ValidationMessages = {
+/** The create-page refusals in the app's words, per field; the new-post form uses them too. */
+export const CREATE_PAGE_MESSAGES: ValidationMessages = {
     'Page.TitleRequired': { field: 'title', message: PAGES_TEXT.create.titleRequired },
     'Page.TitleTooLong': { field: 'title', message: PAGES_TEXT.create.titleTooLong },
     'slug.invalid': { field: 'slug', message: PAGES_TEXT.slug.invalid },

@@ -4,6 +4,7 @@ using Brickhouse.Domain.Languages;
 using Brickhouse.Domain.Media;
 using Brickhouse.Domain.Pages;
 using Brickhouse.Domain.Publishing;
+using Brickhouse.Domain.Redirects;
 using JV.ResultUtilities;
 
 namespace Brickhouse.Domain.Seeding;
@@ -13,7 +14,7 @@ namespace Brickhouse.Domain.Seeding;
 /// start. Three phases, each saved before the next reads: languages (missing codes only, existing
 /// ones untouched); media (missing ids uploaded and processed, files missing from storage stored
 /// again); then globals (only when absent) and pages (only when no page exists), published as
-/// version 1 by <c>seed</c> with the draft equal to the published document.
+/// version 1 by <c>seed</c> with the draft equal to the published document, with the seed's redirects.
 /// </summary>
 public sealed class ContentSeeder(
     ILanguageRepository languages,
@@ -22,6 +23,7 @@ public sealed class ContentSeeder(
     MediaService mediaService,
     IPageRepository pages,
     IGlobalsRepository globals,
+    IRedirectRepository redirects,
     DocumentValidator validator,
     DocumentValidationContextFactory contexts,
     TimeProvider time)
@@ -75,7 +77,11 @@ public sealed class ContentSeeder(
     }
 
     public async Task SeedContentAsync(
-        GlobalsDocument? globalsSeed, IReadOnlyList<PageSeed> pageSeeds, SeedReport report, CancellationToken cancellationToken)
+        GlobalsDocument? globalsSeed,
+        IReadOnlyList<PageSeed> pageSeeds,
+        IReadOnlyList<RedirectRule> redirectSeeds,
+        SeedReport report,
+        CancellationToken cancellationToken)
     {
         var context = await contexts.CreateAsync(cancellationToken);
         var seededContext = WithPages(context, pageSeeds);
@@ -87,7 +93,8 @@ public sealed class ContentSeeder(
 
         if (!await pages.AnyAsync(cancellationToken))
         {
-            SeedPages(pageSeeds, seededContext, edit, report);
+            var seeded = SeedPages(pageSeeds, seededContext, edit, report);
+            SeedRedirects(redirectSeeds, SiteRoutes.LivePaths(seeded, seededContext.DefaultLanguage), edit, report);
         }
     }
 
@@ -108,23 +115,89 @@ public sealed class ContentSeeder(
         report.Warned(issues.Count);
     }
 
-    private void SeedPages(IReadOnlyList<PageSeed> seeds, DocumentValidationContext context, Edit edit, SeedReport report)
+    /// <summary>Seeds the pages, then the posts (which need their blog page's routes); returns what was seeded.</summary>
+    private List<Page> SeedPages(IReadOnlyList<PageSeed> seeds, DocumentValidationContext context, Edit edit, SeedReport report)
     {
+        var seeded = new List<Page>();
+        foreach (var seed in seeds.OrderBy(seed => seed.Kind))
+        {
+            var page = SeedPage(seed, seeded, context, edit, report);
+            if (page is not null)
+            {
+                seeded.Add(page);
+            }
+        }
+
+        return seeded;
+    }
+
+    private Page? SeedPage(PageSeed seed, List<Page> seeded, DocumentValidationContext context, Edit edit, SeedReport report)
+    {
+        var placement = CheckPlacement(seed, seeded);
+        if (placement.IsFailure)
+        {
+            report.Reject(seed.Id.ToString(), placement.ValidationMessages.Select(message => message.TranslationKey));
+            return null;
+        }
+
+        var blog = placement.Value;
+        var issues = validator.ValidatePage(seed.Document, new PageIdentity(seed.Id, seed.IsHome, blog?.Id), context, ValidationMode.Draft);
+        if (issues.HasErrors())
+        {
+            report.Reject(seed.Id.ToString(), issues);
+            return null;
+        }
+
+        var page = blog is null
+            ? Page.CreateSeeded(seed.Id, seed.IsHome, seed.SortOrder, seed.Document, edit)
+            : Page.CreateSeededPost(seed.Id, blog, seed.Document, edit);
+        pages.Save(page);
+        pages.AddVersion(PageVersion.Create(page, page.LatestVersion, edit));
+        report.PageAdded();
+        report.Warned(issues.Count);
+        return page;
+    }
+
+    /// <summary>A post's blog page, seeded before it; null for a page, which has no parent.</summary>
+    private static Result<Page?> CheckPlacement(PageSeed seed, List<Page> seeded)
+    {
+        if (seed.Kind == PageKind.Page)
+        {
+            return seed.ParentId is null ? Result.Ok<Page?>(null) : Result.Error(ValidationKeys.Page.ParentNotAllowed);
+        }
+
+        var blog = seeded.Find(page => page.Id == seed.ParentId && !page.IsHome && !page.IsPost);
+        return blog is null ? Result.Error(ValidationKeys.Page.BlogPageInvalid) : Result.Ok<Page?>(blog);
+    }
+
+    /// <summary>The seed's redirects, except those from a live page's path or from a path already redirected.</summary>
+    private void SeedRedirects(IReadOnlyList<RedirectRule> seeds, IReadOnlySet<string> livePaths, Edit edit, SeedReport report)
+    {
+        var fromPaths = new HashSet<string>(StringComparer.Ordinal);
         foreach (var seed in seeds)
         {
-            var issues = validator.ValidatePage(seed.Document, new PageIdentity(seed.Id, seed.IsHome), context, ValidationMode.Draft);
-            if (issues.HasErrors())
+            var (created, redirect) = Redirect.Create(seed, isAutomatic: false, edit);
+            var outcome = created.IsFailure ? created : CheckRedirect(redirect.FromPath, livePaths, fromPaths);
+            if (outcome.IsFailure)
             {
-                report.Reject(seed.Id.ToString(), issues);
+                report.Reject(seed.FromPath, outcome.ValidationMessages.Select(message => message.TranslationKey));
                 continue;
             }
 
-            var page = Page.CreateSeeded(seed.Id, seed.IsHome, seed.SortOrder, seed.Document, edit);
-            pages.Save(page);
-            pages.AddVersion(PageVersion.Create(page, page.LatestVersion, edit));
-            report.PageAdded();
-            report.Warned(issues.Count);
+            redirects.Save(redirect);
+            fromPaths.Add(redirect.FromPath);
+            report.RedirectAdded();
         }
+    }
+
+    private static Result CheckRedirect(string fromPath, IReadOnlySet<string> livePaths, HashSet<string> fromPaths)
+    {
+        if (livePaths.Contains(fromPath))
+        {
+            return Result.Error(ValidationKeys.Redirect.FromPathIsLivePage);
+        }
+
+        return fromPaths.Contains(fromPath) ? Result.Error(ValidationKeys.Redirect.AlreadyExists, fromPath) : Result.Ok();
     }
 
     private async Task<Result> ImportAsync(

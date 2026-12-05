@@ -42,6 +42,11 @@ public static class ValidationMessages
         [ValidationKeys.Page.ScheduleInPast.TranslationKey] = "Choose a moment in the future.",
         [ValidationKeys.Page.OrderMismatch.TranslationKey] = "List every page exactly once.",
         [ValidationKeys.Page.RedirectTargetInvalid.TranslationKey] = "Redirect to another existing page.",
+        [ValidationKeys.Page.BlogPageInvalid.TranslationKey] =
+            "An article belongs to an existing page that is not the home page or another article.",
+        [ValidationKeys.Page.ParentNotAllowed.TranslationKey] = "Only an article belongs to a blog page.",
+        [ValidationKeys.Page.HasPosts.TranslationKey] =
+            "This page still holds {0} articles; delete them first.",
         [ValidationKeys.Redirect.FromPathInvalid.TranslationKey] = "Enter the old path, such as /oude-pagina.",
         [ValidationKeys.Redirect.ToPathInvalid.TranslationKey] = "Enter the new path, such as /nieuwe-pagina.",
         [ValidationKeys.Redirect.StatusCodeInvalid.TranslationKey] = "A redirect is permanent (301) or temporary (302).",

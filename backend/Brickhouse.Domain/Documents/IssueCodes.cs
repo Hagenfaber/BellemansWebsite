@@ -34,6 +34,8 @@ public static class IssueCodes
     public const string SlugDuplicate = "slug.duplicate";
     public const string SlugHomeMustBeEmpty = "slug.homeMustBeEmpty";
     public const string HomeMustBePublished = "home.mustBePublishedInDefaultLanguage";
+    public const string PostDateRequired = "post.dateRequired";
+    public const string PostOnlyOnPosts = "post.onlyOnPosts";
 
     /// <summary>Every code, for documentation and tests.</summary>
     public static readonly IReadOnlyList<string> All =
@@ -42,6 +44,6 @@ public static class IssueCodes
         ValueNotLanguageMap, ValueTooLong, ValueNotSingleLine, ValueNotAnOption, NumberOutOfRange, NumberOffStep, ValueRequired, MarkdownRawHtml,
         LanguageInvalid, LanguageUnknown, MediaNotFound, MediaWrongKind, LinkTargetMissing, LinkInvalidUrl,
         LinkPageNotFound, ListInvalidItem, ListDuplicateItemId, ListTooMany, ListTooFew, SlugRequired, SlugInvalid,
-        SlugReservedLanguageCode, SlugDuplicate, SlugHomeMustBeEmpty, HomeMustBePublished,
+        SlugReservedLanguageCode, SlugDuplicate, SlugHomeMustBeEmpty, HomeMustBePublished, PostDateRequired, PostOnlyOnPosts,
     ];
 }

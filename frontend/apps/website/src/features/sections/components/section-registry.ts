@@ -12,6 +12,7 @@ import { ImageCardSection } from './image-card-section';
 import { ImageHeroSection } from './image-hero-section';
 import { ImageListSection } from './image-list-section';
 import { ImageTextSection } from './image-text-section';
+import { PostListSection } from './post-list-section';
 import { QuoteSection } from './quote-section';
 import { RichTextSection } from './rich-text-section';
 import { VideoHeroSection } from './video-hero-section';
@@ -32,4 +33,5 @@ export const SECTION_COMPONENTS: Readonly<Record<SectionType, ComponentType<Sect
     contactDetails: ContactDetailsSection,
     contactForm: ContactFormSection,
     article: ArticleSection,
+    postList: PostListSection,
 };

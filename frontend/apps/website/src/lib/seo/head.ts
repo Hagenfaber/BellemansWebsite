@@ -1,11 +1,13 @@
 import type { JSX } from 'react';
 import type { ResolvedPage } from '@/lib/api/types';
+import { type ListedPost, postMetaOf } from '@/lib/blog/posts';
 import { toImage } from '@/lib/content/resolved-values';
 import type { SiteGlobals } from '@/lib/site/globals';
 import type { SiteData } from '@/lib/site/page-data';
-import { toAbsoluteUrl } from '@/lib/site/paths';
-import { buildFaqStructuredData, type FaqEntry } from './faq-structured-data';
-import { OG_TYPE } from './site-constants';
+import { feedPath, toAbsoluteUrl } from '@/lib/site/paths';
+import type { FaqEntry } from './faq-structured-data';
+import { jsonLdScript } from './json-ld';
+import { OG_ARTICLE_TYPE, OG_TYPE } from './site-constants';
 import { buildStructuredData } from './structured-data';
 
 export type HeadTags = {
@@ -18,11 +20,6 @@ export const X_DEFAULT_HREFLANG = 'x-default';
 
 const NO_INDEX = { name: 'robots', content: 'noindex' };
 
-const jsonLd = (data: unknown): JSX.IntrinsicElements['script'] => ({
-    type: 'application/ld+json',
-    children: JSON.stringify(data),
-});
-
 /** The site's favicon from the theme; no icon link when the site has none. */
 export const buildFaviconLinks = (globals: Pick<SiteGlobals, 'favicon'>): HeadTags['links'] => {
     if (!globals.favicon) {
@@ -32,23 +29,29 @@ export const buildFaviconLinks = (globals: Pick<SiteGlobals, 'favicon'>): HeadTa
     return [{ rel: 'icon', href: globals.favicon.url }];
 };
 
-/** Tags every page of a language shares: Open Graph site tags, the favicon and the organisation JSON-LD. */
-const buildSiteHead = (globals: SiteGlobals, siteUrl: string): HeadTags => {
-    const structuredData = buildStructuredData(globals, siteUrl);
-    return {
-        meta: [
-            { property: 'og:type', content: OG_TYPE },
-            { property: 'og:site_name', content: globals.siteName },
-            { property: 'og:locale', content: globals.ogLocale },
-        ],
-        links: buildFaviconLinks(globals),
-        scripts: structuredData ? [jsonLd(structuredData)] : [],
-    };
+/** Open Graph tags every page of a language shares. */
+const buildSiteMeta = (globals: SiteGlobals): HeadTags['meta'] => [
+    { property: 'og:site_name', content: globals.siteName },
+    { property: 'og:locale', content: globals.ogLocale },
+];
+
+/** A post is an Open Graph article with its publication date; every other page a website. */
+const buildTypeMeta = (page: ResolvedPage): HeadTags['meta'] => {
+    const post = postMetaOf(page);
+    if (!post) {
+        return [{ property: 'og:type', content: OG_TYPE }];
+    }
+
+    return [
+        { property: 'og:type', content: OG_ARTICLE_TYPE },
+        ...(post.date ? [{ property: 'article:published_time', content: post.date }] : []),
+        ...(page.dateModified ? [{ property: 'article:modified_time', content: page.dateModified }] : []),
+    ];
 };
 
-/** The page's own share image, else the site's default, else the logo; nothing when the site has none. */
+/** The page's own share image, else a post's cover, else the site's default, else the logo; nothing when none. */
 const buildOgImage = (page: ResolvedPage, globals: SiteGlobals): HeadTags['meta'] => {
-    const image = toImage(page.seo.ogImage) ?? globals.ogImage ?? globals.logo;
+    const image = toImage(page.seo.ogImage) ?? postMetaOf(page)?.coverImage ?? globals.ogImage ?? globals.logo;
     if (!image) {
         return [];
     }
@@ -74,37 +77,62 @@ const buildAlternateLinks = (siteUrl: string, page: ResolvedPage, defaultLanguag
     return [...links, { rel: 'alternate', hrefLang: X_DEFAULT_HREFLANG, href: toAbsoluteUrl(siteUrl, fallback.href) }];
 };
 
+/** The language's RSS feed, announced on the pages that are about posts: posts and pages listing them. */
+const buildFeedLinks = (
+    siteUrl: string,
+    page: ResolvedPage,
+    defaultLanguage: string,
+    globals: SiteGlobals,
+    listsPosts: boolean,
+): HeadTags['links'] => {
+    if (page.kind !== 'post' && !listsPosts) {
+        return [];
+    }
+
+    return [
+        {
+            rel: 'alternate',
+            type: 'application/rss+xml',
+            title: globals.siteName || undefined,
+            href: toAbsoluteUrl(siteUrl, feedPath(page.language, defaultLanguage)),
+        },
+    ];
+};
+
 type PageHeadOptions = SiteData & {
     page: ResolvedPage;
     faqEntries?: readonly FaqEntry[];
+    /** The posts the page's post lists show; undefined when it has none. */
+    listedPosts?: readonly ListedPost[];
 };
 
-/** Title, description, canonical, alternates, Open Graph, FAQ JSON-LD and noindex of one page. */
+/** Title, description, canonical, alternates, the RSS feed, Open Graph, the JSON-LD graph and noindex of one page. */
 export const buildPageHead = (
-    { site, siteUrl, page, faqEntries = [] }: PageHeadOptions,
+    { site, siteUrl, page, faqEntries = [], listedPosts }: PageHeadOptions,
     globals: SiteGlobals,
 ): HeadTags => {
     const canonical = toAbsoluteUrl(siteUrl, page.path);
-    const faq = buildFaqStructuredData(faqEntries);
-    const siteHead = buildSiteHead(globals, siteUrl);
+    const structuredData = buildStructuredData({ site, siteUrl, page, globals, faqEntries, listedPosts });
 
     return {
         meta: [
             { title: page.seo.title },
             { name: 'description', content: page.seo.description },
             ...(page.seo.noIndex ? [NO_INDEX] : []),
-            ...siteHead.meta,
+            ...buildTypeMeta(page),
+            ...buildSiteMeta(globals),
             { property: 'og:title', content: page.seo.title },
             { property: 'og:description', content: page.seo.description },
             { property: 'og:url', content: canonical },
             ...buildOgImage(page, globals),
         ],
         links: [
-            ...siteHead.links,
+            ...buildFaviconLinks(globals),
             { rel: 'canonical', href: canonical },
             ...buildAlternateLinks(siteUrl, page, site.defaultLanguage),
+            ...buildFeedLinks(siteUrl, page, site.defaultLanguage, globals, listedPosts !== undefined),
         ],
-        scripts: [...siteHead.scripts, ...(faq ? [jsonLd(faq)] : [])],
+        scripts: [jsonLdScript(structuredData)],
     };
 };
 

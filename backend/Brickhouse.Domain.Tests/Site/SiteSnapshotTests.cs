@@ -17,7 +17,7 @@ public class SiteSnapshotTests
             ["en"] = DomainFixtures.Localization("about", published: false),
             ["de"] = DomainFixtures.Localization("ueber"),
         },
-    });
+    }, DomainFixtures.Now);
 
     [Fact]
     public void DefaultLanguage_IsTheDefaultLanguagesCode()
@@ -73,7 +73,7 @@ public class SiteSnapshotTests
         var englishDraft = new SitePage(Guid.CreateVersion7(), false, 0, new PageDocument
         {
             Localized = new Dictionary<string, PageLocalization> { ["en"] = DomainFixtures.Localization("draft", published: false) },
-        });
+        }, DomainFixtures.Now);
 
         DomainFixtures.Snapshot(pages: [englishDraft]).PathOf(englishDraft, "en").Should().BeNull();
     }

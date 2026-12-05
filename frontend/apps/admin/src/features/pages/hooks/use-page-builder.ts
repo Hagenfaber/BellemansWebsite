@@ -6,8 +6,11 @@ import type { EditorLanguages, PageDocument } from '@/features/editor/types';
 import { mergeIssues, type PageAction, pageReducer, randomId } from '@/features/editor/utils';
 import { useSavePageDraft } from '../api/use-save-page-draft';
 import type { BuilderSession, PageDetail, PageSummary } from '../types';
+import { pagePath } from '../utils/page-paths';
 import { pageTitle } from '../utils/page-title';
 import { validatePage } from '../utils/page-validation';
+import { isPost, pathInLanguage, postPath, slugNeighbours } from '../utils/posts';
+import type { PagePathLookup } from '../utils/seo-paper';
 
 type UsePageBuilderOptions = {
     initial: PageDetail;
@@ -25,9 +28,6 @@ type UsePageBuilderReturn = {
     context: EditorContextValue;
     load: (detail: PageDetail) => void;
 };
-
-const otherSlugs = (pages: readonly PageSummary[], pageId: string, language: string) =>
-    pages.filter((page) => page.id !== pageId).map((page) => page.localized[language]?.slug ?? '');
 
 /** The builder's state: the document with undo and autosave, the server's answer, findings and context. */
 export const usePageBuilder = (options: UsePageBuilderOptions): UsePageBuilderReturn => {
@@ -54,18 +54,36 @@ export const usePageBuilder = (options: UsePageBuilderOptions): UsePageBuilderRe
         [pages, languages.defaultLanguage],
     );
     const pageLabel = useCallback((id: string) => pageOptions.find((page) => page.id === id)?.label, [pageOptions]);
+    const pagePathOf = useCallback<PagePathLookup>(
+        (id, language) => pathInLanguage(pages, id, language, languages.defaultLanguage),
+        [pages, languages.defaultLanguage],
+    );
+    const post = isPost(server);
+    const blogId = post ? (server.parentId ?? undefined) : undefined;
+    const ownPath = (slug: string, language: string): string => {
+        if (!post) {
+            return pagePath(slug, language, languages.defaultLanguage);
+        }
+
+        return postPath((blogId && pagePathOf(blogId, language)) || '/…', slug);
+    };
+    const neighbours = useMemo(
+        () => slugNeighbours(pages, { id: server.id, kind: server.kind, parentId: server.parentId }),
+        [pages, server.id, server.kind, server.parentId],
+    );
 
     const issues = useMemo(() => {
         const client = validatePage(document, {
             model,
             defaultLanguage: languages.defaultLanguage,
             isHome: server.isHome,
+            isPost: post,
             languageCodes,
-            takenSlugs: (language) => otherSlugs(pages, server.id, language),
+            takenSlugs: (language) => neighbours.map((page) => page.localized[language]?.slug ?? ''),
         });
         const fromServer = autosave.state.error?.issues.length ? autosave.state.error.issues : autosave.state.issues;
         return mergeIssues(fromServer, client);
-    }, [document, model, languages.defaultLanguage, server, languageCodes, pages, autosave.state]);
+    }, [document, model, languages.defaultLanguage, server, post, languageCodes, neighbours, autosave.state]);
 
     const session: BuilderSession = {
         server,
@@ -74,6 +92,10 @@ export const usePageBuilder = (options: UsePageBuilderOptions): UsePageBuilderRe
         issues,
         languageCodes,
         pageLabel,
+        pagePathOf,
+        isPost: post,
+        blogId,
+        ownPath,
         flush: autosave.flush,
         load,
     };

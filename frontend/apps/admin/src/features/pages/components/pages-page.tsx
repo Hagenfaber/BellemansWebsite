@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/layout';
 import { useSiteLanguages } from '@/features/languages/hooks';
 import { usePagesQuery } from '../api/use-pages-query';
 import { PAGES_TEXT } from '../utils/pages-text';
+import { isPost } from '../utils/posts';
 import { CreatePageDialog } from './create-page-dialog';
 import { PagesList } from './pages-list';
 
@@ -22,7 +23,7 @@ export const PagesPage = () => {
                 <QueryErrorMessage error={error} message={text.loadFailed} onRetry={() => void pages.refetch()} />
             )}
             {!error && (!pages.data || !defaultLanguage) && <LoadingBlock rows={5} />}
-            {pages.data && defaultLanguage && pages.data.length === 0 && (
+            {pages.data && defaultLanguage && !pages.data.some((page) => !isPost(page)) && (
                 <p className="text-sm text-muted-foreground">{text.empty}</p>
             )}
             {pages.data && defaultLanguage && <PagesList pages={pages.data} defaultLanguage={defaultLanguage} />}

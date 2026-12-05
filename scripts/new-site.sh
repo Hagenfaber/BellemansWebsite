@@ -43,10 +43,10 @@ remove_partial_site() {
   fi
 }
 
-# fill_placeholders FILE SLUG DB_NAME DISPLAY_NAME: prints FILE with its placeholders replaced and the
+# fill_placeholders FILE SLUG DB_NAME DISPLAY_NAME [INDEXNOW_KEY]: prints FILE with its placeholders replaced and the
 # template-only block of a README (between the template:start and template:end markers) removed.
 fill_placeholders() {
-  local file=$1 slug=$2 db_name=$3 display_name=$4 line skipping=
+  local file=$1 slug=$2 db_name=$3 display_name=$4 indexnow_key=${5:-} line skipping=
   while IFS= read -r line || [[ -n $line ]]; do
     case $line in
       '<!-- template:start'*) skipping=1 && continue ;;
@@ -56,6 +56,7 @@ fill_placeholders() {
     line=${line//__SLUG__/"$slug"}
     line=${line//__DB_NAME__/"$db_name"}
     line=${line//__DISPLAY_NAME__/"$display_name"}
+    line=${line//__INDEXNOW_KEY__/"$indexnow_key"}
     printf '%s\n' "$line"
   done <"$file"
 }
@@ -125,13 +126,16 @@ main() {
   target=$root/sites/$slug
   # Postgres identifiers: hyphens would need quoting everywhere, underscores do not.
   db_name=${slug//-/_}
+  # IndexNow's key for the site: 32 hex characters, public by design (docs/search-engines.md).
+  local indexnow_key
+  indexnow_key=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
   [[ -d $template_dir ]] || fail "$template_dir not found"
   [[ ! -e $target ]] || fail "$target already exists"
 
   if [[ -n $dry_run ]]; then
     echo "Dry run: would copy $template_dir to $target and write this site.env:"
     echo
-    fill_placeholders "$template_dir/site.env" "$slug" "$db_name" "$display_name"
+    fill_placeholders "$template_dir/site.env" "$slug" "$db_name" "$display_name" "$indexnow_key"
     echo
     echo "...and render the realm with scripts/render-realm.sh $slug${dev_users:+ --dev-users}."
     return 0
@@ -146,7 +150,7 @@ main() {
   local file
   for file in "${templated_files[@]}"; do
     [[ -f $target/$file ]] || continue
-    fill_placeholders "$template_dir/$file" "$slug" "$db_name" "$display_name" >"$target/$file"
+    fill_placeholders "$template_dir/$file" "$slug" "$db_name" "$display_name" "$indexnow_key" >"$target/$file"
   done
 
   "$script_dir/render-realm.sh" "$slug" ${dev_users:+--dev-users}

@@ -21,9 +21,19 @@ export type PageLocalized = {
     navigationLabel: string;
     metaTitle: string;
     metaDescription: string;
+    /** The search term the page should be found on; only the admin's SEO analysis uses it. */
+    focusKeyphrase: string;
     ogImage: ImageValue | null;
     noIndex: boolean;
     published: boolean;
+    /** Posts only: the teaser on the blog list (the meta description when empty), at most 300 characters. */
+    excerpt?: string | null;
+};
+
+/** A post's own data: the date shown and sorted on (`YYYY-MM-DD`) and the image on the blog list. */
+export type PostMeta = {
+    date: string;
+    coverImage: ImageValue | null;
 };
 
 export type PageDocument = {
@@ -31,6 +41,8 @@ export type PageDocument = {
     /** A language without an entry is not published for this page. */
     localized: Record<string, PageLocalized>;
     sections: Section[];
+    /** Set for a post, absent (or null) for an ordinary page. */
+    post?: PostMeta | null;
 };
 
 export type GlobalsDocument = { values: Values };

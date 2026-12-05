@@ -9,7 +9,6 @@ import { useBuilderView } from '../hooks/use-builder-view';
 import { usePageBuilder } from '../hooks/use-page-builder';
 import type { PageDetail, PageSummary } from '../types';
 import type { BuilderSearch } from '../utils/builder-search';
-import { pagePath } from '../utils/page-paths';
 import { BuilderHeader } from './builder-header';
 import { BuilderTabs } from './builder-tabs';
 import { PageConflictDialog } from './page-conflict-dialog';
@@ -84,7 +83,7 @@ export const PageBuilder = ({
                         <div className="hidden xl:block">
                             <div className="sticky top-28 h-[calc(100vh-8rem)]">
                                 <PreviewPane
-                                    path={pagePath(previewSlug, view.previewLanguage, defaultLanguage)}
+                                    path={session.ownPath(previewSlug, view.previewLanguage)}
                                     refreshKey={editor.autosave.state.revision}
                                     device={view.device}
                                     onDevice={(device) => onSearchChange({ device })}

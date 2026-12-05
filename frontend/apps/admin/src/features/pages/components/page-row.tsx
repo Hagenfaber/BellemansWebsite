@@ -1,7 +1,7 @@
 import { Badge } from '@brickhouse/ui/ui/badge';
 import { Button } from '@brickhouse/ui/ui/button';
 import { Link } from '@tanstack/react-router';
-import { CalendarClock, Copy, Home, Pencil } from 'lucide-react';
+import { CalendarClock, Copy, Home, Newspaper, Pencil } from 'lucide-react';
 import { DragHandle, SortableItem } from '@/components/sortable';
 import { useAuth } from '@/lib/auth/use-auth';
 import { formatDateTime, formatRelative } from '@/lib/format';
@@ -16,12 +16,14 @@ type PageRowProps = {
     page: PageSummary;
     title: string;
     defaultLanguage: string;
+    /** The posts under this page; a blog page links to them. */
+    postCount: number;
     redirectTargets: { id: string; title: string }[];
     onDuplicate: () => void;
 };
 
 /** A page in the overview: its name and addresses, status, last edit and actions. */
-export const PageRow = ({ page, title, defaultLanguage, redirectTargets, onDuplicate }: PageRowProps) => {
+export const PageRow = ({ page, title, defaultLanguage, postCount, redirectTargets, onDuplicate }: PageRowProps) => {
     const { can } = useAuth();
     const now = useMinuteClock();
     const text = PAGES_TEXT.overview;
@@ -51,6 +53,17 @@ export const PageRow = ({ page, title, defaultLanguage, redirectTargets, onDupli
                                 </Badge>
                             )}
                             {!page.showInNavigation && <Badge variant="muted">{text.notInMenu}</Badge>}
+                            {postCount > 0 && (
+                                <Link
+                                    to="/blog"
+                                    search={{ blog: page.id }}
+                                    aria-label={text.postsLabel(title)}
+                                    className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-xs font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                    <Newspaper className="size-3" aria-hidden="true" />
+                                    {text.posts(postCount)}
+                                </Link>
+                            )}
                         </div>
                         <p className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
                             {languages.map(([code, localized]) => (
@@ -78,7 +91,12 @@ export const PageRow = ({ page, title, defaultLanguage, redirectTargets, onDupli
                             <span className="sr-only sm:not-sr-only">{text.duplicate}</span>
                         </Button>
                         {can('deletePages') && !page.isHome && (
-                            <DeletePageDialog page={page} title={title} targets={redirectTargets} />
+                            <DeletePageDialog
+                                page={page}
+                                title={title}
+                                targets={redirectTargets}
+                                postCount={postCount}
+                            />
                         )}
                     </div>
                 </div>

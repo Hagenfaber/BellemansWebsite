@@ -88,6 +88,19 @@ public static class DomainFixtures
         return page;
     }
 
+    /// <summary>A post's document published in every given language at the given slug, dated <paramref name="date"/>.</summary>
+    public static PageDocument PostDocument(DateOnly date, params (string Language, string Slug)[] slugs) =>
+        Document(slugs) with { Post = new PostMetadata(date, CoverImage: null) };
+
+    public static Page Post(Page blog, PageDocument draft) => Domain.Pages.Page.CreatePost(blog.Id, draft, Edit());
+
+    public static Page PublishedPost(Page blog, PageDocument document)
+    {
+        var post = Post(blog, document);
+        post.Publish(Edit(), blog);
+        return post;
+    }
+
     /// <summary>The home page, published in Dutch unless another document is given.</summary>
     public static Page HomePage(PageDocument? document = null) =>
         Domain.Pages.Page.CreateSeeded(Guid.CreateVersion7(), isHome: true, sortOrder: 0, document ?? Document(("nl", "")), Edit());
