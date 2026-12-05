@@ -31,7 +31,7 @@ export const ListItemCard = ({ listField, item, position, path, issuePath, expan
     return (
         <SortableItem id={item.id}>
             {(handle) => (
-                <div className="rounded-lg border border-primary/15 bg-background/40">
+                <div className="min-w-0 rounded-lg border border-primary/15 bg-background/40">
                     <div className="flex items-center gap-1 p-1.5">
                         <DragHandle label={name} {...handle} />
                         <button
@@ -41,7 +41,7 @@ export const ListItemCard = ({ listField, item, position, path, issuePath, expan
                             className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                             <Chevron className="size-4 shrink-0" aria-hidden="true" />
-                            <span className="font-medium text-primary">{name}</span>
+                            <span className="shrink-0 font-medium text-primary">{name}</span>
                             {summary && <span className="truncate text-muted-foreground">{summary}</span>}
                             {flagged && (
                                 <span className="size-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true" />

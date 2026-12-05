@@ -49,7 +49,7 @@ export const ListField = ({ field, values, path, issuePath }: ListFieldProps) =>
     };
 
     return (
-        <section aria-labelledby={`${id}-label`} className="grid gap-2">
+        <section aria-labelledby={`${id}-label`} className="grid grid-cols-1 gap-2">
             <div className="flex items-end justify-between gap-2">
                 <FieldLabel id={`${id}-label`} field={field} />
                 <span className="text-xs text-muted-foreground">
@@ -65,7 +65,7 @@ export const ListField = ({ field, values, path, issuePath }: ListFieldProps) =>
                 }
                 onMove={actions.move}
             >
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 gap-2">
                     {items.map((item, index) => (
                         <ListItemCard
                             key={item.id}

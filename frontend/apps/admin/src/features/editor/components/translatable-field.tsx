@@ -22,9 +22,9 @@ export const TranslatableField = ({ field, values, path, issuePath }: Translatab
         : [languages.defaultLanguage];
 
     return (
-        <div role="group" aria-labelledby={`${baseId}-name`} className="grid gap-2">
+        <div role="group" aria-labelledby={`${baseId}-name`} className="grid grid-cols-1 gap-2">
             <FieldLabel id={`${baseId}-name`} field={field} />
-            <div className={cn('grid gap-4', shown.length > 1 && 'lg:grid-cols-2')}>
+            <div className={cn('grid grid-cols-1 gap-4', shown.length > 1 && 'lg:grid-cols-2')}>
                 {shown.map((language) => (
                     <LanguageCell
                         key={language}

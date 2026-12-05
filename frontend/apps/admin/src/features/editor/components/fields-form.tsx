@@ -15,7 +15,7 @@ type FieldsFormProps = {
 
 /** The form of a values object, generated from the schema's fields in their order. */
 export const FieldsForm = ({ fields, values, path, issuePath }: FieldsFormProps) => (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
         {groupFields(fields).map((group) =>
             group.kind === 'collapsed' ? (
                 <CollapsedFieldGroup

@@ -37,7 +37,7 @@ export const CollapsedFieldGroup = ({ label, fields, values, path, issuePath }: 
                 <span className="font-normal text-muted-foreground">({fields.length})</span>
             </button>
             {expanded && (
-                <div id={id} className="grid gap-5 border-t border-primary/10 p-3">
+                <div id={id} className="grid grid-cols-1 gap-5 border-t border-primary/10 p-3">
                     {fields.map((field) => (
                         <FieldRow key={field.name} field={field} values={values} path={path} issuePath={issuePath} />
                     ))}
