@@ -1,0 +1,193 @@
+# Deployment stack for one site (Portainer or `docker compose -f docker/stack.yml --env-file stack.env up -d`).
+# Runs the published images from GHCR; the TLS reverse proxy in front of it is not part of this file.
+# Step-by-step instructions: docs/deployment.md.
+#
+# Public names, routed by the TLS proxy to the host ports below (or attach the four services to the proxy's
+# network instead and drop the ports):
+#   WEBSITE_URL → website  :3000    ADMIN_URL → admin    :5301
+#   AUTH_URL    → keycloak :8190    MEDIA_URL → rustfs   :9400
+# Internal only: postgres, keycloak-db, admin-api, public-api.
+name: ${SITE_SLUG:?}
+
+x-connection-string: &connection-string Host=postgres;Port=5432;Database=${DB_NAME:?};Username=cms;Password=${DB_PASSWORD:?}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?}
+      POSTGRES_USER: cms
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cms -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak-db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+    volumes:
+      - keycloak-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    restart: unless-stopped
+    ports:
+      - "${AUTH_PORT:-8190}:8080"
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      # The public URL; tokens carry it as issuer. The proxy terminates TLS and sends X-Forwarded-*.
+      KC_HOSTNAME: ${AUTH_URL:?}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+    volumes:
+      # The rendered realm (scripts/render-realm.sh --output); imported once, when the realm does not exist.
+      - ${REALM_DIR:?}:/opt/keycloak/data/import:ro
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  rustfs:
+    image: rustfs/rustfs:1.0.6
+    restart: unless-stopped
+    ports:
+      - "${MEDIA_PORT:-9400}:9000"
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?}
+      RUSTFS_VOLUMES: /data
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health/ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  admin-api:
+    image: ghcr.io/hagenfaber/bellemanswebsite-admin-api:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Brickhouse: *connection-string
+      Database__MigrateOnStartup: "true"
+      Authentication__Authority: ${AUTH_URL:?}/realms/${KEYCLOAK_REALM:?}
+      Authentication__MetadataAddress: http://keycloak:8080/realms/${KEYCLOAK_REALM:?}/.well-known/openid-configuration
+      Authentication__Audience: ${API_AUDIENCE:?}
+      Authentication__RequireHttpsMetadata: "false"
+      Site__SeedPath: /site/seed
+      Media__PublicBaseUrl: ${MEDIA_URL:?}/${MEDIA_BUCKET:?}
+      Media__Storage__ServiceUrl: http://rustfs:9000
+      Media__Storage__Bucket: ${MEDIA_BUCKET:?}
+      Media__Storage__AccessKey: ${RUSTFS_ACCESS_KEY:?}
+      Media__Storage__SecretKey: ${RUSTFS_SECRET_KEY:?}
+      Media__Storage__EnsureBucket: "true"
+      Preview__SigningKey: ${PREVIEW_SIGNING_KEY:?}
+      Translation__DeepL__ApiKey: ${DEEPL_API_KEY:-}
+      ContactRequests__Sender: ${CONTACT_SENDER:-Log}
+      ContactRequests__Graph__TenantId: ${GRAPH_TENANT_ID:-}
+      ContactRequests__Graph__ClientId: ${GRAPH_CLIENT_ID:-}
+      ContactRequests__Graph__ClientSecret: ${GRAPH_CLIENT_SECRET:-}
+      ContactRequests__Graph__SenderMailbox: ${CONTACT_SENDER_MAILBOX:-}
+      ContactRequests__Graph__Recipients__0: ${CONTACT_RECIPIENTS:-}
+      IndexNow__Enabled: ${INDEXNOW_ENABLED:-false}
+      IndexNow__Key: ${INDEXNOW_KEY:-}
+      IndexNow__SiteUrl: ${WEBSITE_URL:?}
+    volumes:
+      # sites/<slug>/seed from the repository: the content of the very first start (docs/new-site.md, "Seeding").
+      - ${SEED_DIR:?}:/site/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      rustfs:
+        condition: service_healthy
+
+  public-api:
+    image: ghcr.io/hagenfaber/bellemanswebsite-public-api:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Brickhouse: *connection-string
+      Media__PublicBaseUrl: ${MEDIA_URL:?}/${MEDIA_BUCKET:?}
+      Preview__SigningKey: ${PREVIEW_SIGNING_KEY:?}
+      ForwardedHeaders__KnownNetworks__0: ${TRUSTED_PROXY_NETWORK:-172.16.0.0/12}
+    depends_on:
+      admin-api:
+        condition: service_healthy
+
+  website:
+    image: ghcr.io/hagenfaber/bellemanswebsite-frontend:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    ports:
+      - "${WEBSITE_PORT:-3000}:3000"
+    environment:
+      PUBLIC_API_URL: http://public-api:8080
+      SITE_URL: ${WEBSITE_URL:?}
+      ADMIN_URL: ${ADMIN_URL:?}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+      TRUST_PROXY: "true"
+    depends_on:
+      public-api:
+        condition: service_healthy
+
+  admin:
+    image: ghcr.io/hagenfaber/bellemanswebsite-admin:${IMAGE_TAG:-dev}
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_PORT:-5301}:8080"
+    environment:
+      # Behind the TLS proxy: trust X-Forwarded-Proto so the login redirect uses https.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      Bff__AdminApiUrl: http://admin-api:8080
+      Bff__WebsiteUrl: ${WEBSITE_URL:?}
+      Bff__DataProtectionKeysPath: /keys
+      Oidc__Authority: ${AUTH_URL:?}/realms/${KEYCLOAK_REALM:?}
+      Oidc__MetadataAddress: http://keycloak:8080/realms/${KEYCLOAK_REALM:?}/.well-known/openid-configuration
+      Oidc__ClientId: ${OIDC_CLIENT_ID:?}
+      Oidc__ClientSecret: ${OIDC_CLIENT_SECRET:?}
+      Oidc__RequireHttpsMetadata: "false"
+    volumes:
+      - bff-keys:/keys
+    depends_on:
+      admin-api:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  keycloak-db-data:
+  rustfs-data:
+  bff-keys:

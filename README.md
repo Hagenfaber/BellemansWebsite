@@ -94,7 +94,8 @@ cannot read.
 Pushing to `dev` builds the images and triggers the Portainer webhook; a `v*.*.*` tag builds them for
 production. The images are `ghcr.io/hagenfaber/bellemanswebsite-{frontend,public-api,admin-api,admin}` and
 are the same for every site; `admin` is the BFF serving the admin panel. Per-site configuration and
-secrets are described in [docs/new-site.md](docs/new-site.md).
+secrets are described in [docs/new-site.md](docs/new-site.md). To deploy a site, follow
+[docs/deployment.md](docs/deployment.md) with the stack in [docker/stack.yml](docker/stack.yml).
 
 ## Third-party licences
 
