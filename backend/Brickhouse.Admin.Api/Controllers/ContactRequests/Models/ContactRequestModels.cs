@@ -15,11 +15,12 @@ public class ContactRequestSummary
         CreatedAt = request.CreatedAt;
         Name = request.Name;
         Email = request.Email;
-        Status = request.Status;
-        Attempts = request.Attempts;
-        LastError = request.LastError;
-        SentAt = request.SentAt;
-        NextAttemptAt = request.NextAttemptAt;
+        Status = request.Notification.Status;
+        Attempts = request.Notification.Attempts;
+        LastError = request.Notification.LastError;
+        SentAt = request.Notification.SentAt;
+        NextAttemptAt = request.Notification.NextAttemptAt;
+        AutoReplyStatus = request.AutoReply?.Status;
     }
 
     public required Guid Id { get; init; }
@@ -27,19 +28,22 @@ public class ContactRequestSummary
     public required string Name { get; init; }
     public required string Email { get; init; }
 
-    [Description("pending, sent or failed.")]
+    [Description("The notification to the site owner: pending, sent or failed.")]
     public required ContactRequestStatus Status { get; init; }
 
-    [Description("Delivery attempts so far, retries by an admin included.")]
+    [Description("Notification attempts so far, retries by an admin included.")]
     public required int Attempts { get; init; }
 
-    [Description("What went wrong on the last failed attempt; null once sent.")]
+    [Description("What went wrong on the notification's last failed attempt; null once sent.")]
     public required string? LastError { get; init; }
 
     public required DateTime? SentAt { get; init; }
 
-    [Description("When a pending request is tried next; null when sent or failed.")]
+    [Description("When a pending notification is tried next; null when sent or failed.")]
     public required DateTime? NextAttemptAt { get; init; }
+
+    [Description("The automatic reply to the visitor: pending, sent or failed; null when the request gets none.")]
+    public required ContactRequestStatus? AutoReplyStatus { get; init; }
 
     public static ContactRequestSummary Map(ContactRequest request) => new(request);
 }
@@ -55,6 +59,7 @@ public sealed class ContactRequestDetail : ContactRequestSummary
         Message = request.Message;
         Language = request.Language;
         PagePath = request.PagePath;
+        AutoReply = request.AutoReply is null ? null : ContactAutoReplyDelivery.Map(request.AutoReply);
         DeliveryAttempts = [.. request.DeliveryAttempts.OrderBy(attempt => attempt.At).Select(ContactDeliveryAttempt.Map)];
     }
 
@@ -62,14 +67,49 @@ public sealed class ContactRequestDetail : ContactRequestSummary
     public required string Message { get; init; }
     public required string Language { get; init; }
     public required string PagePath { get; init; }
+
+    [Description("The automatic reply to the visitor; null when no enabled one existed in the request's language when it arrived.")]
+    public required ContactAutoReplyDelivery? AutoReply { get; init; }
+
+    [Description("Every attempt at either e-mail, oldest first.")]
     public required IReadOnlyList<ContactDeliveryAttempt> DeliveryAttempts { get; init; }
 
     public static new ContactRequestDetail Map(ContactRequest request) => new(request);
 }
 
+/// <summary>Where the automatic reply to the visitor stands; the same state machine as the notification.</summary>
+public sealed class ContactAutoReplyDelivery
+{
+    [Description("pending, sent or failed.")]
+    public required ContactRequestStatus Status { get; init; }
+
+    [Description("Attempts so far, retries by an admin included.")]
+    public required int Attempts { get; init; }
+
+    [Description("What went wrong on the last failed attempt; null once sent.")]
+    public required string? LastError { get; init; }
+
+    public required DateTime? SentAt { get; init; }
+
+    [Description("When a pending reply is tried next; null when sent or failed.")]
+    public required DateTime? NextAttemptAt { get; init; }
+
+    public static ContactAutoReplyDelivery Map(ContactDelivery delivery) => new()
+    {
+        Status = delivery.Status,
+        Attempts = delivery.Attempts,
+        LastError = delivery.LastError,
+        SentAt = delivery.SentAt,
+        NextAttemptAt = delivery.NextAttemptAt,
+    };
+}
+
 /// <summary>One delivery attempt and the provider's answer.</summary>
 public sealed class ContactDeliveryAttempt
 {
+    [Description("notification (to the site owner) or autoReply (to the visitor).")]
+    public required ContactEmailKind Kind { get; init; }
+
     public required DateTime At { get; init; }
     public required bool Success { get; init; }
 
@@ -86,6 +126,7 @@ public sealed class ContactDeliveryAttempt
 
     public static ContactDeliveryAttempt Map(DeliveryAttempt attempt) => new()
     {
+        Kind = attempt.Kind,
         At = attempt.At,
         Success = attempt.Success,
         StatusCode = attempt.StatusCode,
@@ -115,7 +156,7 @@ public sealed class ContactRequestsSummary
 {
     public required int Pending { get; init; }
 
-    [Description("Requests that need an admin: show an alert when above 0.")]
+    [Description("Requests whose notification needs an admin: show an alert when above 0.")]
     public required int Failed { get; init; }
 
     [Description("Requests older than this many days are deleted automatically.")]

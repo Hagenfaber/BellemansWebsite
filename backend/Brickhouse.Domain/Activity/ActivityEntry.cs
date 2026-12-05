@@ -41,6 +41,7 @@ public static class ActivityTargets
     public const string Media = "media";
     public const string Redirect = "redirect";
     public const string ContactRequest = "contactRequest";
+    public const string ContactEmail = "contactEmail";
 }
 
 /// <summary>Every activity action code. Stable: the admin labels them.</summary>
@@ -67,12 +68,15 @@ public static class ActivityActions
     public const string RedirectDeleted = "redirect.deleted";
     public const string ContactRetried = "contact.retried";
     public const string ContactDeleted = "contact.deleted";
+    public const string ContactEmailUpdated = "contactEmail.updated";
+    public const string ContactEmailReset = "contactEmail.reset";
+    public const string ContactEmailTested = "contactEmail.tested";
 
     public static readonly IReadOnlyList<string> All =
     [
         PageCreated, PageDuplicated, PageDeleted, PagePublished, PageDiscarded, PageScheduled, PageUnscheduled,
         PageScheduledPublishFailed, PageRestored, PagesReordered, GlobalsPublished, GlobalsDiscarded, GlobalsRestored,
         MediaUploaded, MediaUpdated, MediaDeleted, RedirectCreated, RedirectUpdated, RedirectDeleted,
-        ContactRetried, ContactDeleted,
+        ContactRetried, ContactDeleted, ContactEmailUpdated, ContactEmailReset, ContactEmailTested,
     ];
 }

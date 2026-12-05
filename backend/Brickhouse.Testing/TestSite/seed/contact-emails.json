@@ -1,0 +1,6 @@
+{
+  "notification": { "subject": "Testbericht van {{name}}", "htmlFile": "contact-emails/notification.html" },
+  "autoReplies": [
+    { "languageCode": "nl", "enabled": true, "subject": "Bedankt, {{ name }}", "htmlFile": "contact-emails/auto-reply-nl.html" }
+  ]
+}

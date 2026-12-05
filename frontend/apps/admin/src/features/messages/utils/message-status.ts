@@ -1,4 +1,4 @@
-import type { ContactRequestStatus } from '../types';
+import type { ContactRequestDetail, ContactRequestStatus } from '../types';
 import { MESSAGES_TEXT } from './messages-text';
 
 /** The badge variants a status uses; a subset of the UI kit's Badge variants. */
@@ -42,3 +42,12 @@ export const pendingRefetchInterval = (
     statuses: readonly ContactRequestStatus[],
     intervalMs: number,
 ): number | false => (statuses.includes('pending') ? intervalMs : false);
+
+/** The statuses of both e-mails of a message: the notification, and the auto-reply when it has one. */
+export const deliveryStatuses = (
+    request: Pick<ContactRequestDetail, 'status'> & { autoReplyStatus?: ContactRequestStatus | null },
+): ContactRequestStatus[] => (request.autoReplyStatus ? [request.status, request.autoReplyStatus] : [request.status]);
+
+/** "Opnieuw versturen" re-queues every failed e-mail of a message, so it applies when either failed. */
+export const canRetry = (request: Pick<ContactRequestDetail, 'status' | 'autoReply'>): boolean =>
+    deliveryStatuses({ status: request.status, autoReplyStatus: request.autoReply?.status }).includes('failed');

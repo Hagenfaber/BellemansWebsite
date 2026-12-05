@@ -2,12 +2,20 @@ export { toMailtoHref, toTelephoneHref } from './contact-links';
 export {
     type AttemptDescription,
     attemptsNewestFirst,
+    attemptsOfKind,
+    deliveryKindLabel,
     describeAttempt,
     errorKindLabel,
     latestAttempt,
     statusCodeText,
 } from './delivery-attempts';
-export { deliveryTimingText, nextAttemptText, statusExplanation } from './delivery-timing';
+export {
+    autoReplyExplanation,
+    deliveryExplanation,
+    deliveryTimingText,
+    nextAttemptText,
+    statusExplanation,
+} from './delivery-timing';
 export {
     DEFAULT_RETENTION_DAYS,
     DETAIL_PENDING_REFETCH_INTERVAL_MS,
@@ -17,6 +25,8 @@ export {
     SUMMARY_REFETCH_INTERVAL_MS,
 } from './message-rules';
 export {
+    canRetry,
+    deliveryStatuses,
     emptyListText,
     MESSAGE_FILTERS,
     type MessageFilter,

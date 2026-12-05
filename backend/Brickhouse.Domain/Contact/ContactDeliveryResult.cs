@@ -1,7 +1,7 @@
 namespace Brickhouse.Domain.Contact;
 
 /// <summary>
-/// What one delivery attempt through an <see cref="IContactNotificationSender"/> came to. The provider's
+/// What one delivery attempt through an <see cref="IContactEmailSender"/> came to. The provider's
 /// response text is kept to <see cref="ContactTexts.MaxLength"/> characters.
 /// </summary>
 public sealed record ContactDeliveryResult

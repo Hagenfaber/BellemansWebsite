@@ -14,7 +14,7 @@ public class ContactNotificationsInstallerTests
     {
         using var services = Build([]);
 
-        services.GetRequiredService<IContactNotificationSender>().Should().BeOfType<LogContactNotificationSender>();
+        services.GetRequiredService<IContactEmailSender>().Should().BeOfType<LogContactEmailSender>();
         services.GetRequiredService<ContactNotificationsStartupCheck>().Should().NotBeNull();
     }
 
@@ -23,10 +23,10 @@ public class ContactNotificationsInstallerTests
     {
         using var services = Build(new Dictionary<string, string?> { ["ContactRequests:Sender"] = "Graph" });
 
-        var sender = services.GetRequiredService<IContactNotificationSender>();
+        var sender = services.GetRequiredService<IContactEmailSender>();
 
-        sender.Should().BeOfType<GraphContactNotificationSender>();
-        services.GetRequiredService<IContactNotificationSender>().Should().BeSameAs(sender);
+        sender.Should().BeOfType<GraphContactEmailSender>();
+        services.GetRequiredService<IContactEmailSender>().Should().BeSameAs(sender);
     }
 
     [Fact]

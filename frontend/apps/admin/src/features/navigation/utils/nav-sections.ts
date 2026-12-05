@@ -11,6 +11,7 @@ export type NavRoute =
     | '/globals'
     | '/media'
     | '/messages'
+    | '/messages/templates'
     | '/languages'
     | '/redirects';
 
@@ -41,7 +42,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
             { to: '/globals/organization', label: NAVIGATION_TEXT.organization },
             { to: '/globals', label: NAVIGATION_TEXT.globals, exact: true },
             { to: '/media', label: NAVIGATION_TEXT.media },
-            { to: '/messages', label: NAVIGATION_TEXT.messages, capability: 'manageMessages' },
+            { to: '/messages', label: NAVIGATION_TEXT.messages, exact: true, capability: 'manageMessages' },
+            { to: '/messages/templates', label: NAVIGATION_TEXT.emailTemplates, capability: 'manageMessages' },
         ],
     },
     {

@@ -13,6 +13,7 @@ public sealed class SeedReport
     public int PagesAdded { get; private set; }
     public int RedirectsAdded { get; private set; }
     public bool GlobalsAdded { get; private set; }
+    public int ContactEmailTemplatesAdded { get; private set; }
 
     /// <summary>Warnings in seeded documents (incomplete content); they are seeded regardless.</summary>
     public int Warnings { get; private set; }
@@ -31,6 +32,8 @@ public sealed class SeedReport
 
     internal void GlobalsSeeded() => GlobalsAdded = true;
 
+    internal void ContactEmailTemplateAdded() => ContactEmailTemplatesAdded++;
+
     internal void Warned(int count) => Warnings += count;
 
     internal void Reject(string subject, IEnumerable<string> reasons) =>
@@ -41,6 +44,9 @@ public sealed class SeedReport
             .Select(issue => $"{issue.Path}: {issue.Code} — {issue.Message}"));
 }
 
-/// <param name="Subject">The language code, media file, page id, redirect path or <c>globals</c> that was skipped.</param>
+/// <param name="Subject">
+/// The language code, media file, page id, redirect path, <c>globals</c>, or contact e-mail
+/// (<c>contact-emails:notification</c>, <c>contact-emails:autoReply:nl</c>) that was skipped.
+/// </param>
 /// <param name="Reasons">Why.</param>
 public sealed record SeedRejection(string Subject, IReadOnlyList<string> Reasons);

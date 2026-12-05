@@ -26,15 +26,33 @@ public class ContactRequestRepository(ICustomDbContextFactory<BrickhouseDbContex
         OfStatus(Set.TagWith(Tag(nameof(CountAsync))), status)
             .CountAsync(cancellationToken);
 
-    public Task<List<Guid>> ListDueIdsAsync(DateTime now, int limit, CancellationToken cancellationToken) =>
-        Set.AsNoTracking()
-            .TagWith(Tag(nameof(ListDueIdsAsync)))
-            .Where(request => request.Status == ContactRequestStatus.Pending && request.NextAttemptAt <= now)
-            .OrderBy(request => request.NextAttemptAt)
+    public async Task<List<ContactDueDelivery>> ListDueAsync(DateTime now, int limit, CancellationToken cancellationToken)
+    {
+        var due = await Set.AsNoTracking()
+            .TagWith(Tag(nameof(ListDueAsync)))
+            .Select(request => new
+            {
+                request.Id,
+                Notification = request.Notification.Status == ContactRequestStatus.Pending && request.Notification.NextAttemptAt <= now,
+                AutoReply = request.AutoReply!.Status == ContactRequestStatus.Pending && request.AutoReply.NextAttemptAt <= now,
+                NotificationAt = request.Notification.NextAttemptAt,
+                AutoReplyAt = request.AutoReply.NextAttemptAt,
+            })
+            .Where(request => request.Notification || request.AutoReply)
+            .OrderBy(request => request.Notification ? request.NotificationAt : request.AutoReplyAt)
             .ThenBy(request => request.Id)
-            .Select(request => request.Id)
             .Take(limit)
             .ToListAsync(cancellationToken);
+
+        return
+        [
+            .. due.SelectMany(request => new[]
+            {
+                (Due: request.Notification, Delivery: new ContactDueDelivery(request.Id, ContactEmailKind.Notification)),
+                (Due: request.AutoReply, Delivery: new ContactDueDelivery(request.Id, ContactEmailKind.AutoReply)),
+            }.Where(candidate => candidate.Due).Select(candidate => candidate.Delivery)),
+        ];
+    }
 
     public Task<int> DeleteCreatedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken) =>
         Set.TagWith(Tag(nameof(DeleteCreatedBeforeAsync)))
@@ -42,5 +60,5 @@ public class ContactRequestRepository(ICustomDbContextFactory<BrickhouseDbContex
             .ExecuteDeleteAsync(cancellationToken);
 
     private static IQueryable<ContactRequest> OfStatus(IQueryable<ContactRequest> query, ContactRequestStatus? status) =>
-        status is null ? query : query.Where(request => request.Status == status);
+        status is null ? query : query.Where(request => request.Notification.Status == status);
 }

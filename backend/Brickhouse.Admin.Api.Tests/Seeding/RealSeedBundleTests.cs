@@ -81,6 +81,26 @@ public class RealSeedBundleTests
         report.GlobalsAdded.Should().BeTrue();
         report.LanguagesAdded.Should().BeGreaterThan(0);
         report.RedirectsAdded.Should().Be(OptionalCountOf(seedPath, "pages.json", "redirects"));
+        report.ContactEmailTemplatesAdded.Should().Be(ContactEmailCountOf(seedPath));
+    }
+
+    [Fact]
+    public async Task The_bellemans_bundle_seeds_its_contact_emails()
+    {
+        var database = await SharedPostgres.CreateDatabaseAsync();
+
+        await DatabaseRunner.MigrateAndSeedAsync(
+            database, RepositorySites.SeedPath(RepositorySites.Bellemans), new EmbeddedContentModelSource(), new InMemoryMediaStorage());
+
+        (await DatabaseRunner.ScalarAsync<string>(database,
+            "SELECT string_agg(kind || ':' || coalesce(language_code, '-') || ':' || enabled || ':' || subject, '|' ORDER BY kind DESC, language_code DESC) FROM contact_email_templates"))
+            .Should().Be(
+                "Notification:-:true:Nieuw contactbericht van {{name}}"
+                + "|AutoReply:nl:true:Bedankt voor je bericht, {{name}}"
+                + "|AutoReply:en:true:Thanks for your message, {{name}}");
+        (await DatabaseRunner.ScalarAsync<string>(database,
+            "SELECT html FROM contact_email_templates WHERE language_code = 'en'"))
+            .Should().Contain("Hi {{name}},").And.Contain("Kind regards,<br>Dieter Bellemans").And.Contain("data:image/png;base64,");
     }
 
     [Fact]
@@ -104,6 +124,19 @@ public class RealSeedBundleTests
     {
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositorySites.SeedPath(site), "pages.json")));
         return document.RootElement.GetProperty("globals").GetProperty("values").Clone();
+    }
+
+    private static int ContactEmailCountOf(string seedPath)
+    {
+        var path = Path.Combine(seedPath, "contact-emails.json");
+        if (!File.Exists(path))
+        {
+            return 0;
+        }
+
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var notification = document.RootElement.TryGetProperty("notification", out _) ? 1 : 0;
+        return notification + OptionalCountOf(seedPath, "contact-emails.json", "autoReplies");
     }
 
     private static int OptionalCountOf(string seedPath, string file, string property)

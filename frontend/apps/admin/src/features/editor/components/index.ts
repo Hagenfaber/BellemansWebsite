@@ -1,5 +1,6 @@
 export { AutosaveIndicator } from './autosave-indicator';
 export { ChangeList } from './change-list';
+export { CharacterCount } from './character-count';
 export { ConflictDialog } from './conflict-dialog';
 export { FieldIssues } from './field-issues';
 export { FieldsForm } from './fields-form';

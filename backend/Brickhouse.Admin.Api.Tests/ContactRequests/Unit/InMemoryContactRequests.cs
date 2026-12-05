@@ -9,11 +9,11 @@ internal sealed class InMemoryContactRequests : IContactRequestRepository
 
     public List<DateTime> PurgeCutoffs { get; } = [];
 
-    public ContactRequest Add(string name = "Zelda Quixote", DateTime? createdAt = null)
+    public ContactRequest Add(string name = "Zelda Quixote", DateTime? createdAt = null, bool withAutoReply = false)
     {
         var submission = new ContactSubmission(
             name, "zelda.quixote@example.com", "+32 470 99 88 77", "Geheim bericht", "nl", "/contact");
-        var (result, request) = ContactRequest.Create(submission, createdAt ?? ContactDeliveryHarness.Start.UtcDateTime);
+        var (result, request) = ContactRequest.Create(submission, createdAt ?? ContactDeliveryHarness.Start.UtcDateTime, withAutoReply);
         if (result.IsFailure)
         {
             throw new InvalidOperationException(result.ToString());
@@ -41,13 +41,16 @@ internal sealed class InMemoryContactRequests : IContactRequestRepository
 
     public Task<List<ContactRequest>> ListNonTrackingAsync(
         ContactRequestStatus? status, int skip, int take, CancellationToken cancellationToken) =>
-        Task.FromResult(Items.Where(request => status is null || request.Status == status).Skip(skip).Take(take).ToList());
+        Task.FromResult(Items.Where(request => status is null || request.Notification.Status == status).Skip(skip).Take(take).ToList());
 
     public Task<int> CountAsync(ContactRequestStatus? status, CancellationToken cancellationToken) =>
-        Task.FromResult(Items.Count(request => status is null || request.Status == status));
+        Task.FromResult(Items.Count(request => status is null || request.Notification.Status == status));
 
-    public Task<List<Guid>> ListDueIdsAsync(DateTime now, int limit, CancellationToken cancellationToken) =>
-        Task.FromResult(Items.Where(request => request.IsDueAt(now)).Select(request => request.Id).Take(limit).ToList());
+    public Task<List<ContactDueDelivery>> ListDueAsync(DateTime now, int limit, CancellationToken cancellationToken) =>
+        Task.FromResult(Items.Where(request => request.IsDueAt(now))
+            .Take(limit)
+            .SelectMany(request => request.DueAt(now).Select(kind => new ContactDueDelivery(request.Id, kind)))
+            .ToList());
 
     public Task<int> DeleteCreatedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken)
     {

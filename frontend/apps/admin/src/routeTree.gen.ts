@@ -14,11 +14,12 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBlogRouteImport } from './routes/_authenticated/blog'
 import { Route as AuthenticatedLanguagesRouteImport } from './routes/_authenticated/languages'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
-import { Route as AuthenticatedMessagesRouteImport } from './routes/_authenticated/messages'
 import { Route as AuthenticatedRedirectsRouteImport } from './routes/_authenticated/redirects'
 import { Route as AuthenticatedGlobalsIndexRouteImport } from './routes/_authenticated/globals/index'
 import { Route as AuthenticatedGlobalsOrganizationRouteImport } from './routes/_authenticated/globals/organization'
 import { Route as AuthenticatedGlobalsThemeRouteImport } from './routes/_authenticated/globals/theme'
+import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages/index'
+import { Route as AuthenticatedMessagesTemplatesRouteImport } from './routes/_authenticated/messages/templates'
 import { Route as AuthenticatedPagesIndexRouteImport } from './routes/_authenticated/pages/index'
 import { Route as AuthenticatedPagesPageIdRouteImport } from './routes/_authenticated/pages/$pageId'
 
@@ -46,11 +47,6 @@ const AuthenticatedMediaRoute = AuthenticatedMediaRouteImport.update({
   path: '/media',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedMessagesRoute = AuthenticatedMessagesRouteImport.update({
-  id: '/messages',
-  path: '/messages',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedRedirectsRoute = AuthenticatedRedirectsRouteImport.update({
   id: '/redirects',
   path: '/redirects',
@@ -74,6 +70,18 @@ const AuthenticatedGlobalsThemeRoute =
     path: '/globals/theme',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedMessagesIndexRoute =
+  AuthenticatedMessagesIndexRouteImport.update({
+    id: '/messages/',
+    path: '/messages/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedMessagesTemplatesRoute =
+  AuthenticatedMessagesTemplatesRouteImport.update({
+    id: '/messages/templates',
+    path: '/messages/templates',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedPagesIndexRoute = AuthenticatedPagesIndexRouteImport.update({
   id: '/pages/',
   path: '/pages/',
@@ -91,25 +99,27 @@ export interface FileRoutesByFullPath {
   '/blog': typeof AuthenticatedBlogRoute
   '/languages': typeof AuthenticatedLanguagesRoute
   '/media': typeof AuthenticatedMediaRoute
-  '/messages': typeof AuthenticatedMessagesRoute
   '/redirects': typeof AuthenticatedRedirectsRoute
   '/globals/organization': typeof AuthenticatedGlobalsOrganizationRoute
   '/globals/theme': typeof AuthenticatedGlobalsThemeRoute
+  '/messages/templates': typeof AuthenticatedMessagesTemplatesRoute
   '/pages/$pageId': typeof AuthenticatedPagesPageIdRoute
   '/globals/': typeof AuthenticatedGlobalsIndexRoute
+  '/messages/': typeof AuthenticatedMessagesIndexRoute
   '/pages/': typeof AuthenticatedPagesIndexRoute
 }
 export interface FileRoutesByTo {
   '/blog': typeof AuthenticatedBlogRoute
   '/languages': typeof AuthenticatedLanguagesRoute
   '/media': typeof AuthenticatedMediaRoute
-  '/messages': typeof AuthenticatedMessagesRoute
   '/redirects': typeof AuthenticatedRedirectsRoute
   '/': typeof AuthenticatedIndexRoute
   '/globals/organization': typeof AuthenticatedGlobalsOrganizationRoute
   '/globals/theme': typeof AuthenticatedGlobalsThemeRoute
+  '/messages/templates': typeof AuthenticatedMessagesTemplatesRoute
   '/pages/$pageId': typeof AuthenticatedPagesPageIdRoute
   '/globals': typeof AuthenticatedGlobalsIndexRoute
+  '/messages': typeof AuthenticatedMessagesIndexRoute
   '/pages': typeof AuthenticatedPagesIndexRoute
 }
 export interface FileRoutesById {
@@ -118,13 +128,14 @@ export interface FileRoutesById {
   '/_authenticated/blog': typeof AuthenticatedBlogRoute
   '/_authenticated/languages': typeof AuthenticatedLanguagesRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
-  '/_authenticated/messages': typeof AuthenticatedMessagesRoute
   '/_authenticated/redirects': typeof AuthenticatedRedirectsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/globals/organization': typeof AuthenticatedGlobalsOrganizationRoute
   '/_authenticated/globals/theme': typeof AuthenticatedGlobalsThemeRoute
+  '/_authenticated/messages/templates': typeof AuthenticatedMessagesTemplatesRoute
   '/_authenticated/pages/$pageId': typeof AuthenticatedPagesPageIdRoute
   '/_authenticated/globals/': typeof AuthenticatedGlobalsIndexRoute
+  '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
   '/_authenticated/pages/': typeof AuthenticatedPagesIndexRoute
 }
 export interface FileRouteTypes {
@@ -134,25 +145,27 @@ export interface FileRouteTypes {
     | '/blog'
     | '/languages'
     | '/media'
-    | '/messages'
     | '/redirects'
     | '/globals/organization'
     | '/globals/theme'
+    | '/messages/templates'
     | '/pages/$pageId'
     | '/globals/'
+    | '/messages/'
     | '/pages/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/blog'
     | '/languages'
     | '/media'
-    | '/messages'
     | '/redirects'
     | '/'
     | '/globals/organization'
     | '/globals/theme'
+    | '/messages/templates'
     | '/pages/$pageId'
     | '/globals'
+    | '/messages'
     | '/pages'
   id:
     | '__root__'
@@ -160,13 +173,14 @@ export interface FileRouteTypes {
     | '/_authenticated/blog'
     | '/_authenticated/languages'
     | '/_authenticated/media'
-    | '/_authenticated/messages'
     | '/_authenticated/redirects'
     | '/_authenticated/'
     | '/_authenticated/globals/organization'
     | '/_authenticated/globals/theme'
+    | '/_authenticated/messages/templates'
     | '/_authenticated/pages/$pageId'
     | '/_authenticated/globals/'
+    | '/_authenticated/messages/'
     | '/_authenticated/pages/'
   fileRoutesById: FileRoutesById
 }
@@ -211,13 +225,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMediaRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/messages': {
-      id: '/_authenticated/messages'
-      path: '/messages'
-      fullPath: '/messages'
-      preLoaderRoute: typeof AuthenticatedMessagesRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
     '/_authenticated/redirects': {
       id: '/_authenticated/redirects'
       path: '/redirects'
@@ -246,6 +253,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGlobalsThemeRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/messages/': {
+      id: '/_authenticated/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof AuthenticatedMessagesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/messages/templates': {
+      id: '/_authenticated/messages/templates'
+      path: '/messages/templates'
+      fullPath: '/messages/templates'
+      preLoaderRoute: typeof AuthenticatedMessagesTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/pages/': {
       id: '/_authenticated/pages/'
       path: '/pages'
@@ -267,13 +288,14 @@ interface AuthenticatedRouteChildren {
   AuthenticatedBlogRoute: typeof AuthenticatedBlogRoute
   AuthenticatedLanguagesRoute: typeof AuthenticatedLanguagesRoute
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
-  AuthenticatedMessagesRoute: typeof AuthenticatedMessagesRoute
   AuthenticatedRedirectsRoute: typeof AuthenticatedRedirectsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedGlobalsOrganizationRoute: typeof AuthenticatedGlobalsOrganizationRoute
   AuthenticatedGlobalsThemeRoute: typeof AuthenticatedGlobalsThemeRoute
+  AuthenticatedMessagesTemplatesRoute: typeof AuthenticatedMessagesTemplatesRoute
   AuthenticatedPagesPageIdRoute: typeof AuthenticatedPagesPageIdRoute
   AuthenticatedGlobalsIndexRoute: typeof AuthenticatedGlobalsIndexRoute
+  AuthenticatedMessagesIndexRoute: typeof AuthenticatedMessagesIndexRoute
   AuthenticatedPagesIndexRoute: typeof AuthenticatedPagesIndexRoute
 }
 
@@ -281,13 +303,14 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedBlogRoute: AuthenticatedBlogRoute,
   AuthenticatedLanguagesRoute: AuthenticatedLanguagesRoute,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
-  AuthenticatedMessagesRoute: AuthenticatedMessagesRoute,
   AuthenticatedRedirectsRoute: AuthenticatedRedirectsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedGlobalsOrganizationRoute: AuthenticatedGlobalsOrganizationRoute,
   AuthenticatedGlobalsThemeRoute: AuthenticatedGlobalsThemeRoute,
+  AuthenticatedMessagesTemplatesRoute: AuthenticatedMessagesTemplatesRoute,
   AuthenticatedPagesPageIdRoute: AuthenticatedPagesPageIdRoute,
   AuthenticatedGlobalsIndexRoute: AuthenticatedGlobalsIndexRoute,
+  AuthenticatedMessagesIndexRoute: AuthenticatedMessagesIndexRoute,
   AuthenticatedPagesIndexRoute: AuthenticatedPagesIndexRoute,
 }
 

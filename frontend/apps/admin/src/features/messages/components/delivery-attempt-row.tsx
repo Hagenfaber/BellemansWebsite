@@ -18,6 +18,9 @@ export const DeliveryAttemptRow = ({ attempt }: DeliveryAttemptRowProps) => {
             <TableCell className="whitespace-nowrap align-top">
                 <time dateTime={attempt.at}>{formatDateTime(attempt.at)}</time>
             </TableCell>
+            <TableCell className="whitespace-nowrap align-top">
+                <Badge variant={attempt.kind === 'autoReply' ? 'outline' : 'muted'}>{description.kind}</Badge>
+            </TableCell>
             <TableCell className="whitespace-nowrap align-top tabular-nums">{description.statusCode}</TableCell>
             <TableCell className="align-top">
                 <Badge variant={attempt.success ? 'accent' : 'destructive'}>{description.outcome}</Badge>

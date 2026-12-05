@@ -11,3 +11,7 @@ export type ContactRequestsSummary = components['schemas']['ContactRequestsSumma
 
 export type ContactRequestStatus = ContactRequestListItem['status'];
 export type DeliveryErrorKind = ContactDeliveryAttempt['errorKind'];
+/** One e-mail a message causes: `notification` to the practice, `autoReply` to the visitor. */
+export type DeliveryKind = ContactDeliveryAttempt['kind'];
+/** The automatic reply's own delivery state; null when the visitor gets none. */
+export type AutoReplyDelivery = NonNullable<ContactRequestDetail['autoReply']>;

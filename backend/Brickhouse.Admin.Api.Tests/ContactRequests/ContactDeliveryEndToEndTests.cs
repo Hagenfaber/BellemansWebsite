@@ -23,9 +23,24 @@ public class ContactDeliveryEndToEndTests(ContactAdminApiFixture fixture) : ICla
             $"SELECT status || '|' || attempts || '|' || (sent_at IS NOT NULL) || '|' || (next_attempt_at IS NULL) FROM contact_requests WHERE id = '{due}'");
         state.Should().Be("Sent|1|true|true");
         var attempt = await DatabaseRunner.ScalarAsync<string>(fixture.ConnectionString,
-            $"SELECT success || '|' || error_kind || '|' || response_text FROM contact_delivery_attempts WHERE contact_request_id = '{due}'");
-        attempt.Should().Be($"true|None|{LogContactNotificationSender.ResponseText}");
+            $"SELECT kind || '|' || success || '|' || error_kind || '|' || response_text FROM contact_delivery_attempts WHERE contact_request_id = '{due}'");
+        attempt.Should().Be($"Notification|true|None|{LogContactEmailSender.ResponseText}");
         (await fixture.CountAsync("contact_delivery_attempts", $"contact_request_id = '{later}'")).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task The_dispatcher_delivers_the_notification_and_the_automatic_reply_as_separate_attempts()
+    {
+        var id = await fixture.InsertRequestAsync("Pending", DateTime.UtcNow.AddMinutes(-1), autoReplyStatus: "Pending");
+
+        await fixture.CreateDispatcher().RunOnceAsync(CancellationToken.None);
+
+        var state = await DatabaseRunner.ScalarAsync<string>(fixture.ConnectionString,
+            $"SELECT status || '|' || auto_reply_status || '|' || auto_reply_attempts || '|' || (auto_reply_sent_at IS NOT NULL) FROM contact_requests WHERE id = '{id}'");
+        state.Should().Be("Sent|Sent|1|true");
+        var kinds = await DatabaseRunner.ScalarAsync<string>(fixture.ConnectionString,
+            $"SELECT string_agg(kind, ',' ORDER BY at, kind DESC) FROM contact_delivery_attempts WHERE contact_request_id = '{id}'");
+        kinds.Should().Be("Notification,AutoReply");
     }
 
     [Fact]

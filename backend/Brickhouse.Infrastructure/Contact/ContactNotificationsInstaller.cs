@@ -8,7 +8,7 @@ namespace Brickhouse.Infrastructure.Contact;
 public static class ContactNotificationsInstaller
 {
     /// <summary>
-    /// Adds the <see cref="IContactNotificationSender"/> that <c>ContactRequests:Sender</c> selects (Log
+    /// Adds the <see cref="IContactEmailSender"/> that <c>ContactRequests:Sender</c> selects (Log
     /// unless configured), the <c>ContactRequests</c> options with their startup validation, and the
     /// <see cref="ContactNotificationsStartupCheck"/>. The sender is chosen when first resolved, so a test
     /// host's configuration is the one that counts.
@@ -22,20 +22,20 @@ public static class ContactNotificationsInstaller
             ServiceDescriptor.Singleton<IValidateOptions<ContactRequestsOptions>, ContactRequestsOptionsValidator>());
 
         services.TryAddSingleton(TimeProvider.System);
-        services.AddHttpClient(GraphContactNotificationSender.HttpClientName);
+        services.AddHttpClient(GraphContactEmailSender.HttpClientName);
         services.TryAddSingleton(_ => new GraphCredentialFactory());
-        services.TryAddSingleton<LogContactNotificationSender>();
-        services.TryAddSingleton<GraphContactNotificationSender>();
+        services.TryAddSingleton<LogContactEmailSender>();
+        services.TryAddSingleton<GraphContactEmailSender>();
         services.TryAddSingleton(SelectSender);
         services.TryAddSingleton<ContactNotificationsStartupCheck>();
         return services;
     }
 
-    private static IContactNotificationSender SelectSender(IServiceProvider provider) =>
+    private static IContactEmailSender SelectSender(IServiceProvider provider) =>
         provider.GetRequiredService<IOptions<ContactRequestsOptions>>().Value.Sender switch
         {
-            ContactSenderKind.Graph => provider.GetRequiredService<GraphContactNotificationSender>(),
-            ContactSenderKind.Log => provider.GetRequiredService<LogContactNotificationSender>(),
+            ContactSenderKind.Graph => provider.GetRequiredService<GraphContactEmailSender>(),
+            ContactSenderKind.Log => provider.GetRequiredService<LogContactEmailSender>(),
             var sender => throw new InvalidOperationException($"{ContactRequestsOptions.SectionName}:Sender '{sender}' is not supported."),
         };
 }

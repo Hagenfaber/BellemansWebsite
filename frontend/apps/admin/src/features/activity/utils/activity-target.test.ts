@@ -73,6 +73,13 @@ describe('activityTarget', () => {
         expect(activityTarget(message, editor)).toEqual({ label: 'An Peeters', link: undefined });
     });
 
+    it('links contact e-mail templates only for those who may manage messages', () => {
+        const template = entry({ action: 'contactEmail.updated', targetType: 'contactEmail', targetLabel: 'Melding' });
+
+        expect(activityTarget(template, admin)).toEqual({ label: 'Melding', link: { to: '/messages/templates' } });
+        expect(activityTarget(template, editor)).toEqual({ label: 'Melding', link: undefined });
+    });
+
     it('matches the target type ignoring case', () => {
         expect(activityTarget(entry({ targetType: 'Media' }), editor).link).toEqual({ to: '/media' });
     });

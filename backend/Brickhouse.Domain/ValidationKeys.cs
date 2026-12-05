@@ -309,4 +309,60 @@ public static class ValidationKeys
             ValidationKeyDefinition.Create($"{Base}.retryNotAllowed")
                 .WithStringParameter("status");
     }
+
+    /// <summary>
+    /// The contact e-mail templates. Keys read <c>contactEmail.&lt;field&gt;.&lt;rule&gt;</c>; an unknown
+    /// placeholder has one key, routed to the field it is in.
+    /// </summary>
+    public static class ContactEmail
+    {
+        private const string Base = "contactEmail";
+        private const string SubjectField = "subject";
+        private const string HtmlField = "html";
+        private const string LanguageField = "languageCode";
+        private const string MaxParameter = "max";
+        private const string PlaceholderUnknownKey = $"{Base}.placeholder.unknown";
+
+        public static readonly ValidationKeyDefinition SubjectRequired =
+            ValidationKeyDefinition.Create($"{Base}.{SubjectField}.required")
+                .WithFieldName(SubjectField);
+
+        public static readonly ValidationKeyDefinition SubjectTooLong =
+            ValidationKeyDefinition.Create($"{Base}.{SubjectField}.tooLong")
+                .WithIntParameter(MaxParameter)
+                .WithFieldName(SubjectField);
+
+        public static readonly ValidationKeyDefinition HtmlRequired =
+            ValidationKeyDefinition.Create($"{Base}.{HtmlField}.required")
+                .WithFieldName(HtmlField);
+
+        public static readonly ValidationKeyDefinition HtmlTooLong =
+            ValidationKeyDefinition.Create($"{Base}.{HtmlField}.tooLong")
+                .WithIntParameter(MaxParameter)
+                .WithFieldName(HtmlField);
+
+        /// <summary>The parameter is the placeholder as written, such as <c>{{ naam }}</c>.</summary>
+        public static readonly ValidationKeyDefinition SubjectPlaceholderUnknown =
+            ValidationKeyDefinition.Create(PlaceholderUnknownKey)
+                .WithStringParameter("placeholder")
+                .WithFieldName(SubjectField);
+
+        /// <summary>The same key as <see cref="SubjectPlaceholderUnknown"/>, for the HTML.</summary>
+        public static readonly ValidationKeyDefinition HtmlPlaceholderUnknown =
+            ValidationKeyDefinition.Create(PlaceholderUnknownKey)
+                .WithStringParameter("placeholder")
+                .WithFieldName(HtmlField);
+
+        /// <summary>The language is not one of the site's languages.</summary>
+        public static readonly ValidationKeyDefinition LanguageUnknown =
+            ValidationKeyDefinition.Create($"{Base}.language.unknown")
+                .WithStringParameter("code")
+                .WithFieldName(LanguageField);
+
+        /// <summary>A test e-mail of an automatic reply that has no saved subject and HTML.</summary>
+        public static readonly ValidationKeyDefinition NotSaved =
+            ValidationKeyDefinition.Create($"{Base}.notSaved")
+                .WithStringParameter("code")
+                .WithFieldName(LanguageField);
+    }
 }

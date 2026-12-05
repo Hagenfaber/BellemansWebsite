@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { ContactDeliveryAttempt } from '../types';
 import {
     attemptsNewestFirst,
+    attemptsOfKind,
+    deliveryKindLabel,
     describeAttempt,
     errorKindLabel,
     latestAttempt,
@@ -15,6 +17,7 @@ const attempt = (overrides: Partial<ContactDeliveryAttempt> = {}): ContactDelive
     responseText: 'Service Unavailable',
     durationMs: 812,
     errorKind: 'transient',
+    kind: 'notification',
     ...overrides,
 });
 
@@ -37,6 +40,7 @@ describe('errorKindLabel', () => {
 describe('describeAttempt', () => {
     it('describes a failed attempt', () => {
         expect(describeAttempt(attempt())).toEqual({
+            kind: 'Melding',
             statusCode: '503',
             outcome: 'Mislukt',
             errorKind: 'Tijdelijk',
@@ -52,7 +56,10 @@ describe('describeAttempt', () => {
     });
 
     it('describes a successful attempt', () => {
-        expect(describeAttempt(attempt({ success: true, statusCode: 200, errorKind: 'none' }))).toEqual({
+        expect(
+            describeAttempt(attempt({ success: true, statusCode: 200, errorKind: 'none', kind: 'autoReply' })),
+        ).toEqual({
+            kind: 'Automatisch antwoord',
             statusCode: '200',
             outcome: 'Gelukt',
             errorKind: '—',
@@ -79,5 +86,22 @@ describe('latestAttempt', () => {
 
         expect(latestAttempt([attempt(), permanent])).toBe(permanent);
         expect(latestAttempt([])).toBeUndefined();
+    });
+});
+
+describe('deliveryKindLabel', () => {
+    it('names the notification and the automatic reply in Dutch', () => {
+        expect(deliveryKindLabel('notification')).toBe('Melding');
+        expect(deliveryKindLabel('autoReply')).toBe('Automatisch antwoord');
+    });
+});
+
+describe('attemptsOfKind', () => {
+    it('keeps only the attempts of one e-mail', () => {
+        const notification = attempt();
+        const autoReply = attempt({ kind: 'autoReply' });
+
+        expect(attemptsOfKind([notification, autoReply], 'autoReply')).toEqual([autoReply]);
+        expect(attemptsOfKind([notification, autoReply], 'notification')).toEqual([notification]);
     });
 });

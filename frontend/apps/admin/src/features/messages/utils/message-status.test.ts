@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+    canRetry,
+    deliveryStatuses,
     emptyListText,
     MESSAGE_FILTERS,
     pendingRefetchInterval,
@@ -48,5 +50,39 @@ describe('pendingRefetchInterval', () => {
         expect(pendingRefetchInterval(['sent', 'pending'], 10_000)).toBe(10_000);
         expect(pendingRefetchInterval(['sent', 'failed'], 10_000)).toBe(false);
         expect(pendingRefetchInterval([], 10_000)).toBe(false);
+    });
+});
+
+describe('deliveryStatuses', () => {
+    it('lists the notification status, and the auto-reply status when there is one', () => {
+        expect(deliveryStatuses({ status: 'sent', autoReplyStatus: 'pending' })).toEqual(['sent', 'pending']);
+        expect(deliveryStatuses({ status: 'failed', autoReplyStatus: null })).toEqual(['failed']);
+        expect(deliveryStatuses({ status: 'sent' })).toEqual(['sent']);
+    });
+
+    it('keeps a list refreshing while only an automatic reply waits', () => {
+        expect(pendingRefetchInterval(deliveryStatuses({ status: 'sent', autoReplyStatus: 'pending' }), 1000)).toBe(
+            1000,
+        );
+    });
+});
+
+describe('canRetry', () => {
+    const autoReply = (status: 'pending' | 'sent' | 'failed') => ({
+        status,
+        attempts: 1,
+        lastError: null,
+        sentAt: null,
+        nextAttemptAt: null,
+    });
+
+    it('is true when the notification or the automatic reply failed', () => {
+        expect(canRetry({ status: 'failed', autoReply: null })).toBe(true);
+        expect(canRetry({ status: 'sent', autoReply: autoReply('failed') })).toBe(true);
+    });
+
+    it('is false while nothing failed', () => {
+        expect(canRetry({ status: 'sent', autoReply: autoReply('sent') })).toBe(false);
+        expect(canRetry({ status: 'pending', autoReply: null })).toBe(false);
     });
 });

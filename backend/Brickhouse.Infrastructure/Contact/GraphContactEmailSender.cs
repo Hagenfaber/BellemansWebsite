@@ -12,22 +12,23 @@ using Microsoft.Extensions.Options;
 namespace Brickhouse.Infrastructure.Contact;
 
 /// <summary>
-/// Emails a contact request through Microsoft Graph: an app-only token for the configured app
-/// registration, then <c>POST {GraphBaseUrl}/v1.0/users/{SenderMailbox}/sendMail</c>. A 202 means Graph
-/// accepted the message, not that it was delivered: bounces arrive in the sender mailbox.
+/// Emails a rendered contact e-mail (a notification or an automatic reply) through Microsoft Graph: an
+/// app-only token for the configured app registration, then
+/// <c>POST {GraphBaseUrl}/v1.0/users/{SenderMailbox}/sendMail</c>. A 202 means Graph accepted the
+/// message, not that it was delivered: bounces arrive in the sender mailbox.
 /// </summary>
 /// <remarks>
 /// Sign-in errors with an AADSTS code and 4xx answers (bad credentials, missing permission, unknown
 /// mailbox) are permanent: only a configuration change fixes them. Throttling, server errors, timeouts
 /// and network errors are transient, honouring <c>Retry-After</c>. Logs carry Graph's error code,
-/// message, request id and date, or the AADSTS code, with a hint; never the visitor's details.
+/// message, request id and date, or the AADSTS code, with a hint; never the subject or the visitor's details.
 /// </remarks>
-public sealed partial class GraphContactNotificationSender(
+public sealed partial class GraphContactEmailSender(
     IHttpClientFactory httpClientFactory,
     GraphCredentialFactory credentialFactory,
     IOptions<ContactRequestsOptions> options,
     TimeProvider time,
-    ILogger<GraphContactNotificationSender> logger) : IContactNotificationSender
+    ILogger<GraphContactEmailSender> logger) : IContactEmailSender
 {
     public const string HttpClientName = "contact-notifications-graph";
 
@@ -47,7 +48,7 @@ public sealed partial class GraphContactNotificationSender(
 
     private string GraphRoot => _options.GraphBaseUrl.TrimEnd('/');
 
-    public async Task<ContactDeliveryResult> SendAsync(ContactRequest request, CancellationToken cancellationToken)
+    public async Task<ContactDeliveryResult> SendAsync(ContactEmail email, CancellationToken cancellationToken)
     {
         var configurationError = ConfigurationError();
         if (configurationError is not null)
@@ -60,11 +61,11 @@ public sealed partial class GraphContactNotificationSender(
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
         try
         {
-            return await DeliverAsync(request, started, linked.Token);
+            return await DeliverAsync(email, started, linked.Token);
         }
         catch (AuthenticationFailedException exception)
         {
-            return SignInFailed(request, exception, time.GetElapsedTime(started));
+            return SignInFailed(email, exception, time.GetElapsedTime(started));
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -99,10 +100,10 @@ public sealed partial class GraphContactNotificationSender(
     }
 
     private async Task<ContactDeliveryResult> DeliverAsync(
-        ContactRequest request, long started, CancellationToken cancellationToken)
+        ContactEmail email, long started, CancellationToken cancellationToken)
     {
         var token = await _credential.Value.GetTokenAsync(new TokenRequestContext([$"{GraphRoot}/.default"]), cancellationToken);
-        using var message = CreateMessage(request, token.Token);
+        using var message = CreateMessage(email, token.Token);
         using var client = httpClientFactory.CreateClient(HttpClientName);
         using var response = await client.SendAsync(message, cancellationToken);
         if (response.IsSuccessStatusCode)
@@ -114,13 +115,13 @@ public sealed partial class GraphContactNotificationSender(
         }
 
         var error = GraphError.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
-        return Refused(request, response, error, time.GetElapsedTime(started));
+        return Refused(email, response, error, time.GetElapsedTime(started));
     }
 
-    private HttpRequestMessage CreateMessage(ContactRequest request, string accessToken)
+    private HttpRequestMessage CreateMessage(ContactEmail email, string accessToken)
     {
         var mailbox = Uri.EscapeDataString(_options.SenderMailbox.Trim());
-        var body = JsonSerializer.Serialize(GraphMailMessage.Create(request, _options), JsonOptions);
+        var body = JsonSerializer.Serialize(GraphMailMessage.Create(email, _options), JsonOptions);
         var message = new HttpRequestMessage(HttpMethod.Post, $"{GraphRoot}/v1.0/users/{mailbox}/sendMail")
         {
             Content = new StringContent(body, Encoding.UTF8, JsonMediaType),
@@ -130,13 +131,13 @@ public sealed partial class GraphContactNotificationSender(
     }
 
     private ContactDeliveryResult Refused(
-        ContactRequest request, HttpResponseMessage response, GraphError error, TimeSpan duration)
+        ContactEmail email, HttpResponseMessage response, GraphError error, TimeSpan duration)
     {
         var statusCode = (int)response.StatusCode;
-        var redacted = error with { Message = request.RedactPersonalData(error.Message) };
+        var redacted = error with { Message = email.Redact(error.Message) };
         logger.LogWarning(
-            "Microsoft Graph refused contact request {ContactRequestId}: HTTP {StatusCode}, {GraphErrorCode}: {GraphErrorMessage} (request-id {GraphRequestId}, date {GraphDate}). {Hint}",
-            request.Id, statusCode, redacted.Code, redacted.Message, redacted.RequestId, redacted.Date,
+            "Microsoft Graph refused the {ContactEmailKind} e-mail of contact request {ContactRequestId}: HTTP {StatusCode}, {GraphErrorCode}: {GraphErrorMessage} (request-id {GraphRequestId}, date {GraphDate}). {Hint}",
+            email.Kind, email.RequestId, statusCode, redacted.Code, redacted.Message, redacted.RequestId, redacted.Date,
             GraphErrorHints.For(redacted.Code, statusCode));
 
         if (IsPermanent(statusCode))
@@ -147,14 +148,14 @@ public sealed partial class GraphContactNotificationSender(
         return ContactDeliveryResult.Transient(statusCode, redacted.Describe(), duration, RetryAfterOf(response));
     }
 
-    private ContactDeliveryResult SignInFailed(ContactRequest request, AuthenticationFailedException exception, TimeSpan duration)
+    private ContactDeliveryResult SignInFailed(ContactEmail email, AuthenticationFailedException exception, TimeSpan duration)
     {
         var text = MessagesOf(exception);
         var match = AadstsCode().Match(text);
         var code = match.Success ? match.Value : null;
         logger.LogWarning(
-            "Signing in to Microsoft Entra ID failed for contact request {ContactRequestId} with {AadstsCode}: {Error} {Hint}",
-            request.Id, code ?? NoAadstsCode, text, GraphErrorHints.For(code, null));
+            "Signing in to Microsoft Entra ID failed for the {ContactEmailKind} e-mail of contact request {ContactRequestId} with {AadstsCode}: {Error} {Hint}",
+            email.Kind, email.RequestId, code ?? NoAadstsCode, text, GraphErrorHints.For(code, null));
 
         // Entra ID answered with an error code: the tenant, app or secret is wrong. Without one the
         // token endpoint was not reached or failed itself.

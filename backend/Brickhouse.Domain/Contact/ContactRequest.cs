@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Brickhouse.Domain.Pages;
 using JV.ResultUtilities;
 using Shared.Domain;
@@ -10,9 +9,9 @@ namespace Brickhouse.Domain.Contact;
 /// the message is safe even when email delivery fails; every attempt is kept with the provider's answer.
 /// </summary>
 /// <remarks>
-/// A pending request is delivered once <see cref="NextAttemptAt"/> has passed. Transient failures are
-/// retried on <see cref="ContactRetrySchedule"/>; a permanent failure, or the last retry failing, makes
-/// it <see cref="ContactRequestStatus.Failed"/> until an admin retries it.
+/// Two e-mails follow from it, each with its own <see cref="ContactDelivery"/>: the notification to the
+/// site owner, always, and the automatic reply to the visitor when an enabled template for their language
+/// existed when the request arrived.
 /// </remarks>
 public sealed class ContactRequest : Entity
 {
@@ -23,9 +22,6 @@ public sealed class ContactRequest : Entity
     public const int LanguageMaxLength = Languages.Language.CodeMaxLength;
     public const int PagePathMaxLength = SitePaths.MaxLength;
 
-    private const string RedactedText = "[redacted]";
-    private static readonly TimeSpan RedactionTimeout = TimeSpan.FromSeconds(1);
-
     private readonly List<ContactDeliveryAttempt> _deliveryAttempts = [];
 
     public string Name { get; private set; } = string.Empty;
@@ -35,29 +31,28 @@ public sealed class ContactRequest : Entity
     public string Language { get; private set; } = string.Empty;
     public string PagePath { get; private set; } = string.Empty;
     public DateTime CreatedAt { get; private set; }
-    public ContactRequestStatus Status { get; private set; }
 
-    /// <summary>Every delivery attempt so far, the admin's retries included.</summary>
-    public int Attempts { get; private set; }
+    /// <summary>The e-mail to the site owner.</summary>
+    public ContactDelivery Notification { get; private set; } = null!;
 
-    /// <summary>Failed attempts since the request arrived or an admin retried it; drives the retry schedule.</summary>
-    public int ConsecutiveFailures { get; private set; }
-
-    public DateTime? NextAttemptAt { get; private set; }
-    public DateTime? SentAt { get; private set; }
-
-    /// <summary>What went wrong on the last failed attempt; cleared once the request is sent.</summary>
-    public string? LastError { get; private set; }
+    /// <summary>The automatic reply to the visitor; null when the request gets none.</summary>
+    public ContactDelivery? AutoReply { get; private set; }
 
     /// <summary>Loaded only where the attempts are shown; new attempts are added here.</summary>
     public IReadOnlyList<ContactDeliveryAttempt> DeliveryAttempts => _deliveryAttempts;
+
+    /// <summary>The visitor's details, which a provider's text must never carry into a log.</summary>
+    public IReadOnlyList<string?> PersonalData => [Name, Email, Phone, Message];
 
     private ContactRequest()
     {
     }
 
-    /// <summary>Validates the submission and creates a pending request that is due at once.</summary>
-    public static Result<ContactRequest> Create(ContactSubmission submission, DateTime now)
+    /// <summary>
+    /// Validates the submission and creates a request whose notification, and automatic reply when
+    /// <paramref name="withAutoReply"/>, are pending and due at once.
+    /// </summary>
+    public static Result<ContactRequest> Create(ContactSubmission submission, DateTime now, bool withAutoReply = false)
     {
         var (validation, valid) = ContactSubmissionValidation.Validate(submission);
         if (validation.IsFailure)
@@ -75,40 +70,46 @@ public sealed class ContactRequest : Entity
             Language = valid.Language!,
             PagePath = valid.PagePath!,
             CreatedAt = now,
-            Status = ContactRequestStatus.Pending,
-            NextAttemptAt = now,
+            Notification = ContactDelivery.DueAt(now),
+            AutoReply = withAutoReply ? ContactDelivery.DueAt(now) : null,
         };
     }
 
-    public bool IsDueAt(DateTime now) => Status == ContactRequestStatus.Pending && NextAttemptAt <= now;
+    /// <summary>The delivery of one of the e-mails; null for an automatic reply the request does not get.</summary>
+    public ContactDelivery? DeliveryOf(ContactEmailKind kind) =>
+        kind == ContactEmailKind.Notification ? Notification : AutoReply;
 
-    /// <summary>Records an attempt and moves the request on: sent, retried later, or failed.</summary>
-    public ContactDeliveryAttempt RecordAttempt(ContactDeliveryResult result, DateTime at)
+    /// <summary>The e-mails due at <paramref name="now"/>, the notification first.</summary>
+    public IReadOnlyList<ContactEmailKind> DueAt(DateTime now) =>
+        [.. Enum.GetValues<ContactEmailKind>().Where(kind => DeliveryOf(kind)?.IsDueAt(now) == true)];
+
+    public bool IsDueAt(DateTime now) => DueAt(now).Count > 0;
+
+    /// <summary>Records an attempt at one e-mail and moves its delivery on: sent, retried later, or failed.</summary>
+    public ContactDeliveryAttempt RecordAttempt(ContactEmailKind kind, ContactDeliveryResult result, DateTime at)
     {
-        var attempt = ContactDeliveryAttempt.Create(Id, result, at);
+        var delivery = DeliveryOf(kind)
+            ?? throw new InvalidOperationException($"Contact request {Id} gets no {kind} e-mail.");
+        var attempt = ContactDeliveryAttempt.Create(Id, kind, result, at);
         _deliveryAttempts.Add(attempt);
-        Attempts++;
-        if (result.IsSuccess)
-        {
-            MarkSent(at);
-            return attempt;
-        }
-
-        RecordFailure(result, at);
+        delivery.Record(result, at);
         return attempt;
     }
 
-    /// <summary>Queues a failed request again, due now, with a fresh retry schedule.</summary>
+    /// <summary>Queues every failed delivery again, due now, with a fresh retry schedule.</summary>
     public Result Retry(DateTime now)
     {
-        if (Status != ContactRequestStatus.Failed)
+        var failed = Enum.GetValues<ContactEmailKind>().Select(DeliveryOf).Where(delivery => delivery?.IsFailed == true).ToList();
+        if (failed.Count == 0)
         {
-            return Result.Error(ValidationKeys.Contact.RetryNotAllowed, Status.ToString().ToLowerInvariant());
+            return Result.Error(ValidationKeys.Contact.RetryNotAllowed, Notification.Status.ToString().ToLowerInvariant());
         }
 
-        Status = ContactRequestStatus.Pending;
-        NextAttemptAt = now;
-        ConsecutiveFailures = 0;
+        foreach (var delivery in failed)
+        {
+            delivery!.Requeue(now);
+        }
+
         return Result.Ok();
     }
 
@@ -116,49 +117,5 @@ public sealed class ContactRequest : Entity
     /// <paramref name="text"/> with the visitor's name, email, phone and message replaced wherever they
     /// appear as a whole, so a provider's error that echoes them can be logged.
     /// </summary>
-    public string? RedactPersonalData(string? text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return text;
-        }
-
-        return new[] { Name, Email, Phone, Message }
-            .Where(value => !string.IsNullOrEmpty(value))
-            .OrderByDescending(value => value!.Length)
-            .Aggregate(text, (redacted, value) => Replace(redacted, value!));
-    }
-
-    private void MarkSent(DateTime at)
-    {
-        Status = ContactRequestStatus.Sent;
-        SentAt = at;
-        NextAttemptAt = null;
-        LastError = null;
-    }
-
-    private void RecordFailure(ContactDeliveryResult result, DateTime at)
-    {
-        ConsecutiveFailures++;
-        LastError = ContactTexts.ForStorage(result.Describe());
-        var delay = result.ErrorKind == ContactDeliveryErrorKind.Transient
-            ? ContactRetrySchedule.DelayAfter(ConsecutiveFailures, result.RetryAfter)
-            : null;
-        if (delay is null)
-        {
-            Status = ContactRequestStatus.Failed;
-            NextAttemptAt = null;
-            return;
-        }
-
-        NextAttemptAt = at + delay;
-    }
-
-    private static string Replace(string text, string value) =>
-        Regex.Replace(
-            text,
-            $@"(?<!\w){Regex.Escape(value)}(?!\w)",
-            RedactedText,
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
-            RedactionTimeout);
+    public string? RedactPersonalData(string? text) => ContactRedaction.Redact(text, PersonalData);
 }

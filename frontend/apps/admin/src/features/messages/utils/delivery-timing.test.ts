@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { formatDateTime } from '@/lib/format';
 import type { ContactDeliveryAttempt, ContactRequestDetail } from '../types';
-import { deliveryTimingText, nextAttemptText, statusExplanation } from './delivery-timing';
+import { autoReplyExplanation, deliveryTimingText, nextAttemptText, statusExplanation } from './delivery-timing';
 
 const NOW = Date.parse('2026-12-04T12:00:00Z');
 const IN_FIVE_MINUTES = '2026-12-04T12:05:00Z';
 const IN_TWO_DAYS = '2026-12-06T12:00:00Z';
 const CLOCK_TIME = /^Volgende poging om \d{1,2}:\d{2}$/;
 
-const attempt = (errorKind: ContactDeliveryAttempt['errorKind'], at: string): ContactDeliveryAttempt => ({
+const attempt = (
+    errorKind: ContactDeliveryAttempt['errorKind'],
+    at: string,
+    kind: ContactDeliveryAttempt['kind'] = 'notification',
+): ContactDeliveryAttempt => ({
     at,
+    kind,
     success: false,
     statusCode: errorKind === 'permanent' ? 400 : 503,
     responseText: null,
@@ -126,5 +131,62 @@ describe('statusExplanation', () => {
         expect(text).toMatch(
             /^Versturen is 6 keer mislukt door een tijdelijke fout, en het systeem heeft het opgegeven\./,
         );
+    });
+});
+
+describe('statusExplanation and the automatic reply', () => {
+    it('judges the notification by its own attempts, not those of the automatic reply', () => {
+        const text = statusExplanation(
+            request({
+                status: 'failed',
+                attempts: 6,
+                nextAttemptAt: null,
+                deliveryAttempts: [
+                    attempt('transient', '2026-12-04T11:00:00Z'),
+                    attempt('permanent', '2026-12-04T11:30:00Z', 'autoReply'),
+                ],
+            }),
+            NOW,
+        );
+
+        expect(text).toMatch(/^Versturen is 6 keer mislukt door een tijdelijke fout, en het systeem/);
+    });
+});
+
+describe('autoReplyExplanation', () => {
+    const delivery = { status: 'pending' as const, attempts: 0, lastError: null, sentAt: null, nextAttemptAt: null };
+
+    it('says why the visitor gets no automatic reply', () => {
+        expect(autoReplyExplanation({ autoReply: null, deliveryAttempts: [] }, NOW)).toMatch(
+            /^Deze bezoeker krijgt geen automatisch antwoord/,
+        );
+    });
+
+    it('says when the automatic reply was sent', () => {
+        const sentAt = '2026-12-04T11:00:00Z';
+        expect(
+            autoReplyExplanation({ autoReply: { ...delivery, status: 'sent', sentAt }, deliveryAttempts: [] }, NOW),
+        ).toBe(`Het automatische antwoord is op ${formatDateTime(sentAt)} naar de bezoeker gestuurd.`);
+    });
+
+    it('says a queued automatic reply waits', () => {
+        expect(autoReplyExplanation({ autoReply: delivery, deliveryAttempts: [] }, NOW)).toBe(
+            'Het automatische antwoord wacht op verzending. Wordt zo meteen verstuurd.',
+        );
+    });
+
+    it('explains a permanent failure of the automatic reply from its own attempts', () => {
+        const text = autoReplyExplanation(
+            {
+                autoReply: { ...delivery, status: 'failed', attempts: 1 },
+                deliveryAttempts: [
+                    attempt('permanent', '2026-12-04T11:59:00Z', 'autoReply'),
+                    attempt('transient', '2026-12-04T11:59:30Z'),
+                ],
+            },
+            NOW,
+        );
+
+        expect(text).toMatch(/^Het automatische antwoord kon niet verstuurd worden door een fout die niet vanzelf/);
     });
 });

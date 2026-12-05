@@ -1,8 +1,9 @@
+import { Badge } from '@brickhouse/ui/ui/badge';
 import type { ContactRequestDetail } from '../types';
-import { statusExplanation } from '../utils/delivery-timing';
+import { autoReplyExplanation, statusExplanation } from '../utils/delivery-timing';
+import { canRetry } from '../utils/message-status';
 import { MESSAGES_TEXT } from '../utils/messages-text';
-import { DetailSection } from './detail-section';
-import { ExpandableText } from './expandable-text';
+import { DeliveryStatusBlock } from './delivery-status-block';
 import { MessageStatusBadge } from './message-status-badge';
 import { RetryMessageButton } from './retry-message-button';
 
@@ -11,24 +12,34 @@ type MessageStatusPanelProps = {
     now: number;
 };
 
-/** The status, what it means, the last error, and "Opnieuw versturen" when delivery failed. */
+/**
+ * Both e-mails of a message, the notification to the practice and the automatic reply to the visitor,
+ * each with its status and last error, and "Opnieuw versturen" when either failed (it re-queues both).
+ */
 export const MessageStatusPanel = ({ request, now }: MessageStatusPanelProps) => {
-    const text = MESSAGES_TEXT.detail;
+    const { autoReply } = request;
 
     return (
-        <DetailSection
-            title={text.status}
-            aside={<MessageStatusBadge status={request.status} />}
-            className="gap-3 rounded-lg border border-primary/10 bg-background p-4"
-        >
-            <p className="text-sm">{statusExplanation(request, now)}</p>
-            {request.lastError && (
-                <div className="grid gap-1">
-                    <p className="text-xs font-medium text-muted-foreground">{text.lastError}</p>
-                    <ExpandableText text={request.lastError} />
-                </div>
-            )}
-            {request.status === 'failed' && <RetryMessageButton id={request.id} />}
-        </DetailSection>
+        <div className="grid gap-4 rounded-lg border border-primary/10 bg-background p-4">
+            <DeliveryStatusBlock
+                title={MESSAGES_TEXT.detail.notification}
+                badge={<MessageStatusBadge status={request.status} />}
+                explanation={statusExplanation(request, now)}
+                lastError={request.lastError}
+            />
+            <DeliveryStatusBlock
+                title={MESSAGES_TEXT.autoReply.heading}
+                badge={
+                    autoReply ? (
+                        <MessageStatusBadge status={autoReply.status} />
+                    ) : (
+                        <Badge variant="outline">{MESSAGES_TEXT.autoReply.none}</Badge>
+                    )
+                }
+                explanation={autoReplyExplanation(request, now)}
+                lastError={autoReply?.lastError ?? null}
+            />
+            {canRetry(request) && <RetryMessageButton id={request.id} />}
+        </div>
     );
 };

@@ -22,8 +22,67 @@ public sealed class ContactRequestDispatcherTests : IDisposable
         await _harness.CreateDispatcher().RunOnceAsync(CancellationToken.None);
 
         _harness.Events.All.Should().Equal($"send {first.Id}", "save", $"send {second.Id}", "save");
-        first.Status.Should().Be(ContactRequestStatus.Sent);
-        second.Status.Should().Be(ContactRequestStatus.Sent);
+        first.Notification.Status.Should().Be(ContactRequestStatus.Sent);
+        second.Notification.Status.Should().Be(ContactRequestStatus.Sent);
+    }
+
+    [Fact]
+    public async Task RunOnce_RequestWithAutoReply_SendsTheNotificationThenTheReplyEachSavedOnItsOwn()
+    {
+        _harness.Templates.AddAutoReply("nl", "Bedankt, {{name}}", "<p>Hey {{name}}</p>");
+        var request = _harness.Requests.Add(withAutoReply: true);
+
+        await _harness.CreateDispatcher().RunOnceAsync(CancellationToken.None);
+
+        _harness.Events.All.Should().Equal($"send {request.Id}", "save", $"send AutoReply {request.Id}", "save");
+        var reply = _harness.Sender.Sends[1].Email;
+        reply.Kind.Should().Be(ContactEmailKind.AutoReply);
+        reply.Subject.Should().Be("Bedankt, Zelda Quixote");
+        reply.To!.Address.Should().Be("zelda.quixote@example.com");
+        _harness.Sender.Sends[0].Email.ReplyTo!.Address.Should().Be("zelda.quixote@example.com");
+        request.Notification.Status.Should().Be(ContactRequestStatus.Sent);
+        request.AutoReply!.Status.Should().Be(ContactRequestStatus.Sent);
+        _harness.DispatcherLog.Entries.Select(entry => entry.Values["ContactEmailKind"])
+            .Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply);
+        AssertNoPersonalDataLogged();
+    }
+
+    [Fact]
+    public async Task RunOnce_AutoReplyFailing_RetriesOnItsOwnSchedule()
+    {
+        _harness.Templates.AddAutoReply("nl", "Bedankt", "<p>Bedankt</p>");
+        var request = _harness.Requests.Add(withAutoReply: true);
+        _harness.Sender.Answer = email => email.Kind == ContactEmailKind.AutoReply
+            ? ContactDeliveryResult.Transient(503, "ServiceNotAvailable", TimeSpan.Zero)
+            : ContactDeliveryResult.Success(202, "Accepted", TimeSpan.Zero);
+        var dispatcher = _harness.CreateDispatcher();
+
+        await dispatcher.RunOnceAsync(CancellationToken.None);
+        _harness.Time.Advance(TimeSpan.FromMinutes(1));
+        await dispatcher.RunOnceAsync(CancellationToken.None);
+
+        _harness.Sender.Sends.Select(send => send.Email.Kind)
+            .Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply, ContactEmailKind.AutoReply);
+        request.Notification.Attempts.Should().Be(1);
+        request.AutoReply!.Attempts.Should().Be(2);
+        request.AutoReply.NextAttemptAt.Should().Be(ContactDeliveryHarness.Start.UtcDateTime.AddMinutes(1).AddMinutes(5));
+    }
+
+    [Fact]
+    public async Task RunOnce_SpacesTheTwoEmailsOfARequestBySendSpacing()
+    {
+        using var harness = new ContactDeliveryHarness(sendSpacingMilliseconds: 1000);
+        harness.Templates.AddAutoReply("nl", "Bedankt", "<p>Bedankt</p>");
+        harness.Requests.Add(withAutoReply: true);
+
+        var run = harness.CreateDispatcher().RunOnceAsync(CancellationToken.None);
+        await harness.Sender.WaitForSendAsync();
+        await Task.Delay(100);
+        harness.Sender.Sends.Should().HaveCount(1);
+        harness.Time.Advance(TimeSpan.FromSeconds(1));
+        await run.WaitAsync(TimeSpan.FromSeconds(5));
+
+        harness.Sender.Sends.Select(send => send.Email.Kind).Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply);
     }
 
     [Fact]
@@ -79,8 +138,8 @@ public sealed class ContactRequestDispatcherTests : IDisposable
 
         _harness.Sender.Sends.Select(send => send.At - ContactDeliveryHarness.Start)
             .Should().Equal(TimeSpan.Zero, TimeSpan.FromMinutes(1));
-        request.Attempts.Should().Be(2);
-        request.NextAttemptAt.Should().Be(ContactDeliveryHarness.Start.UtcDateTime.AddMinutes(1).AddMinutes(5));
+        request.Notification.Attempts.Should().Be(2);
+        request.Notification.NextAttemptAt.Should().Be(ContactDeliveryHarness.Start.UtcDateTime.AddMinutes(1).AddMinutes(5));
     }
 
     [Fact]
@@ -120,12 +179,12 @@ public sealed class ContactRequestDispatcherTests : IDisposable
     public async Task RunOnce_PermanentFailure_LogsAWarningAndAnErrorWithoutPersonalData()
     {
         var request = _harness.Requests.Add();
-        _harness.Sender.Answer = sent => ContactDeliveryResult.Permanent(
-            400, $"ErrorInvalidRecipients: {sent.Email} ({sent.Name}) is not valid.", TimeSpan.FromMilliseconds(50));
+        _harness.Sender.Answer = _ => ContactDeliveryResult.Permanent(
+            400, "ErrorInvalidRecipients: zelda.quixote@example.com (Zelda Quixote) is not valid.", TimeSpan.FromMilliseconds(50));
 
         await _harness.CreateDispatcher().RunOnceAsync(CancellationToken.None);
 
-        request.Status.Should().Be(ContactRequestStatus.Failed);
+        request.Notification.Status.Should().Be(ContactRequestStatus.Failed);
         _harness.DispatcherLog.Entries.Select(entry => entry.Level).Should().Equal(LogLevel.Warning, LogLevel.Error);
         _harness.DispatcherLog.Entries[1].Values["ResponseText"].Should().Be("ErrorInvalidRecipients: [redacted] ([redacted]) is not valid.");
         AssertNoPersonalDataLogged();
@@ -148,7 +207,7 @@ public sealed class ContactRequestDispatcherTests : IDisposable
     public async Task RunOnce_NothingDue_SendsNothing()
     {
         var request = _harness.Requests.Add();
-        request.RecordAttempt(ContactDeliveryResult.Permanent(403, "ErrorAccessDenied", TimeSpan.Zero), ContactDeliveryHarness.Start.UtcDateTime);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Permanent(403, "ErrorAccessDenied", TimeSpan.Zero), ContactDeliveryHarness.Start.UtcDateTime);
 
         await _harness.CreateDispatcher().RunOnceAsync(CancellationToken.None);
 

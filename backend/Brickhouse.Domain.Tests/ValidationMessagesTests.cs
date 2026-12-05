@@ -11,7 +11,8 @@ public class ValidationMessagesTests
     public static TheoryData<string, int> AllKeys()
     {
         var data = new TheoryData<string, int>();
-        foreach (var key in typeof(ValidationKeys).GetNestedTypes().SelectMany(KeysOf))
+        // A key routed to two fields (contactEmail.placeholder.unknown) is defined twice with one text.
+        foreach (var key in typeof(ValidationKeys).GetNestedTypes().SelectMany(KeysOf).DistinctBy(key => key.TranslationKey))
         {
             data.Add(key.TranslationKey, key.Parameters.Count);
         }
@@ -34,7 +35,7 @@ public class ValidationMessagesTests
     [Fact]
     public void No_template_without_a_key()
     {
-        var keys = typeof(ValidationKeys).GetNestedTypes().SelectMany(KeysOf).Select(key => key.TranslationKey);
+        var keys = typeof(ValidationKeys).GetNestedTypes().SelectMany(KeysOf).Select(key => key.TranslationKey).Distinct();
 
         ValidationMessages.English.Keys.Should().BeEquivalentTo(keys);
     }

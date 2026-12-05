@@ -42,6 +42,13 @@ export const queryKeys = {
         detail: (id: string) => ['contact-requests', 'detail', id] as const,
         summary: ['contact-requests', 'summary'] as const,
     },
+    contactEmails: {
+        /** The stored templates and every preview rendered from them. */
+        all: ['contact-email-templates'] as const,
+        templates: ['contact-email-templates', 'list'] as const,
+        preview: (input: { kind: string; subject: string; html: string } | null) =>
+            ['contact-email-templates', 'preview', input] as const,
+    },
     activity: {
         all: ['activity'] as const,
         list: (limit: number) => ['activity', limit] as const,

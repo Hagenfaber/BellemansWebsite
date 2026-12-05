@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Brickhouse.Infrastructure.Tests.Contact;
 
-public class GraphContactNotificationSenderTests
+public class GraphContactEmailSenderTests
 {
     private readonly GraphSenderHarness _harness = new();
 
@@ -80,16 +80,75 @@ public class GraphContactNotificationSenderTests
     }
 
     [Fact]
-    public async Task SendAsync_NoPhone_SaysSo()
+    public async Task SendAsync_NoPhone_LeavesItEmpty()
     {
         var harness = new GraphSenderHarness();
         var (_, request) = ContactRequest.Create(
             new ContactSubmission("Zelda", "zelda.quixote@example.com", null, "Hallo", "nl", "/"), GraphSenderHarness.CreatedAt);
 
-        await harness.CreateSender().SendAsync(request, CancellationToken.None);
+        await harness.CreateSender().SendAsync(GraphSenderHarness.EmailOf(request, ContactEmailKind.Notification), CancellationToken.None);
 
         var html = JsonNode.Parse(harness.Graph.Requests.Single().Body!)!["message"]!["body"]!["content"]!.GetValue<string>();
-        html.Should().Contain("<strong>Telefoon:</strong> (niet opgegeven)");
+        html.Should().Contain("<strong>Telefoon:</strong> </p>");
+    }
+
+    [Fact]
+    public async Task SendAsync_AutoReply_GoesToTheVisitorWithoutReplyTo()
+    {
+        await _harness.CreateSender().SendAsync(_harness.AutoReply, CancellationToken.None);
+
+        var body = JsonNode.Parse(_harness.Graph.Requests.Single().Body!)!;
+        body["saveToSentItems"]!.GetValue<bool>().Should().BeTrue();
+        var message = body["message"]!;
+        message["subject"]!.GetValue<string>().Should().Be("Bedankt, Zelda <Quixote> & co");
+        Addresses(message["toRecipients"]!).Should().Equal("zelda.quixote@example.com");
+        message["toRecipients"]![0]!["emailAddress"]!["name"]!.GetValue<string>().Should().Be("Zelda <Quixote> & co");
+        message["replyTo"].Should().BeNull();
+        message["attachments"].Should().BeNull();
+        message["body"]!["content"]!.GetValue<string>().Should().Be("<p>Hey Zelda &lt;Quixote&gt; &amp; co</p>");
+    }
+
+    [Fact]
+    public async Task SendAsync_TestEmail_GoesToTheRecipientsWithoutReplyTo()
+    {
+        var email = ContactEmail.Test(ContactEmailKind.AutoReply, new("Test", "<p>Test</p>"), []);
+
+        await _harness.CreateSender().SendAsync(email, CancellationToken.None);
+
+        var message = JsonNode.Parse(_harness.Graph.Requests.Single().Body!)!["message"]!;
+        Addresses(message["toRecipients"]!).Should().Equal("office@example.org", "owner@example.org");
+        message["replyTo"].Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SendAsync_InlineDataImage_IsSentAsAnInlineAttachment()
+    {
+        var png = Convert.ToBase64String([0x89, 0x50, 0x4E, 0x47, 1, 2, 3]);
+        var email = _harness.AutoReply with { Html = $"""<p><img style="height: 32px" src="data:image/png;base64,{png}"></p>""" };
+
+        await _harness.CreateSender().SendAsync(email, CancellationToken.None);
+
+        var message = JsonNode.Parse(_harness.Graph.Requests.Single().Body!)!["message"]!;
+        message["body"]!["content"]!.GetValue<string>().Should().Be("""<p><img style="height: 32px" src="cid:image1@contact-email"></p>""");
+        var attachment = message["attachments"]!.AsArray().Should().ContainSingle().Subject!;
+        attachment["@odata.type"]!.GetValue<string>().Should().Be("#microsoft.graph.fileAttachment");
+        attachment["name"]!.GetValue<string>().Should().Be("image1.png");
+        attachment["contentType"]!.GetValue<string>().Should().Be("image/png");
+        attachment["contentBytes"]!.GetValue<string>().Should().Be(png);
+        attachment["contentId"]!.GetValue<string>().Should().Be("image1@contact-email");
+        attachment["isInline"]!.GetValue<bool>().Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task SendAsync_Refused_NeverLogsTheSubject()
+    {
+        RespondGraph(GraphSenderHarness.GraphError(HttpStatusCode.BadRequest, "ErrorInvalidRecipients", "Invalid."));
+
+        await _harness.CreateSender().SendAsync(_harness.AutoReply with { Subject = "Onderwerp-XYZ" }, CancellationToken.None);
+
+        var entry = _harness.Logger.Entries.Single(log => log.Level == LogLevel.Warning);
+        entry.Everything.Should().NotContain("Onderwerp-XYZ");
+        entry.Values["ContactEmailKind"].Should().Be(ContactEmailKind.AutoReply);
     }
 
     [Fact]
@@ -97,8 +156,8 @@ public class GraphContactNotificationSenderTests
     {
         var sender = _harness.CreateSender();
 
-        await sender.SendAsync(_harness.Request, CancellationToken.None);
-        await sender.SendAsync(_harness.Request, CancellationToken.None);
+        await sender.SendAsync(_harness.Notification, CancellationToken.None);
+        await sender.SendAsync(_harness.Notification, CancellationToken.None);
 
         _harness.Graph.Requests.Should().HaveCount(2);
         _harness.Token.Requests.Count(request => request.Uri.AbsolutePath.EndsWith("/token")).Should().Be(1);
@@ -289,7 +348,7 @@ public class GraphContactNotificationSenderTests
             return GraphSenderHarness.Accepted();
         };
 
-        var act = () => _harness.CreateSender().SendAsync(_harness.Request, cancellation.Token);
+        var act = () => _harness.CreateSender().SendAsync(_harness.Notification, cancellation.Token);
 
         await act.Should().ThrowAsync<OperationCanceledException>();
     }

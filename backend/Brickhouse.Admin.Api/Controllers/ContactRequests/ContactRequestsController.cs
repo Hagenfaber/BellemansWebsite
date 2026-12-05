@@ -28,7 +28,7 @@ public class ContactRequestsController(
     [HttpGet]
     [Authorize(Policy = AdminPolicies.ContentAdmin)]
     [EndpointSummary("List contact requests.")]
-    [EndpointDescription("Lists contact requests newest first, optionally of one status; take is 50 by default and at most 200.")]
+    [EndpointDescription("Lists contact requests newest first, optionally of one notification status; take is 50 by default and at most 200.")]
     [ProducesResponseType<ContactRequestPage>(200, Description = "A page of requests and the total.")]
     public async Task<ActionResult<ContactRequestPage>> List(
         [FromQuery] ContactRequestStatus? status,
@@ -71,10 +71,10 @@ public class ContactRequestsController(
 
     [HttpPost("{id:guid}/retry")]
     [Authorize(Policy = AdminPolicies.ContentAdmin)]
-    [EndpointSummary("Send a failed contact request again.")]
-    [EndpointDescription("Queues a failed request again, due now, with a fresh retry schedule.")]
+    [EndpointSummary("Send the failed e-mails of a contact request again.")]
+    [EndpointDescription("Queues every failed e-mail of the request (notification, automatic reply) again, due now, with a fresh retry schedule.")]
     [ProducesResponseType(204, Description = "Queued.")]
-    [ProducesResponseType<ValidationProblemDetails>(400, Description = "The request has not failed (contact.retryNotAllowed).")]
+    [ProducesResponseType<ValidationProblemDetails>(400, Description = "Neither e-mail has failed (contact.retryNotAllowed).")]
     [ProducesResponseType<ProblemDetails>(404, Description = "No contact request with this id.")]
     public async Task<IActionResult> Retry(Guid id, CancellationToken cancellationToken)
     {

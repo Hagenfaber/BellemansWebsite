@@ -28,6 +28,19 @@ public class ContactRequestEndpointTests(ContactIntakeFixture fixture) : IClassF
         stored.Should().Be("Pending|Zelda Quixote|none|/contact");
     }
 
+    [Theory]
+    [InlineData("nl", "Pending")]
+    [InlineData("en", "none")]
+    public async Task The_request_gets_an_automatic_reply_only_when_one_is_enabled_in_its_language(string language, string expected)
+    {
+        var response = await Client().PostAsJsonAsync(Path, Body(language: language));
+
+        var id = (await ReadJsonAsync(response)).GetProperty("id").GetGuid();
+        var stored = await DatabaseRunner.ScalarAsync<string>(fixture.ConnectionString,
+            $"SELECT coalesce(auto_reply_status, 'none') FROM contact_requests WHERE id = '{id}'");
+        stored.Should().Be(expected);
+    }
+
     [Fact]
     public async Task A_filled_in_honeypot_is_answered_202_and_not_stored()
     {
@@ -122,8 +135,8 @@ public class ContactRequestEndpointTests(ContactIntakeFixture fixture) : IClassF
 
     private static object Body(
         string name = "Jan Peeters", string email = "jan.peeters@example.com", string? phone = null,
-        string message = "Ik wil graag een afspraak.", string? website = null) =>
-        new { name, email, phone, message, language = "nl", pagePath = "/contact", website };
+        string message = "Ik wil graag een afspraak.", string? website = null, string language = "nl") =>
+        new { name, email, phone, message, language, pagePath = "/contact", website };
 
     private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>();

@@ -1,10 +1,11 @@
-import type { ContactDeliveryAttempt, DeliveryErrorKind } from '../types';
+import type { ContactDeliveryAttempt, DeliveryErrorKind, DeliveryKind } from '../types';
 import { MESSAGES_TEXT } from './messages-text';
 
 const TEXT = MESSAGES_TEXT.attempts;
 
 /** One attempt as the attempts table shows it. */
 export type AttemptDescription = {
+    kind: string;
     statusCode: string;
     outcome: string;
     errorKind: string;
@@ -18,7 +19,11 @@ export const statusCodeText = (statusCode: number | null): string =>
 /** "Tijdelijk" (retried automatically), "Blijvend" (needs a configuration change) or "—" on success. */
 export const errorKindLabel = (errorKind: DeliveryErrorKind): string => TEXT.errorKinds[errorKind];
 
+/** "Melding" (to the practice) or "Automatisch antwoord" (to the visitor). */
+export const deliveryKindLabel = (kind: DeliveryKind): string => TEXT.kinds[kind];
+
 export const describeAttempt = (attempt: ContactDeliveryAttempt): AttemptDescription => ({
+    kind: deliveryKindLabel(attempt.kind),
     statusCode: statusCodeText(attempt.statusCode),
     outcome: attempt.success ? TEXT.success : TEXT.failure,
     errorKind: errorKindLabel(attempt.errorKind),
@@ -31,3 +36,9 @@ export const attemptsNewestFirst = (attempts: readonly ContactDeliveryAttempt[])
 
 export const latestAttempt = (attempts: readonly ContactDeliveryAttempt[]): ContactDeliveryAttempt | undefined =>
     attemptsNewestFirst(attempts)[0];
+
+/** The attempts that mailed one kind of e-mail. */
+export const attemptsOfKind = (
+    attempts: readonly ContactDeliveryAttempt[],
+    kind: DeliveryKind,
+): ContactDeliveryAttempt[] => attempts.filter((attempt) => attempt.kind === kind);

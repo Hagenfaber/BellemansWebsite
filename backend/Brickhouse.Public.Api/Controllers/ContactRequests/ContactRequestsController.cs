@@ -23,13 +23,15 @@ public class ContactRequestsController(ContactRequestService contactRequests, IL
     [EndpointSummary("Submit a contact request.")]
     [EndpointDescription(
         "Stores the contact form as a pending request and answers 202; the site owner is emailed shortly after, " +
-        "with retries. Rate-limited per visitor; never cached.")]
+        "with retries, and the visitor gets an automatic reply when one is enabled in their language. " +
+        "Rate-limited per visitor; never cached.")]
     [ProducesResponseType<ContactRequestAccepted>(202, Description = "Stored; it is delivered shortly.")]
     [ProducesResponseType<ValidationProblemDetails>(400,
         Description = "Invalid fields; validationKeys holds contact.<field>.<required|invalid|tooLong> keys.")]
     [ProducesResponseType<ProblemDetails>(429, Description = "Too many contact requests from this visitor; see Retry-After.")]
     [ProducesResponseType<ProblemDetails>(503, Description = "The database is unavailable; nothing was stored.")]
-    public ActionResult<ContactRequestAccepted> Submit([FromBody] ContactRequestBody body)
+    public async Task<ActionResult<ContactRequestAccepted>> Submit(
+        [FromBody] ContactRequestBody body, CancellationToken cancellationToken)
     {
         if (body.HasHoneypotValue())
         {
@@ -37,7 +39,7 @@ public class ContactRequestsController(ContactRequestService contactRequests, IL
             return Accepted(new ContactRequestAccepted { Id = Guid.CreateVersion7() });
         }
 
-        var (result, request) = contactRequests.Submit(body.ToSubmission());
+        var (result, request) = await contactRequests.SubmitAsync(body.ToSubmission(), cancellationToken);
         result.ThrowIfFailed();
         return Accepted(new ContactRequestAccepted { Id = request.Id });
     }

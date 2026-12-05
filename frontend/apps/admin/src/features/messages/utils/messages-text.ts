@@ -59,11 +59,30 @@ const nl = {
         failedTransient: (attempts: number) =>
             `Versturen is ${attempts} keer mislukt door een tijdelijke fout, en het systeem heeft het opgegeven. Controleer of EmailJS werkt en verstuur het bericht dan opnieuw.`,
     },
+    autoReplyExplanation: {
+        sent: (dateTime: string) => `Het automatische antwoord is op ${dateTime} naar de bezoeker gestuurd.`,
+        sentNoTime: 'Het automatische antwoord is naar de bezoeker gestuurd.',
+        queued: 'Het automatische antwoord wacht op verzending.',
+        retrying: (attempts: number) =>
+            `Het automatische antwoord versturen is ${attempts} keer mislukt door een tijdelijke fout. Het systeem probeert het automatisch opnieuw.`,
+        failedPermanent:
+            'Het automatische antwoord kon niet verstuurd worden door een fout die niet vanzelf overgaat, bv. een sjabloon dat intussen uitgeschakeld of verwijderd is. Opnieuw versturen helpt pas nadat dat opgelost is.',
+        failedTransient: (attempts: number) =>
+            `Het automatische antwoord versturen is ${attempts} keer mislukt door een tijdelijke fout, en het systeem heeft het opgegeven. Verstuur het later opnieuw.`,
+    },
+    autoReply: {
+        heading: 'Automatisch antwoord',
+        none: 'Geen automatisch antwoord',
+        noneExplanation:
+            'Deze bezoeker krijgt geen automatisch antwoord: toen het bericht binnenkwam, was er geen ingeschakeld sjabloon voor de taal van de bezoeker.',
+        indicator: (status: string) => `Automatisch antwoord: ${status}`,
+    },
     detail: {
         title: (name: string) => `Bericht van ${name}`,
         fallbackTitle: 'Bericht',
         receivedAt: (dateTime: string) => `Ontvangen op ${dateTime}`,
         status: 'Status',
+        notification: 'Melding aan jou',
         lastError: 'Laatste fout',
         message: 'Bericht',
         contact: 'Gegevens',
@@ -79,9 +98,14 @@ const nl = {
     },
     attempts: {
         heading: 'Pogingen',
-        caption: 'Elke poging om het bericht te mailen, nieuwste eerst',
+        caption: 'Elke poging om het bericht of het automatische antwoord te mailen, nieuwste eerst',
         empty: 'Er is nog geen poging gedaan.',
         at: 'Tijdstip',
+        kind: 'E-mail',
+        kinds: {
+            notification: 'Melding',
+            autoReply: 'Automatisch antwoord',
+        },
         statusCode: 'HTTP-status',
         result: 'Resultaat',
         errorKind: 'Soort fout',
@@ -183,11 +207,30 @@ const en: typeof nl = {
         failedTransient: (attempts: number) =>
             `Sending failed ${times(attempts)} because of a temporary error, and the system has given up. Check that EmailJS is working, then send the message again.`,
     },
+    autoReplyExplanation: {
+        sent: (dateTime: string) => `The automatic reply was sent to the visitor on ${dateTime}.`,
+        sentNoTime: 'The automatic reply was sent to the visitor.',
+        queued: 'The automatic reply is waiting to be sent.',
+        retrying: (attempts: number) =>
+            `Sending the automatic reply failed ${times(attempts)} because of a temporary error. The system will try again automatically.`,
+        failedPermanent:
+            'The automatic reply could not be sent because of an error that will not go away by itself, e.g. a template that has since been disabled or deleted. Sending again only helps after that is fixed.',
+        failedTransient: (attempts: number) =>
+            `Sending the automatic reply failed ${times(attempts)} because of a temporary error, and the system has given up. Send it again later.`,
+    },
+    autoReply: {
+        heading: 'Automatic reply',
+        none: 'No automatic reply',
+        noneExplanation:
+            "This visitor gets no automatic reply: when the message arrived, there was no enabled template for the visitor's language.",
+        indicator: (status: string) => `Automatic reply: ${status}`,
+    },
     detail: {
         title: (name: string) => `Message from ${name}`,
         fallbackTitle: 'Message',
         receivedAt: (dateTime: string) => `Received on ${dateTime}`,
         status: 'Status',
+        notification: 'Notification to you',
         lastError: 'Last error',
         message: 'Message',
         contact: 'Contact details',
@@ -203,9 +246,14 @@ const en: typeof nl = {
     },
     attempts: {
         heading: 'Attempts',
-        caption: 'Every attempt to email the message, newest first',
+        caption: 'Every attempt to email the message or the automatic reply, newest first',
         empty: 'No attempt has been made yet.',
         at: 'Time',
+        kind: 'Email',
+        kinds: {
+            notification: 'Notification',
+            autoReply: 'Automatic reply',
+        },
         statusCode: 'HTTP status',
         result: 'Result',
         errorKind: 'Type of error',

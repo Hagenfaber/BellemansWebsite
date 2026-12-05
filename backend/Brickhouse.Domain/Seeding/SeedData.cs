@@ -6,8 +6,8 @@ using Brickhouse.Domain.Redirects;
 namespace Brickhouse.Domain.Seeding;
 
 /// <summary>
-/// What the seed files declare: <c>languages.json</c>, <c>pages.json</c> (globals, pages and redirects)
-/// and <c>media.json</c>.
+/// What the seed files declare: <c>languages.json</c>, <c>pages.json</c> (globals, pages and redirects),
+/// <c>media.json</c> and the optional <c>contact-emails.json</c>.
 /// </summary>
 public sealed record SeedData(
     IReadOnlyList<LanguageSeed> Languages,
@@ -17,6 +17,9 @@ public sealed record SeedData(
 {
     /// <summary>Redirects the site starts with, such as addresses of the old website.</summary>
     public IReadOnlyList<RedirectRule> Redirects { get; init; } = [];
+
+    /// <summary>The contact e-mail templates the site starts with; null when the bundle has none.</summary>
+    public ContactEmailsSeed? ContactEmails { get; init; }
 }
 
 public sealed record LanguageSeed(string Code, string Name, bool IsDefault, bool IsPublished);
@@ -33,6 +36,14 @@ public sealed record PageSeed(Guid Id, bool IsHome, int SortOrder, PageDocument 
 /// <param name="Alt">Default alt text per language code.</param>
 public sealed record MediaSeed(
     Guid Id, MediaKind Kind, string File, double FocalX, double FocalY, IReadOnlyDictionary<string, string> Alt);
+
+/// <param name="Notification">The e-mail to the site owner; null keeps the built-in one.</param>
+/// <param name="AutoReplies">The automatic replies, one per language.</param>
+public sealed record ContactEmailsSeed(ContactEmailSeed? Notification, IReadOnlyList<ContactEmailSeed> AutoReplies);
+
+/// <param name="LanguageCode">The automatic reply's language; null for the notification.</param>
+/// <param name="Html">The HTML read from the seed's <c>htmlFile</c>; null when that file is missing.</param>
+public sealed record ContactEmailSeed(string? LanguageCode, bool Enabled, string? Subject, string? Html);
 
 /// <summary>The media files that come with the seed.</summary>
 public interface ISeedFiles

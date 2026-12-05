@@ -2676,7 +2676,7 @@ export interface paths {
         };
         /**
          * List contact requests.
-         * @description Lists contact requests newest first, optionally of one status; take is 50 by default and at most 200.
+         * @description Lists contact requests newest first, optionally of one notification status; take is 50 by default and at most 200.
          */
         get: {
             parameters: {
@@ -2915,8 +2915,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send a failed contact request again.
-         * @description Queues a failed request again, due now, with a fresh retry schedule.
+         * Send the failed e-mails of a contact request again.
+         * @description Queues every failed e-mail of the request (notification, automatic reply) again, due now, with a fresh retry schedule.
          */
         post: {
             parameters: {
@@ -2938,7 +2938,7 @@ export interface paths {
                         "application/json": unknown;
                     };
                 };
-                /** @description The request has not failed (contact.retryNotAllowed). */
+                /** @description Neither e-mail has failed (contact.retryNotAllowed). */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2967,6 +2967,403 @@ export interface paths {
                 };
                 /** @description No contact request with this id. */
                 404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-email-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the contact e-mail templates.
+         * @description The notification (the built-in one while none is saved), one automatic reply per site language and the placeholders.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The templates. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactEmailTemplatesResponse"];
+                    };
+                };
+                /** @description No access token was found or it has expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The user is not a content admin. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-email-templates/notification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save the notification template.
+         * @description Saves the e-mail the site owner receives for every contact request. Activity contactEmail.updated.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveNotificationTemplateRequest"];
+                    "text/json": components["schemas"]["SaveNotificationTemplateRequest"];
+                    "application/*+json": components["schemas"]["SaveNotificationTemplateRequest"];
+                };
+            };
+            responses: {
+                /** @description The saved template. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactEmailTemplateResponse"];
+                    };
+                };
+                /** @description contactEmail.subject.required|tooLong, contactEmail.html.required|tooLong or contactEmail.placeholder.unknown. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description No access token was found or it has expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The user is not a content admin. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Reset the notification template.
+         * @description Deletes the saved notification, so the built-in one applies again. Activity contactEmail.reset.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reset. */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description No access token was found or it has expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The user is not a content admin. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-email-templates/auto-reply/{languageCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save an automatic reply template.
+         * @description Saves the automatic reply in one site language. Subject and HTML are required when enabled and validated whenever filled in. Activity contactEmail.updated.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    languageCode: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveAutoReplyTemplateRequest"];
+                    "text/json": components["schemas"]["SaveAutoReplyTemplateRequest"];
+                    "application/*+json": components["schemas"]["SaveAutoReplyTemplateRequest"];
+                };
+            };
+            responses: {
+                /** @description The saved template. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactEmailTemplateResponse"];
+                    };
+                };
+                /** @description contactEmail.subject.required|tooLong, contactEmail.html.required|tooLong or contactEmail.placeholder.unknown. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description No access token was found or it has expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The user is not a content admin. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not a site language (contactEmail.language.unknown). */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-email-templates/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview a contact e-mail.
+         * @description Renders the subject and HTML as given (not saved) with a sample message: Jan Peeters, jan.peeters@example.com, 0470 12 34 56, a two-line message, page /contact, language nl, now. Inline data images stay data URIs.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PreviewContactEmailRequest"];
+                    "text/json": components["schemas"]["PreviewContactEmailRequest"];
+                    "application/*+json": components["schemas"]["PreviewContactEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description The rendered subject and HTML. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactEmailPreviewResponse"];
+                    };
+                };
+                /** @description An unknown placeholder (contactEmail.placeholder.unknown). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description No access token was found or it has expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The user is not a content admin. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-email-templates/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a test e-mail.
+         * @description Sends the saved template rendered with the sample message to the configured recipients (never to a visitor), now, and answers what the e-mail provider said. Activity contactEmail.tested.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TestContactEmailRequest"];
+                    "text/json": components["schemas"]["TestContactEmailRequest"];
+                    "application/*+json": components["schemas"]["TestContactEmailRequest"];
+                };
+            };
+            responses: {
+                /** @description The provider's answer; success may be false. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TestContactEmailResponse"];
+                    };
+                };
+                /** @description The automatic reply in this language is not saved (contactEmail.notSaved). */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description No access token was found or it has expired. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description The user is not a content admin. */
+                403: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3079,7 +3476,27 @@ export interface components {
              */
             totalCount: number;
         };
+        ContactAutoReplyDelivery: {
+            /** @description pending, sent or failed. */
+            status: components["schemas"]["ContactRequestStatus"];
+            /**
+             * Format: int32
+             * @description Attempts so far, retries by an admin included.
+             */
+            attempts: number;
+            /** @description What went wrong on the last failed attempt; null once sent. */
+            lastError: null | string;
+            /** Format: date-time */
+            sentAt: null | string;
+            /**
+             * Format: date-time
+             * @description When a pending reply is tried next; null when sent or failed.
+             */
+            nextAttemptAt: null | string;
+        };
         ContactDeliveryAttempt: {
+            /** @description notification (to the site owner) or autoReply (to the visitor). */
+            kind: components["schemas"]["ContactEmailKind"];
             /** Format: date-time */
             at: string;
             success: boolean;
@@ -3097,11 +3514,41 @@ export interface components {
         };
         /** @enum {unknown} */
         ContactDeliveryErrorKind: "none" | "transient" | "permanent";
+        /** @enum {unknown} */
+        ContactEmailKind: "notification" | "autoReply";
+        ContactEmailPreviewResponse: {
+            subject: string;
+            /** @description The rendered HTML; inline data images stay data URIs. */
+            html: string;
+        };
+        ContactEmailTemplateResponse: {
+            kind: components["schemas"]["ContactEmailKind"];
+            /** @description The automatic reply's language; null for the notification. */
+            languageCode: null | string;
+            /** @description Always true for the notification. */
+            enabled: boolean;
+            subject: string;
+            html: string;
+            /** @description True only for the built-in notification, which applies while none is saved. */
+            isDefault: boolean;
+            /** Format: date-time */
+            updatedAt: null | string;
+            updatedBy: null | string;
+        };
+        ContactEmailTemplatesResponse: {
+            /** @description The placeholder names, such as name; write them as {{name}} (whitespace inside the braces is allowed). */
+            placeholders: string[];
+            notification: components["schemas"]["ContactEmailTemplateResponse"];
+            /** @description One automatic reply per site language, in language order (the default first). */
+            autoReplies: components["schemas"]["ContactEmailTemplateResponse"][];
+        };
         ContactRequestDetail: {
             phone: null | string;
             message: string;
             language: string;
             pagePath: string;
+            autoReply: null | components["schemas"]["ContactAutoReplyDelivery"];
+            /** @description Every attempt at either e-mail, oldest first. */
             deliveryAttempts: components["schemas"]["ContactDeliveryAttempt"][];
             /** Format: uuid */
             id: string;
@@ -3109,22 +3556,23 @@ export interface components {
             createdAt: string;
             name: string;
             email: string;
-            /** @description pending, sent or failed. */
+            /** @description The notification to the site owner: pending, sent or failed. */
             status: components["schemas"]["ContactRequestStatus"];
             /**
              * Format: int32
-             * @description Delivery attempts so far, retries by an admin included.
+             * @description Notification attempts so far, retries by an admin included.
              */
             attempts: number;
-            /** @description What went wrong on the last failed attempt; null once sent. */
+            /** @description What went wrong on the notification's last failed attempt; null once sent. */
             lastError: null | string;
             /** Format: date-time */
             sentAt: null | string;
             /**
              * Format: date-time
-             * @description When a pending request is tried next; null when sent or failed.
+             * @description When a pending notification is tried next; null when sent or failed.
              */
             nextAttemptAt: null | string;
+            autoReplyStatus: null | components["schemas"]["ContactRequestStatus"];
         };
         ContactRequestPage: {
             /**
@@ -3139,7 +3587,7 @@ export interface components {
             pending: number;
             /**
              * Format: int32
-             * @description Requests that need an admin: show an alert when above 0.
+             * @description Requests whose notification needs an admin: show an alert when above 0.
              */
             failed: number;
             /**
@@ -3157,22 +3605,23 @@ export interface components {
             createdAt: string;
             name: string;
             email: string;
-            /** @description pending, sent or failed. */
+            /** @description The notification to the site owner: pending, sent or failed. */
             status: components["schemas"]["ContactRequestStatus"];
             /**
              * Format: int32
-             * @description Delivery attempts so far, retries by an admin included.
+             * @description Notification attempts so far, retries by an admin included.
              */
             attempts: number;
-            /** @description What went wrong on the last failed attempt; null once sent. */
+            /** @description What went wrong on the notification's last failed attempt; null once sent. */
             lastError: null | string;
             /** Format: date-time */
             sentAt: null | string;
             /**
              * Format: date-time
-             * @description When a pending request is tried next; null when sent or failed.
+             * @description When a pending notification is tried next; null when sent or failed.
              */
             nextAttemptAt: null | string;
+            autoReplyStatus: null | components["schemas"]["ContactRequestStatus"];
         };
         CreateLanguageRequest: {
             /** @description A lowercase ISO 639 code with an optional uppercase region, such as fr or nl-BE. It cannot change later. */
@@ -3533,6 +3982,11 @@ export interface components {
             date: null | string;
             coverImage: null | components["schemas"]["ImageReference"];
         };
+        PreviewContactEmailRequest: {
+            kind: components["schemas"]["ContactEmailKind"];
+            subject: null | string;
+            html: null | string;
+        };
         PreviewTokenResponse: {
             /** @description Send as X-Preview-Token to the Public API's preview endpoints. */
             token: string;
@@ -3584,6 +4038,13 @@ export interface components {
             /** Format: date-time */
             lastHitAt?: null | string;
         };
+        SaveAutoReplyTemplateRequest: {
+            enabled: boolean;
+            /** @description Required when enabled; validated whenever it is filled in. */
+            subject: null | string;
+            /** @description Required when enabled; validated whenever it is filled in. */
+            html: null | string;
+        };
         SaveDraftRequestOfGlobalsDocument: {
             /**
              * Format: int32
@@ -3614,6 +4075,12 @@ export interface components {
             /** @description Warnings about incomplete content; a saved draft has no errors. */
             issues: components["schemas"]["Issue"][];
         };
+        SaveNotificationTemplateRequest: {
+            /** @description 1–200 characters; may use placeholders. */
+            subject: null | string;
+            /** @description 1–200 000 characters of HTML; may use placeholders. Not sanitised. */
+            html: null | string;
+        };
         ScheduleRequest: {
             /**
              * Format: date-time
@@ -3638,6 +4105,20 @@ export interface components {
             pages: components["schemas"]["PageExport"][];
             redirects: components["schemas"]["RedirectExport"][];
             media: components["schemas"]["MediaExport"][];
+        };
+        TestContactEmailRequest: {
+            kind: components["schemas"]["ContactEmailKind"];
+            /** @description The automatic reply's language; ignored for the notification. */
+            languageCode?: null | string;
+        };
+        TestContactEmailResponse: {
+            success: boolean;
+            /**
+             * Format: int32
+             * @description The provider's HTTP status; null when it did not answer or the Log sender is configured.
+             */
+            statusCode: number | null;
+            responseText: null | string;
         };
         /** @enum {unknown} */
         TextFormat: "text" | "markdown";

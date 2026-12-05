@@ -6,7 +6,7 @@ import { ACTIVITY_TEXT } from './activity-text';
 /** Where an entry's target opens; typed as the router's own paths, so a renamed route fails to compile. */
 export type ActivityLink =
     | { to: '/pages/$pageId'; pageId: string }
-    | { to: '/pages' | '/globals' | '/media' | '/redirects' | '/messages' };
+    | { to: '/pages' | '/globals' | '/media' | '/redirects' | '/messages' | '/messages/templates' };
 
 export type ActivityTarget = {
     label: string;
@@ -35,7 +35,7 @@ const pageTarget: TargetResolver = (entry, label) => {
 
 /** A target whose page only some roles may open; the others see the label without a link. */
 const guardedTarget =
-    (to: '/redirects' | '/messages', capability: Capability): TargetResolver =>
+    (to: '/redirects' | '/messages' | '/messages/templates', capability: Capability): TargetResolver =>
     (_entry, label, can) => ({ label, link: can(capability) ? { to } : undefined });
 
 const RESOLVERS: ReadonlyMap<string, TargetResolver> = new Map<string, TargetResolver>([
@@ -45,6 +45,8 @@ const RESOLVERS: ReadonlyMap<string, TargetResolver> = new Map<string, TargetRes
     ['redirect', guardedTarget('/redirects', 'manageRedirects')],
     ['contactrequest', guardedTarget('/messages', 'manageMessages')],
     ['contact', guardedTarget('/messages', 'manageMessages')],
+    ['contactemail', guardedTarget('/messages/templates', 'manageMessages')],
+    ['contactemailtemplate', guardedTarget('/messages/templates', 'manageMessages')],
 ]);
 
 /** What an entry is about, and where to open it, for a user with these capabilities. */

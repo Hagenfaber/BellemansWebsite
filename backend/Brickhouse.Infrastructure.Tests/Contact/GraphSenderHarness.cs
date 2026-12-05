@@ -8,7 +8,7 @@ using Microsoft.Extensions.Options;
 namespace Brickhouse.Infrastructure.Tests.Contact;
 
 /// <summary>
-/// A <see cref="GraphContactNotificationSender"/> wired to a fake token endpoint and a fake Graph, with
+/// A <see cref="GraphContactEmailSender"/> wired to a fake token endpoint and a fake Graph, with
 /// a visitor whose details are distinctive enough to find in any log line.
 /// </summary>
 internal sealed class GraphSenderHarness
@@ -27,7 +27,7 @@ internal sealed class GraphSenderHarness
 
     public HttpStub Graph { get; } = new((_, _) => Task.FromResult(Accepted()));
 
-    public TestLogger<GraphContactNotificationSender> Logger { get; } = new();
+    public TestLogger<GraphContactEmailSender> Logger { get; } = new();
 
     /// <summary>A fresh client id per harness, so no token cache is shared between tests.</summary>
     public GraphMailOptions Options { get; } = new()
@@ -42,7 +42,19 @@ internal sealed class GraphSenderHarness
 
     public ContactRequest Request { get; } = CreateRequest();
 
-    public GraphContactNotificationSender CreateSender(TimeProvider? time = null) => new(
+    /// <summary>The request's notification with the built-in template.</summary>
+    public ContactEmail Notification => EmailOf(Request, ContactEmailKind.Notification);
+
+    /// <summary>The request's automatic reply with a one-line template.</summary>
+    public ContactEmail AutoReply => ContactEmail.For(
+        Request, ContactEmailKind.AutoReply, ContactEmailRenderer.Render(new("Bedankt, {{name}}", "<p>Hey {{name}}</p>"), Request));
+
+    public static ContactEmail EmailOf(ContactRequest request, ContactEmailKind kind) => ContactEmail.For(
+        request,
+        kind,
+        ContactEmailRenderer.Render(new(ContactEmailDefaults.NotificationSubject, ContactEmailDefaults.NotificationHtml), request));
+
+    public GraphContactEmailSender CreateSender(TimeProvider? time = null) => new(
         new StubHttpClientFactory(Graph),
         new GraphCredentialFactory(new HttpClientTransport(Token)),
         Microsoft.Extensions.Options.Options.Create(new ContactRequestsOptions { Sender = ContactSenderKind.Graph, Graph = Options }),
@@ -50,7 +62,7 @@ internal sealed class GraphSenderHarness
         Logger);
 
     public Task<ContactDeliveryResult> SendAsync(TimeProvider? time = null) =>
-        CreateSender(time).SendAsync(Request, CancellationToken.None);
+        CreateSender(time).SendAsync(Notification, CancellationToken.None);
 
     /// <summary>Answers the token endpoint with <paramref name="tokenAnswer"/> and MSAL's instance discovery as Entra ID does.</summary>
     public void RespondToTokenRequests(Func<HttpResponseMessage> tokenAnswer) =>

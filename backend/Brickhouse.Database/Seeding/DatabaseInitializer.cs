@@ -6,13 +6,15 @@ using Shared.Database;
 namespace Brickhouse.Database.Seeding;
 
 /// <summary>
-/// Applies pending migrations, then runs the <see cref="ContentSeeder"/>'s three phases in one
-/// transaction, saving after each so the next phase reads what the previous one added. Runs at Admin
+/// Applies pending migrations, then runs the <see cref="ContentSeeder"/>'s three phases and the
+/// <see cref="ContactEmailSeeder"/> in one transaction, saving after each so the next phase reads what
+/// the previous one added. Runs at Admin
 /// API startup when <c>Database:MigrateOnStartup</c> is true; running it again changes nothing.
 /// </summary>
 public sealed class DatabaseInitializer(
     ICustomDbContextFactory<BrickhouseDbContext> dbContextFactory,
     ContentSeeder seeder,
+    ContactEmailSeeder contactEmailSeeder,
     ISeedDataSource seedDataSource,
     ILogger<DatabaseInitializer> logger)
 {
@@ -35,6 +37,8 @@ public sealed class DatabaseInitializer(
         await context.SaveChangesAsync(cancellationToken);
         await seeder.SeedContentAsync(seed.Globals, seed.Pages, seed.Redirects, report, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
+        await contactEmailSeeder.SeedAsync(seed.ContactEmails, report, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         LogReport(report);
@@ -45,9 +49,10 @@ public sealed class DatabaseInitializer(
     {
         logger.LogInformation(
             "Seeded {LanguagesAdded} languages, {MediaAdded} media files ({MediaRestored} restored to storage), "
-            + "{PagesAdded} pages, {RedirectsAdded} redirects and {Globals} globals; {Warnings} content warnings.",
+            + "{PagesAdded} pages, {RedirectsAdded} redirects, {Globals} globals and {ContactEmailTemplatesAdded} contact e-mail templates; "
+            + "{Warnings} content warnings.",
             report.LanguagesAdded, report.MediaAdded, report.MediaRestored, report.PagesAdded, report.RedirectsAdded,
-            report.GlobalsAdded ? "the" : "no", report.Warnings);
+            report.GlobalsAdded ? "the" : "no", report.ContactEmailTemplatesAdded, report.Warnings);
 
         foreach (var rejection in report.Rejections)
         {

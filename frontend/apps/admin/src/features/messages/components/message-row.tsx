@@ -3,6 +3,7 @@ import { formatDateTime } from '@/lib/format';
 import type { ContactRequestListItem } from '../types';
 import { deliveryTimingText } from '../utils/delivery-timing';
 import { MESSAGES_TEXT } from '../utils/messages-text';
+import { AutoReplyIndicator } from './auto-reply-indicator';
 import { MessageStatusBadge } from './message-status-badge';
 
 type MessageRowProps = {
@@ -32,7 +33,10 @@ export const MessageRow = ({ request, now, onOpen }: MessageRowProps) => (
         </TableCell>
         <TableCell className="max-w-56 truncate">{request.email}</TableCell>
         <TableCell>
-            <MessageStatusBadge status={request.status} />
+            <span className="inline-flex items-center gap-1.5">
+                <MessageStatusBadge status={request.status} />
+                <AutoReplyIndicator status={request.autoReplyStatus} />
+            </span>
         </TableCell>
         <TableCell className="text-right tabular-nums">{request.attempts}</TableCell>
         <TableCell className="text-muted-foreground">{deliveryTimingText(request, now)}</TableCell>

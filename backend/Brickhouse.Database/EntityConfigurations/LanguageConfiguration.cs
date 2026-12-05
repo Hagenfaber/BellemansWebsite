@@ -21,5 +21,9 @@ public class LanguageConfiguration : IEntityTypeConfiguration<Language>
         builder.Property(l => l.UpdatedAt);
 
         builder.HasIndex(l => l.Code).IsUnique();
+
+        // The key the routes and the automatic replies point at, named here so the name does not depend
+        // on which configuration EF Core applies first.
+        builder.HasAlternateKey(l => l.Code).HasName("ak_languages_code");
     }
 }

@@ -14,10 +14,10 @@ public class ContactRequestTests
     {
         var request = ContactFixtures.Request();
 
-        request.Status.Should().Be(ContactRequestStatus.Pending);
+        request.Notification.Status.Should().Be(ContactRequestStatus.Pending);
         request.CreatedAt.Should().Be(Now);
-        request.NextAttemptAt.Should().Be(Now);
-        request.Attempts.Should().Be(0);
+        request.Notification.NextAttemptAt.Should().Be(Now);
+        request.Notification.Attempts.Should().Be(0);
         request.IsDueAt(Now).Should().BeTrue();
         request.IsDueAt(Now.AddSeconds(-1)).Should().BeFalse();
         request.Id.Version.Should().Be(7);
@@ -35,15 +35,15 @@ public class ContactRequestTests
     public void RecordAttempt_Success_MarksSentAndKeepsTheAttempt()
     {
         var request = ContactFixtures.Request();
-        request.RecordAttempt(ContactFixtures.Transient(), Now);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactFixtures.Transient(), Now);
 
-        var attempt = request.RecordAttempt(ContactDeliveryResult.Success(202, "Accepted", TimeSpan.FromMilliseconds(321.4)), Now.AddMinutes(1));
+        var attempt = request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Success(202, "Accepted", TimeSpan.FromMilliseconds(321.4)), Now.AddMinutes(1));
 
-        request.Status.Should().Be(ContactRequestStatus.Sent);
-        request.SentAt.Should().Be(Now.AddMinutes(1));
-        request.NextAttemptAt.Should().BeNull();
-        request.LastError.Should().BeNull();
-        request.Attempts.Should().Be(2);
+        request.Notification.Status.Should().Be(ContactRequestStatus.Sent);
+        request.Notification.SentAt.Should().Be(Now.AddMinutes(1));
+        request.Notification.NextAttemptAt.Should().BeNull();
+        request.Notification.LastError.Should().BeNull();
+        request.Notification.Attempts.Should().Be(2);
         request.DeliveryAttempts.Should().HaveCount(2);
         attempt.Success.Should().BeTrue();
         attempt.ErrorKind.Should().Be(ContactDeliveryErrorKind.None);
@@ -62,20 +62,20 @@ public class ContactRequestTests
 
         for (var attempt = 1; attempt < ContactRetrySchedule.MaxAttempts; attempt++)
         {
-            request.RecordAttempt(ContactFixtures.Transient(), at);
-            request.Status.Should().Be(ContactRequestStatus.Pending);
-            waits.Add(request.NextAttemptAt!.Value - at);
-            at = request.NextAttemptAt.Value;
+            request.RecordAttempt(ContactEmailKind.Notification, ContactFixtures.Transient(), at);
+            request.Notification.Status.Should().Be(ContactRequestStatus.Pending);
+            waits.Add(request.Notification.NextAttemptAt!.Value - at);
+            at = request.Notification.NextAttemptAt.Value;
         }
 
-        request.RecordAttempt(ContactFixtures.Transient(), at);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactFixtures.Transient(), at);
 
         waits.Should().Equal(
             TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(30), TimeSpan.FromHours(2), TimeSpan.FromHours(6));
-        request.Status.Should().Be(ContactRequestStatus.Failed);
-        request.Attempts.Should().Be(6);
-        request.NextAttemptAt.Should().BeNull();
-        request.LastError.Should().Be("HTTP 503: ServiceUnavailable");
+        request.Notification.Status.Should().Be(ContactRequestStatus.Failed);
+        request.Notification.Attempts.Should().Be(6);
+        request.Notification.NextAttemptAt.Should().BeNull();
+        request.Notification.LastError.Should().Be("HTTP 503: ServiceUnavailable");
     }
 
     [Fact]
@@ -83,11 +83,11 @@ public class ContactRequestTests
     {
         var request = ContactFixtures.Request();
 
-        var attempt = request.RecordAttempt(ContactDeliveryResult.Permanent(403, "ErrorAccessDenied: Access is denied.", TimeSpan.Zero), Now);
+        var attempt = request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Permanent(403, "ErrorAccessDenied: Access is denied.", TimeSpan.Zero), Now);
 
-        request.Status.Should().Be(ContactRequestStatus.Failed);
-        request.NextAttemptAt.Should().BeNull();
-        request.LastError.Should().Be("HTTP 403: ErrorAccessDenied: Access is denied.");
+        request.Notification.Status.Should().Be(ContactRequestStatus.Failed);
+        request.Notification.NextAttemptAt.Should().BeNull();
+        request.Notification.LastError.Should().Be("HTTP 403: ErrorAccessDenied: Access is denied.");
         attempt.Success.Should().BeFalse();
         attempt.ErrorKind.Should().Be(ContactDeliveryErrorKind.Permanent);
     }
@@ -97,9 +97,9 @@ public class ContactRequestTests
     {
         var request = ContactFixtures.Request();
 
-        request.RecordAttempt(ContactFixtures.Transient(TimeSpan.FromMinutes(10)), Now);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactFixtures.Transient(TimeSpan.FromMinutes(10)), Now);
 
-        request.NextAttemptAt.Should().Be(Now.AddMinutes(10));
+        request.Notification.NextAttemptAt.Should().Be(Now.AddMinutes(10));
     }
 
     [Fact]
@@ -107,9 +107,9 @@ public class ContactRequestTests
     {
         var request = ContactFixtures.Request();
 
-        request.RecordAttempt(ContactFixtures.Transient(TimeSpan.FromSeconds(5)), Now);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactFixtures.Transient(TimeSpan.FromSeconds(5)), Now);
 
-        request.NextAttemptAt.Should().Be(Now.AddMinutes(1));
+        request.Notification.NextAttemptAt.Should().Be(Now.AddMinutes(1));
     }
 
     [Fact]
@@ -117,9 +117,9 @@ public class ContactRequestTests
     {
         var request = ContactFixtures.Request();
 
-        request.RecordAttempt(ContactDeliveryResult.Transient(null, "Timed out.", TimeSpan.FromSeconds(15)), Now);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Transient(null, "Timed out.", TimeSpan.FromSeconds(15)), Now);
 
-        request.LastError.Should().Be("Timed out.");
+        request.Notification.LastError.Should().Be("Timed out.");
         request.DeliveryAttempts.Single().StatusCode.Should().BeNull();
     }
 
@@ -129,12 +129,12 @@ public class ContactRequestTests
         var request = ContactFixtures.FailedRequest();
 
         var result = request.Retry(Now.AddHours(3));
-        request.RecordAttempt(ContactFixtures.Transient(), Now.AddHours(3));
+        request.RecordAttempt(ContactEmailKind.Notification, ContactFixtures.Transient(), Now.AddHours(3));
 
         result.IsSuccessful.Should().BeTrue();
-        request.Status.Should().Be(ContactRequestStatus.Pending);
-        request.NextAttemptAt.Should().Be(Now.AddHours(3).AddMinutes(1));
-        request.Attempts.Should().Be(2);
+        request.Notification.Status.Should().Be(ContactRequestStatus.Pending);
+        request.Notification.NextAttemptAt.Should().Be(Now.AddHours(3).AddMinutes(1));
+        request.Notification.Attempts.Should().Be(2);
     }
 
     [Fact]
@@ -142,14 +142,14 @@ public class ContactRequestTests
     {
         var pending = ContactFixtures.Request();
         var sent = ContactFixtures.Request();
-        sent.RecordAttempt(ContactDeliveryResult.Success(202, null, TimeSpan.Zero), Now);
+        sent.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Success(202, null, TimeSpan.Zero), Now);
 
         pending.Retry(Now).HasError(ValidationKeys.Contact.RetryNotAllowed).Should().BeTrue();
         var sentResult = sent.Retry(Now);
 
         sentResult.HasError(ValidationKeys.Contact.RetryNotAllowed).Should().BeTrue();
         sentResult.ValidationMessages.Single().Parameters.Should().Equal("sent");
-        sent.Status.Should().Be(ContactRequestStatus.Sent);
+        sent.Notification.Status.Should().Be(ContactRequestStatus.Sent);
     }
 
     [Fact]
@@ -176,10 +176,90 @@ public class ContactRequestTests
     {
         var request = ContactFixtures.Request();
 
-        var attempt = request.RecordAttempt(
+        var attempt = request.RecordAttempt(ContactEmailKind.Notification,
             ContactDeliveryResult.Permanent(400, "\0" + new string('x', 3000), TimeSpan.Zero), Now);
 
         attempt.ResponseText.Should().HaveLength(ContactTexts.MaxLength).And.NotContain("\0");
-        request.LastError.Should().HaveLength(ContactTexts.MaxLength);
+        request.Notification.LastError.Should().HaveLength(ContactTexts.MaxLength);
+    }
+
+    [Fact]
+    public void Create_WithAutoReply_QueuesBothDeliveriesDueAtOnce()
+    {
+        var request = ContactFixtures.Request(withAutoReply: true);
+
+        request.AutoReply!.Status.Should().Be(ContactRequestStatus.Pending);
+        request.AutoReply.NextAttemptAt.Should().Be(Now);
+        request.DueAt(Now).Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply);
+        ContactFixtures.Request().DueAt(Now).Should().Equal(ContactEmailKind.Notification);
+    }
+
+    [Fact]
+    public void RecordAttempt_TheTwoDeliveries_RetryIndependently()
+    {
+        var request = ContactFixtures.Request(withAutoReply: true);
+
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Success(202, "Accepted", TimeSpan.Zero), Now);
+        var attempt = request.RecordAttempt(ContactEmailKind.AutoReply, ContactFixtures.Transient(), Now);
+        request.RecordAttempt(ContactEmailKind.AutoReply, ContactFixtures.Transient(), Now.AddMinutes(1));
+
+        request.Notification.Status.Should().Be(ContactRequestStatus.Sent);
+        request.Notification.Attempts.Should().Be(1);
+        request.AutoReply!.Status.Should().Be(ContactRequestStatus.Pending);
+        request.AutoReply.Attempts.Should().Be(2);
+        request.AutoReply.NextAttemptAt.Should().Be(Now.AddMinutes(1).AddMinutes(5), "its own schedule, untouched by the notification");
+        request.AutoReply.LastError.Should().Be("HTTP 503: ServiceUnavailable");
+        request.DueAt(Now.AddMinutes(6)).Should().Equal(ContactEmailKind.AutoReply);
+        attempt.Kind.Should().Be(ContactEmailKind.AutoReply);
+        request.DeliveryAttempts.Select(recorded => recorded.Kind)
+            .Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply, ContactEmailKind.AutoReply);
+    }
+
+    [Fact]
+    public void RecordAttempt_AutoReplyTheRequestDoesNotGet_Throws()
+    {
+        var request = ContactFixtures.Request();
+
+        var act = () => request.RecordAttempt(ContactEmailKind.AutoReply, ContactFixtures.Transient(), Now);
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void Retry_BothFailed_QueuesBothWithAFreshSchedule()
+    {
+        var request = ContactFixtures.Request(withAutoReply: true);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Permanent(403, "ErrorAccessDenied", TimeSpan.Zero), Now);
+        request.RecordAttempt(ContactEmailKind.AutoReply, ContactDeliveryResult.Permanent(400, "ErrorInvalidRecipients", TimeSpan.Zero), Now);
+
+        var result = request.Retry(Now.AddHours(1));
+
+        result.IsSuccessful.Should().BeTrue();
+        request.DueAt(Now.AddHours(1)).Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply);
+        request.AutoReply!.ConsecutiveFailures.Should().Be(0);
+    }
+
+    [Fact]
+    public void Retry_OnlyTheAutoReplyFailed_QueuesItAndLeavesTheSentNotification()
+    {
+        var request = ContactFixtures.Request(withAutoReply: true);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Success(202, null, TimeSpan.Zero), Now);
+        request.RecordAttempt(ContactEmailKind.AutoReply, ContactDeliveryResult.Permanent(400, "ErrorInvalidRecipients", TimeSpan.Zero), Now);
+
+        var result = request.Retry(Now.AddHours(1));
+
+        result.IsSuccessful.Should().BeTrue();
+        request.Notification.Status.Should().Be(ContactRequestStatus.Sent);
+        request.AutoReply!.Status.Should().Be(ContactRequestStatus.Pending);
+        request.DueAt(Now.AddHours(1)).Should().Equal(ContactEmailKind.AutoReply);
+    }
+
+    [Fact]
+    public void Retry_AutoReplyPendingAndNotificationSent_FailsWithRetryNotAllowed()
+    {
+        var request = ContactFixtures.Request(withAutoReply: true);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Success(202, null, TimeSpan.Zero), Now);
+
+        request.Retry(Now).HasError(ValidationKeys.Contact.RetryNotAllowed).Should().BeTrue();
     }
 }

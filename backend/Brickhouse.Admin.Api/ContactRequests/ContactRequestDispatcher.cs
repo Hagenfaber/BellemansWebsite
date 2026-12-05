@@ -9,9 +9,10 @@ using Shared.Database;
 namespace Brickhouse.Admin.Api.ContactRequests;
 
 /// <summary>
-/// Delivers the contact requests the Public API stored: every <c>ContactRequests:DispatchIntervalSeconds</c>
-/// it sends the due ones one at a time, at least <c>SendSpacingMilliseconds</c> apart, and saves each
-/// attempt in its own scope, so one failure never loses another request's record.
+/// Delivers the e-mails of the contact requests the Public API stored: every
+/// <c>ContactRequests:DispatchIntervalSeconds</c> it sends the due ones (a request's notification before its
+/// automatic reply) one at a time, at least <c>SendSpacingMilliseconds</c> apart, and saves each attempt in
+/// its own scope, so one failure never loses another e-mail's record.
 /// </summary>
 /// <remarks>
 /// One Admin API instance runs it. A send whose record cannot be saved (the host stops, the database
@@ -25,7 +26,7 @@ public sealed class ContactRequestDispatcher(
     TimeProvider time)
     : BaseBackgroundJob(scopeFactory, logger, time)
 {
-    /// <summary>The most requests one run sends; the rest wait for the next run.</summary>
+    /// <summary>The most requests one run sends e-mails for; the rest wait for the next run.</summary>
     public const int BatchSize = 50;
 
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
@@ -47,10 +48,10 @@ public sealed class ContactRequestDispatcher(
     protected override async Task ExecuteJobAsync(IServiceProvider scopedServices, CancellationToken cancellationToken)
     {
         var due = await scopedServices.GetRequiredService<ContactDeliveryService>().ListDueAsync(BatchSize, cancellationToken);
-        foreach (var id in due)
+        foreach (var delivery in due)
         {
             await WaitForSpacingAsync(cancellationToken);
-            await DeliverAsync(id, cancellationToken);
+            await DeliverAsync(delivery, cancellationToken);
         }
     }
 
@@ -69,25 +70,25 @@ public sealed class ContactRequestDispatcher(
         }
     }
 
-    private async Task DeliverAsync(Guid id, CancellationToken cancellationToken)
+    private async Task DeliverAsync(ContactDueDelivery delivery, CancellationToken cancellationToken)
     {
         _lastSendStarted = Time.GetTimestamp();
         await using var scope = _scopeFactory.CreateAsyncScope();
-        var outcome = await scope.ServiceProvider.GetRequiredService<ContactDeliveryService>().DispatchAsync(id, cancellationToken);
+        var outcome = await scope.ServiceProvider.GetRequiredService<ContactDeliveryService>().DispatchAsync(delivery, cancellationToken);
         if (outcome is null)
         {
             return;
         }
 
         ContactDeliveryLog.Write(_logger, outcome);
-        await SaveAsync(scope.ServiceProvider, outcome.RequestId);
+        await SaveAsync(scope.ServiceProvider, outcome);
     }
 
     /// <summary>
     /// Saves without the stopping token: the email went out, so its record must not be dropped on
     /// shutdown. A request deleted by an admin meanwhile cannot take its attempt; that is only logged.
     /// </summary>
-    private async Task SaveAsync(IServiceProvider scopedServices, Guid requestId)
+    private async Task SaveAsync(IServiceProvider scopedServices, ContactDispatchOutcome outcome)
     {
         try
         {
@@ -98,8 +99,8 @@ public sealed class ContactRequestDispatcher(
         catch (DbUpdateException exception)
         {
             _logger.LogWarning(exception,
-                "The delivery attempt of contact request {ContactRequestId} was not saved; the request was probably deleted meanwhile.",
-                requestId);
+                "The {ContactEmailKind} delivery attempt of contact request {ContactRequestId} was not saved; the request was probably deleted meanwhile.",
+                outcome.Kind, outcome.RequestId);
         }
     }
 }

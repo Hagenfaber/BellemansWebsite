@@ -93,6 +93,14 @@ namespace Brickhouse.Database.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("error_kind");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Notification")
+                        .HasColumnName("kind");
+
                     b.Property<string>("ResponseText")
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
@@ -115,19 +123,69 @@ namespace Brickhouse.Database.Migrations
                     b.ToTable("contact_delivery_attempts", (string)null);
                 });
 
-            modelBuilder.Entity("Brickhouse.Domain.Contact.ContactRequest", b =>
+            modelBuilder.Entity("Brickhouse.Domain.Contact.ContactEmailTemplate", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<int>("Attempts")
-                        .HasColumnType("integer")
-                        .HasColumnName("attempts");
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
 
-                    b.Property<int>("ConsecutiveFailures")
-                        .HasColumnType("integer")
-                        .HasColumnName("consecutive_failures");
+                    b.Property<string>("Html")
+                        .IsRequired()
+                        .HasMaxLength(200000)
+                        .HasColumnType("character varying(200000)")
+                        .HasColumnName("html");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("LanguageCode")
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("subject");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contact_email_templates");
+
+                    b.HasIndex("LanguageCode")
+                        .HasDatabaseName("ix_contact_email_templates_language_code");
+
+                    b.HasIndex("Kind", "LanguageCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_contact_email_templates_kind_language_code");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("Kind", "LanguageCode"), false);
+
+                    b.ToTable("contact_email_templates", (string)null);
+                });
+
+            modelBuilder.Entity("Brickhouse.Domain.Contact.ContactRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -145,11 +203,6 @@ namespace Brickhouse.Database.Migrations
                         .HasColumnType("character varying(6)")
                         .HasColumnName("language");
 
-                    b.Property<string>("LastError")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
-                        .HasColumnName("last_error");
-
                     b.Property<string>("Message")
                         .IsRequired()
                         .HasMaxLength(5000)
@@ -162,10 +215,6 @@ namespace Brickhouse.Database.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
-                    b.Property<DateTime?>("NextAttemptAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("next_attempt_at");
-
                     b.Property<string>("PagePath")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -177,24 +226,11 @@ namespace Brickhouse.Database.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("phone");
 
-                    b.Property<DateTime?>("SentAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("sent_at");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
-                        .HasColumnName("status");
-
                     b.HasKey("Id")
                         .HasName("pk_contact_requests");
 
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_contact_requests_created_at");
-
-                    b.HasIndex("Status", "NextAttemptAt")
-                        .HasDatabaseName("ix_contact_requests_status_next_attempt_at");
 
                     b.ToTable("contact_requests", (string)null);
                 });
@@ -646,6 +682,114 @@ namespace Brickhouse.Database.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contact_delivery_attempts_contact_request_contact_request_id");
+                });
+
+            modelBuilder.Entity("Brickhouse.Domain.Contact.ContactEmailTemplate", b =>
+                {
+                    b.HasOne("Brickhouse.Domain.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("LanguageCode")
+                        .HasPrincipalKey("Code")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_contact_email_templates_languages_language_code");
+                });
+
+            modelBuilder.Entity("Brickhouse.Domain.Contact.ContactRequest", b =>
+                {
+                    b.OwnsOne("Brickhouse.Domain.Contact.ContactDelivery", "AutoReply", b1 =>
+                        {
+                            b1.Property<Guid>("ContactRequestId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("Attempts")
+                                .HasColumnType("integer")
+                                .HasColumnName("auto_reply_attempts");
+
+                            b1.Property<int>("ConsecutiveFailures")
+                                .HasColumnType("integer")
+                                .HasColumnName("auto_reply_consecutive_failures");
+
+                            b1.Property<string>("LastError")
+                                .HasMaxLength(2000)
+                                .HasColumnType("character varying(2000)")
+                                .HasColumnName("auto_reply_last_error");
+
+                            b1.Property<DateTime?>("NextAttemptAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("auto_reply_next_attempt_at");
+
+                            b1.Property<DateTime?>("SentAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("auto_reply_sent_at");
+
+                            b1.Property<string>("Status")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("auto_reply_status");
+
+                            b1.HasKey("ContactRequestId");
+
+                            b1.HasIndex("Status", "NextAttemptAt")
+                                .HasDatabaseName("ix_contact_requests_auto_reply_status_next_attempt_at");
+
+                            b1.ToTable("contact_requests");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ContactRequestId")
+                                .HasConstraintName("fk_contact_requests_contact_requests_id");
+                        });
+
+                    b.OwnsOne("Brickhouse.Domain.Contact.ContactDelivery", "Notification", b1 =>
+                        {
+                            b1.Property<Guid>("ContactRequestId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("id");
+
+                            b1.Property<int>("Attempts")
+                                .HasColumnType("integer")
+                                .HasColumnName("attempts");
+
+                            b1.Property<int>("ConsecutiveFailures")
+                                .HasColumnType("integer")
+                                .HasColumnName("consecutive_failures");
+
+                            b1.Property<string>("LastError")
+                                .HasMaxLength(2000)
+                                .HasColumnType("character varying(2000)")
+                                .HasColumnName("last_error");
+
+                            b1.Property<DateTime?>("NextAttemptAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("next_attempt_at");
+
+                            b1.Property<DateTime?>("SentAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("sent_at");
+
+                            b1.Property<string>("Status")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("character varying(10)")
+                                .HasColumnName("status");
+
+                            b1.HasKey("ContactRequestId");
+
+                            b1.HasIndex("Status", "NextAttemptAt")
+                                .HasDatabaseName("ix_contact_requests_status_next_attempt_at");
+
+                            b1.ToTable("contact_requests");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ContactRequestId")
+                                .HasConstraintName("fk_contact_requests_contact_requests_id");
+                        });
+
+                    b.Navigation("AutoReply");
+
+                    b.Navigation("Notification")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Brickhouse.Domain.Pages.Page", b =>

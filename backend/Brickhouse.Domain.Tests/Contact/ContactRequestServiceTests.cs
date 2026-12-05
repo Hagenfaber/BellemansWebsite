@@ -10,31 +10,57 @@ namespace Brickhouse.Domain.Tests.Contact;
 public class ContactRequestServiceTests
 {
     private readonly InMemoryContactRequestRepository _repository = new();
+    private readonly InMemoryContactEmailTemplateRepository _templates = new();
     private readonly InMemoryActivityRepository _activity = new();
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(DomainFixtures.Now));
     private readonly ContactRequestService _sut;
 
     public ContactRequestServiceTests()
     {
-        _sut = new ContactRequestService(_repository, new ActivityLog(_activity), _time);
+        _sut = new ContactRequestService(_repository, _templates, new ActivityLog(_activity), _time);
     }
 
     [Fact]
-    public void Submit_ValidSubmission_SavesAPendingRequestDueNow()
+    public async Task SubmitAsync_ValidSubmission_SavesAPendingRequestDueNow()
     {
-        var (result, request) = _sut.Submit(ContactFixtures.Submission);
+        var (result, request) = await _sut.SubmitAsync(ContactFixtures.Submission, CancellationToken.None);
 
         result.IsSuccessful.Should().BeTrue();
         _repository.Items.Should().ContainSingle().Which.Should().BeSameAs(request);
         request.CreatedAt.Should().Be(DomainFixtures.Now);
-        request.NextAttemptAt.Should().Be(DomainFixtures.Now);
+        request.Notification.NextAttemptAt.Should().Be(DomainFixtures.Now);
+        request.AutoReply.Should().BeNull("no automatic reply is enabled in its language");
         _activity.Items.Should().BeEmpty();
     }
 
     [Fact]
-    public void Submit_InvalidSubmission_SavesNothing()
+    public async Task SubmitAsync_EnabledAutoReplyInTheLanguage_QueuesTheAutoReplyToo()
     {
-        var (result, _) = _sut.Submit(ContactFixtures.Submission with { Name = "" });
+        _templates.AddAutoReply("nl");
+
+        var (_, request) = await _sut.SubmitAsync(ContactFixtures.Submission with { Language = " nl " }, CancellationToken.None);
+
+        request.AutoReply!.Status.Should().Be(ContactRequestStatus.Pending);
+        request.AutoReply.NextAttemptAt.Should().Be(DomainFixtures.Now);
+        request.DueAt(DomainFixtures.Now).Should().Equal(ContactEmailKind.Notification, ContactEmailKind.AutoReply);
+    }
+
+    [Theory]
+    [InlineData("en", true)]
+    [InlineData("nl", false)]
+    public async Task SubmitAsync_NoEnabledAutoReplyInTheLanguage_QueuesOnlyTheNotification(string templateLanguage, bool enabled)
+    {
+        _templates.AddAutoReply(templateLanguage, enabled);
+
+        var (_, request) = await _sut.SubmitAsync(ContactFixtures.Submission, CancellationToken.None);
+
+        request.AutoReply.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SubmitAsync_InvalidSubmission_SavesNothing()
+    {
+        var (result, _) = await _sut.SubmitAsync(ContactFixtures.Submission with { Name = "" }, CancellationToken.None);
 
         result.HasError(ValidationKeys.Contact.NameRequired).Should().BeTrue();
         _repository.Items.Should().BeEmpty();
@@ -96,8 +122,8 @@ public class ContactRequestServiceTests
         var result = await _sut.RetryAsync(request.Id, DomainFixtures.Edit(), CancellationToken.None);
 
         result.IsSuccessful.Should().BeTrue();
-        request.Status.Should().Be(ContactRequestStatus.Pending);
-        request.NextAttemptAt.Should().Be(DomainFixtures.Now);
+        request.Notification.Status.Should().Be(ContactRequestStatus.Pending);
+        request.Notification.NextAttemptAt.Should().Be(DomainFixtures.Now);
         var entry = _activity.Items.Should().ContainSingle().Subject;
         entry.Action.Should().Be(ActivityActions.ContactRetried);
         entry.TargetType.Should().Be(ActivityTargets.ContactRequest);

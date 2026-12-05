@@ -2,26 +2,26 @@ using Brickhouse.Domain.Contact;
 
 namespace Brickhouse.Admin.Api.Tests.ContactRequests.Unit;
 
-/// <summary>Records when each request was sent (on the test clock) and answers with <see cref="Answer"/>.</summary>
-internal sealed class RecordingContactSender(TimeProvider time, ContactEvents events) : IContactNotificationSender
+/// <summary>Records each e-mail and when it was sent (on the test clock) and answers with <see cref="Answer"/>.</summary>
+internal sealed class RecordingContactSender(TimeProvider time, ContactEvents events) : IContactEmailSender
 {
     private readonly SemaphoreSlim _sent = new(0);
 
-    public List<(Guid RequestId, DateTimeOffset At)> Sends { get; } = [];
+    public List<(ContactEmail Email, DateTimeOffset At)> Sends { get; } = [];
 
-    public Func<ContactRequest, ContactDeliveryResult> Answer { get; set; } =
+    public Func<ContactEmail, ContactDeliveryResult> Answer { get; set; } =
         _ => ContactDeliveryResult.Success(202, "Accepted", TimeSpan.FromMilliseconds(40));
 
-    public Task<ContactDeliveryResult> SendAsync(ContactRequest request, CancellationToken cancellationToken)
+    public Task<ContactDeliveryResult> SendAsync(ContactEmail email, CancellationToken cancellationToken)
     {
         lock (Sends)
         {
-            Sends.Add((request.Id, time.GetUtcNow()));
+            Sends.Add((email, time.GetUtcNow()));
         }
 
-        events.Add($"send {request.Id}");
+        events.Add(email.Kind == ContactEmailKind.Notification ? $"send {email.RequestId}" : $"send {email.Kind} {email.RequestId}");
         _sent.Release();
-        return Task.FromResult(Answer(request));
+        return Task.FromResult(Answer(email));
     }
 
     /// <summary>Waits (in real time, at most five seconds) until one more send happened.</summary>

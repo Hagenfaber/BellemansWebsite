@@ -26,7 +26,48 @@ public static class SeedDataReader
             [.. (media?.Media ?? []).Select(ToSeed)])
         {
             Redirects = [.. (pages?.Redirects ?? []).Select(ToSeed)],
+            ContactEmails = ReadContactEmails(source, logger),
         };
+    }
+
+    /// <summary>
+    /// <c>contact-emails.json</c> is optional: without it nothing is logged. Each template's HTML comes
+    /// from its <c>htmlFile</c>, relative to the seed directory; a missing file is logged and seeds no HTML.
+    /// </summary>
+    private static ContactEmailsSeed? ReadContactEmails(ISeedDataSource source, ILogger logger)
+    {
+        using var stream = source.OpenContactEmails();
+        if (stream is null)
+        {
+            return null;
+        }
+
+        var file = DocumentJson.Deserialize<ContactEmailsFile>(stream);
+        if (file is null)
+        {
+            return null;
+        }
+
+        return new ContactEmailsSeed(
+            file.Notification is null ? null : ToSeed(file.Notification, null, enabled: true, source, logger),
+            [.. (file.AutoReplies ?? []).Select(item => ToSeed(item, item.LanguageCode ?? string.Empty, item.Enabled, source, logger))]);
+    }
+
+    private static ContactEmailSeed ToSeed(
+        ContactEmailItem item, string? languageCode, bool enabled, ISeedDataSource source, ILogger logger) =>
+        new(languageCode, enabled, item.Subject, ReadText(source, item.HtmlFile, logger));
+
+    private static string? ReadText(ISeedDataSource source, string? relativePath, ILogger logger)
+    {
+        using var stream = string.IsNullOrWhiteSpace(relativePath) ? null : source.OpenSeedFile(relativePath);
+        if (stream is null)
+        {
+            logger.LogWarning("The seed file {SeedFile} named in contact-emails.json is missing.", relativePath);
+            return null;
+        }
+
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
     }
 
     private static T? ReadFile<T>(Stream? stream, string name, ILogger logger)
@@ -68,6 +109,11 @@ public static class SeedDataReader
     private sealed record RedirectItem(string? FromPath, string? ToPath, int? StatusCode);
 
     private sealed record MediaFile(List<MediaItem>? Media);
+
+    private sealed record ContactEmailsFile(ContactEmailItem? Notification, List<ContactEmailItem>? AutoReplies);
+
+    /// <param name="HtmlFile">Relative to the seed directory, such as <c>contact-emails/notification.html</c>.</param>
+    private sealed record ContactEmailItem(string? LanguageCode, bool Enabled, string? Subject, string? HtmlFile);
 
     private sealed record MediaItem(
         Guid Id, MediaKind Kind, string? File, double? FocalX, double? FocalY, Dictionary<string, string?>? Alt);

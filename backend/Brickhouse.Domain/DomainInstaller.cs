@@ -59,6 +59,7 @@ public static class DomainInstaller
         services.AddScoped<MediaService>();
         services.AddScoped<SiteExporter>();
         services.AddScoped<ContentSeeder>();
+        services.AddScoped<ContactEmailSeeder>();
         services.TryAddSingleton<ISearchEngineNotifier, NoSearchEngineNotifier>();
         return services;
     }

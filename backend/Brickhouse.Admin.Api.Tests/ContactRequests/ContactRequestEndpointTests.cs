@@ -62,6 +62,51 @@ public class ContactRequestEndpointTests(ContactAdminApiFixture fixture) : IClas
     }
 
     [Fact]
+    public async Task List_and_detail_show_the_automatic_reply_and_each_attempts_kind()
+    {
+        var at = DateTime.UtcNow.AddDays(-30);
+        var withReply = await fixture.InsertRequestAsync("Sent", at, attempts: 1, autoReplyStatus: "Failed");
+        var withoutReply = await fixture.InsertRequestAsync("Sent", at.AddMinutes(-1), attempts: 1);
+        await fixture.InsertAttemptAsync(withReply, at, true, 202, "Accepted", "None");
+        await fixture.InsertAttemptAsync(withReply, at.AddSeconds(1), false, 400, "ErrorInvalidRecipients", "Permanent", "AutoReply");
+
+        var list = await (await Admin.GetAsync($"{Path}?take=200")).ReadJsonAsync();
+        var detail = await (await Admin.GetAsync($"{Path}/{withReply}")).ReadJsonAsync();
+        var plain = await (await Admin.GetAsync($"{Path}/{withoutReply}")).ReadJsonAsync();
+
+        list.GetProperty("items").Single("id", withReply.ToString()).GetProperty("autoReplyStatus").GetString().Should().Be("failed");
+        list.GetProperty("items").Single("id", withoutReply.ToString()).GetProperty("autoReplyStatus").ValueKind.Should().Be(JsonValueKind.Null);
+        detail.GetProperty("status").GetString().Should().Be("sent");
+        var reply = detail.GetProperty("autoReply");
+        reply.GetProperty("status").GetString().Should().Be("failed");
+        reply.GetProperty("attempts").GetInt32().Should().Be(1);
+        reply.GetProperty("lastError").GetString().Should().Be("HTTP 400: ErrorInvalidRecipients");
+        reply.GetProperty("sentAt").ValueKind.Should().Be(JsonValueKind.Null);
+        reply.GetProperty("nextAttemptAt").ValueKind.Should().Be(JsonValueKind.Null);
+        detail.GetProperty("deliveryAttempts").EnumerateArray().Select(attempt => attempt.GetProperty("kind").GetString())
+            .Should().Equal("notification", "autoReply");
+        plain.GetProperty("autoReply").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Retry_queues_every_failed_email_of_the_request()
+    {
+        var bothFailed = await fixture.InsertRequestAsync("Failed", attempts: 1, lastError: "HTTP 403: ErrorAccessDenied", autoReplyStatus: "Failed");
+        var replyFailed = await fixture.InsertRequestAsync("Sent", attempts: 1, autoReplyStatus: "Failed");
+
+        (await Admin.PostAsync($"{Path}/{bothFailed}/retry", null)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await Admin.PostAsync($"{Path}/{replyFailed}/retry", null)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var both = await (await Admin.GetAsync($"{Path}/{bothFailed}")).ReadJsonAsync();
+        var reply = await (await Admin.GetAsync($"{Path}/{replyFailed}")).ReadJsonAsync();
+        both.GetProperty("status").GetString().Should().Be("pending");
+        both.GetProperty("autoReply").GetProperty("status").GetString().Should().Be("pending");
+        reply.GetProperty("status").GetString().Should().Be("sent");
+        reply.GetProperty("autoReply").GetProperty("status").GetString().Should().Be("pending");
+        reply.GetProperty("autoReply").GetProperty("nextAttemptAt").GetDateTime().Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
     public async Task An_unknown_id_is_a_404()
     {
         var id = Guid.NewGuid();

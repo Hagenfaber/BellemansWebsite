@@ -1,4 +1,5 @@
 export type {
+    AutoReplyDelivery,
     ContactDeliveryAttempt,
     ContactRequestDetail,
     ContactRequestListItem,
@@ -6,4 +7,5 @@ export type {
     ContactRequestStatus,
     ContactRequestsSummary,
     DeliveryErrorKind,
+    DeliveryKind,
 } from './contact-request-types';

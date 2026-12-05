@@ -75,5 +75,13 @@ public static class ValidationMessages
         [ValidationKeys.Contact.PagePathInvalid.TranslationKey] = "The page is a site path, such as /contact.",
         [ValidationKeys.Contact.NotFound.TranslationKey] = "No contact request with id {0} was found.",
         [ValidationKeys.Contact.RetryNotAllowed.TranslationKey] = "Only a failed contact request can be sent again; this one is {0}.",
+        [ValidationKeys.ContactEmail.SubjectRequired.TranslationKey] = "A subject is required.",
+        [ValidationKeys.ContactEmail.SubjectTooLong.TranslationKey] = "The subject may be at most {0} characters.",
+        [ValidationKeys.ContactEmail.HtmlRequired.TranslationKey] = "The e-mail needs HTML.",
+        [ValidationKeys.ContactEmail.HtmlTooLong.TranslationKey] = "The HTML may be at most {0} characters.",
+        [ValidationKeys.ContactEmail.SubjectPlaceholderUnknown.TranslationKey] =
+            "{0} is not a placeholder. Use name, email, phone, message, time, page or language in double braces.",
+        [ValidationKeys.ContactEmail.LanguageUnknown.TranslationKey] = "'{0}' is not one of the site's languages.",
+        [ValidationKeys.ContactEmail.NotSaved.TranslationKey] = "Save the automatic reply in '{0}' before sending a test e-mail.",
     };
 }

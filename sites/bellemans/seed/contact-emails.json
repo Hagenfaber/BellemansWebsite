@@ -1,0 +1,20 @@
+{
+  "notification": {
+    "subject": "Nieuw contactbericht van {{name}}",
+    "htmlFile": "contact-emails/notification.html"
+  },
+  "autoReplies": [
+    {
+      "languageCode": "nl",
+      "enabled": true,
+      "subject": "Bedankt voor je bericht, {{name}}",
+      "htmlFile": "contact-emails/auto-reply-nl.html"
+    },
+    {
+      "languageCode": "en",
+      "enabled": true,
+      "subject": "Thanks for your message, {{name}}",
+      "htmlFile": "contact-emails/auto-reply-en.html"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ using Brickhouse.Database.Configuration;
 using Brickhouse.Database.Repositories;
 using Brickhouse.Database.Seeding;
 using Brickhouse.Domain.Activity;
+using Brickhouse.Domain.Contact;
 using Brickhouse.Domain.Globals;
 using Brickhouse.Domain.Languages;
 using Brickhouse.Domain.Media;
@@ -38,6 +39,10 @@ public static class DatabaseInstaller
         services.AddScoped<IMediaRepository, MediaRepository>();
         services.AddScoped<IRedirectRepository, RedirectRepository>();
         services.AddScoped<IActivityRepository, ActivityRepository>();
+
+        // Here rather than with the contact requests: the seeder fills it, and the Public API's intake
+        // reads it to decide on an automatic reply.
+        services.AddScoped<IContactEmailTemplateRepository, ContactEmailTemplateRepository>();
 
         return services;
     }

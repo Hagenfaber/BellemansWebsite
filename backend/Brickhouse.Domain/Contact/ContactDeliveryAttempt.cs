@@ -6,6 +6,10 @@ namespace Brickhouse.Domain.Contact;
 public sealed class ContactDeliveryAttempt : Entity
 {
     public Guid ContactRequestId { get; private set; }
+
+    /// <summary>Which of the request's e-mails this attempt tried to send.</summary>
+    public ContactEmailKind Kind { get; private set; }
+
     public DateTime At { get; private set; }
     public bool Success { get; private set; }
 
@@ -22,15 +26,17 @@ public sealed class ContactDeliveryAttempt : Entity
     {
     }
 
-    internal static ContactDeliveryAttempt Create(Guid contactRequestId, ContactDeliveryResult result, DateTime at) => new()
-    {
-        Id = Guid.CreateVersion7(),
-        ContactRequestId = contactRequestId,
-        At = at,
-        Success = result.IsSuccess,
-        StatusCode = result.StatusCode,
-        ResponseText = ContactTexts.ForStorage(result.ResponseText),
-        DurationMs = (int)Math.Round(result.Duration.TotalMilliseconds),
-        ErrorKind = result.ErrorKind,
-    };
+    internal static ContactDeliveryAttempt Create(
+        Guid contactRequestId, ContactEmailKind kind, ContactDeliveryResult result, DateTime at) => new()
+        {
+            Id = Guid.CreateVersion7(),
+            ContactRequestId = contactRequestId,
+            Kind = kind,
+            At = at,
+            Success = result.IsSuccess,
+            StatusCode = result.StatusCode,
+            ResponseText = ContactTexts.ForStorage(result.ResponseText),
+            DurationMs = (int)Math.Round(result.Duration.TotalMilliseconds),
+            ErrorKind = result.ErrorKind,
+        };
 }

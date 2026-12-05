@@ -19,6 +19,11 @@ public class SeedingTests
         report.MediaAdded.Should().Be(3);
         report.PagesAdded.Should().Be(3);
         report.GlobalsAdded.Should().BeTrue();
+        report.ContactEmailTemplatesAdded.Should().Be(2);
+        (await Scalar<string>(database, "SELECT string_agg(kind || ':' || coalesce(language_code, '-') || ':' || subject || ':' || updated_by, '|' ORDER BY kind DESC) FROM contact_email_templates"))
+            .Should().Be("Notification:-:Testbericht van {{name}}:seed|AutoReply:nl:Bedankt, {{ name }}:seed");
+        (await Scalar<string>(database, "SELECT html FROM contact_email_templates WHERE language_code = 'nl'"))
+            .Should().Be(TestSite.ReadFile("seed/contact-emails/auto-reply-nl.html"));
         (await Scalar<string>(database, "SELECT string_agg(language || ':' || slug, ',' ORDER BY language, slug) FROM page_routes"))
             .Should().Be("en:,en:about,nl:,nl:over");
         (await Scalar<long>(database, "SELECT count(*) FROM page_versions WHERE number = 1 AND published_by = 'seed'")).Should().Be(3);
@@ -42,6 +47,7 @@ public class SeedingTests
         report.MediaRestored.Should().Be(0);
         report.PagesAdded.Should().Be(0);
         report.GlobalsAdded.Should().BeFalse();
+        report.ContactEmailTemplatesAdded.Should().Be(0);
         (await SnapshotAsync(database)).Should().Be(snapshot);
     }
 
@@ -63,6 +69,20 @@ public class SeedingTests
     }
 
     [Fact]
+    public async Task Edited_contact_emails_are_never_overwritten()
+    {
+        var database = await SharedPostgres.CreateDatabaseAsync();
+        var storage = new InMemoryMediaStorage();
+        await SeedAsync(database, storage);
+        await DatabaseRunner.ExecuteAsync(database, "DELETE FROM contact_email_templates WHERE kind = 'Notification'");
+
+        var report = await SeedAsync(database, storage);
+
+        report.ContactEmailTemplatesAdded.Should().Be(0, "templates are only seeded into a site without any");
+        (await Scalar<long>(database, "SELECT count(*) FROM contact_email_templates")).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Without_a_seed_path_only_the_schema_is_created()
     {
         var database = await SharedPostgres.CreateDatabaseAsync();
@@ -81,7 +101,8 @@ public class SeedingTests
             "SELECT (SELECT string_agg(code || is_published || coalesce(updated_at::text, ''), ',' ORDER BY code) FROM languages) "
             + "|| (SELECT string_agg(id::text || revision || draft_updated_at::text, ',' ORDER BY id) FROM pages) "
             + "|| (SELECT string_agg(id::text || coalesce(updated_at::text, ''), ',' ORDER BY id) FROM media) "
-            + "|| (SELECT count(*)::text FROM page_versions) || (SELECT revision::text FROM globals)");
+            + "|| (SELECT count(*)::text FROM page_versions) || (SELECT revision::text FROM globals) "
+            + "|| (SELECT string_agg(id::text || updated_at::text, ',' ORDER BY id) FROM contact_email_templates)");
 
     private static Task<T> Scalar<T>(string database, string sql) => DatabaseRunner.ScalarAsync<T>(database, sql);
 }

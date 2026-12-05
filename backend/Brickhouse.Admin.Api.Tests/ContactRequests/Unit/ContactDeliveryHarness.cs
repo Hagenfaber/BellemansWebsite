@@ -24,7 +24,9 @@ internal sealed class ContactDeliveryHarness : IDisposable
         Options = new ContactRequestsOptions { SendSpacingMilliseconds = sendSpacingMilliseconds, RetentionDays = 90 };
         _services = new ServiceCollection()
             .AddSingleton<IContactRequestRepository>(Requests)
-            .AddSingleton<IContactNotificationSender>(Sender)
+            .AddSingleton<IContactEmailTemplateRepository>(Templates)
+            .AddScoped<ContactEmailComposer>()
+            .AddSingleton<IContactEmailSender>(Sender)
             .AddSingleton<TimeProvider>(Time)
             .AddScoped<ContactDeliveryService>()
             .AddScoped<ICustomDbContextFactory<BrickhouseDbContext>>(_ => new RecordingDbContextFactory(Events, () => SaveFailure))
@@ -34,6 +36,8 @@ internal sealed class ContactDeliveryHarness : IDisposable
     public FakeTimeProvider Time { get; } = new(Start);
 
     public InMemoryContactRequests Requests { get; } = new();
+
+    public InMemoryContactEmailTemplates Templates { get; } = new();
 
     public ContactEvents Events { get; } = new();
 

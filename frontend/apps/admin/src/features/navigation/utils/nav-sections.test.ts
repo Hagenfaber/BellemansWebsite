@@ -22,6 +22,7 @@ describe('visibleSections', () => {
             '/globals',
             '/media',
             '/messages',
+            '/messages/templates',
             '/languages',
             '/redirects',
         ]);

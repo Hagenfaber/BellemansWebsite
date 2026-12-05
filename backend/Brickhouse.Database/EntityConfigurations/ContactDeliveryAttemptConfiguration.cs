@@ -8,6 +8,7 @@ namespace Brickhouse.Database.EntityConfigurations;
 public class ContactDeliveryAttemptConfiguration : IEntityTypeConfiguration<ContactDeliveryAttempt>
 {
     private const int ErrorKindMaxLength = 10;
+    private const int KindMaxLength = 20;
 
     public void Configure(EntityTypeBuilder<ContactDeliveryAttempt> builder)
     {
@@ -19,5 +20,12 @@ public class ContactDeliveryAttemptConfiguration : IEntityTypeConfiguration<Cont
 
         // By name, never by ordinal.
         builder.Property(attempt => attempt.ErrorKind).HasConversion<string>().HasMaxLength(ErrorKindMaxLength);
+
+        // Attempts from before the automatic reply existed were all notifications.
+        builder.Property(attempt => attempt.Kind)
+            .HasConversion<string>()
+            .HasMaxLength(KindMaxLength)
+            .HasDefaultValue(ContactEmailKind.Notification)
+            .HasSentinel((ContactEmailKind)(-1));
     }
 }

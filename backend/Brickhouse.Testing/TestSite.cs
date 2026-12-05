@@ -5,7 +5,8 @@ namespace Brickhouse.Testing;
 /// <summary>
 /// The small site every API test runs against: its own section library (stable, unlike the product's)
 /// and a seed bundle with three languages (nl default, en published, fr not), three pages (home, over,
-/// an unpublished one), the globals, two images (one too narrow for a WebP variant) and a video.
+/// an unpublished one), the globals, two images (one too narrow for a WebP variant), a video, and the contact
+/// e-mails: a notification and an enabled Dutch automatic reply.
 /// </summary>
 public static class TestSite
 {

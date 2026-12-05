@@ -18,11 +18,11 @@ public sealed class InMemoryContactRequestRepository : InMemoryRepository<Contac
     public Task<int> CountAsync(ContactRequestStatus? status, CancellationToken cancellationToken) =>
         Task.FromResult(OfStatus(status).Count());
 
-    public Task<List<Guid>> ListDueIdsAsync(DateTime now, int limit, CancellationToken cancellationToken) =>
+    public Task<List<ContactDueDelivery>> ListDueAsync(DateTime now, int limit, CancellationToken cancellationToken) =>
         Task.FromResult(Items.Where(request => request.IsDueAt(now))
-            .OrderBy(request => request.NextAttemptAt)
-            .Select(request => request.Id)
+            .OrderBy(request => request.DeliveryOf(request.DueAt(now)[0])!.NextAttemptAt)
             .Take(limit)
+            .SelectMany(request => request.DueAt(now).Select(kind => new ContactDueDelivery(request.Id, kind)))
             .ToList());
 
     public Task<int> DeleteCreatedBeforeAsync(DateTime cutoff, CancellationToken cancellationToken)
@@ -32,5 +32,5 @@ public sealed class InMemoryContactRequestRepository : InMemoryRepository<Contac
     }
 
     private IEnumerable<ContactRequest> OfStatus(ContactRequestStatus? status) =>
-        Items.Where(request => status is null || request.Status == status);
+        Items.Where(request => status is null || request.Notification.Status == status);
 }

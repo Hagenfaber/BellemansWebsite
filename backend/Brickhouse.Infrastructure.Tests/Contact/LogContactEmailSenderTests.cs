@@ -4,22 +4,24 @@ using Microsoft.Extensions.Logging;
 
 namespace Brickhouse.Infrastructure.Tests.Contact;
 
-public class LogContactNotificationSenderTests
+public class LogContactEmailSenderTests
 {
     [Fact]
     public async Task SendAsync_LogsTheRequestIdOnlyAndSucceeds()
     {
-        var logger = new TestLogger<LogContactNotificationSender>();
-        var request = new GraphSenderHarness().Request;
+        var logger = new TestLogger<LogContactEmailSender>();
+        var harness = new GraphSenderHarness();
+        var request = harness.Request;
 
-        var result = await new LogContactNotificationSender(logger).SendAsync(request, CancellationToken.None);
+        var result = await new LogContactEmailSender(logger).SendAsync(harness.AutoReply, CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         result.StatusCode.Should().BeNull();
-        result.ResponseText.Should().Be(LogContactNotificationSender.ResponseText);
+        result.ResponseText.Should().Be(LogContactEmailSender.ResponseText);
         var entry = logger.Entries.Should().ContainSingle().Subject;
         entry.Level.Should().Be(LogLevel.Information);
-        entry.Message.Should().Contain($"{request.Id} was delivered");
+        entry.Message.Should().Contain($"AutoReply e-mail of contact request {request.Id} was delivered");
+        entry.Everything.Should().NotContain("Bedankt");
         foreach (var value in GraphSenderHarness.PersonalValues)
         {
             entry.Everything.Should().NotContainEquivalentOf(value);

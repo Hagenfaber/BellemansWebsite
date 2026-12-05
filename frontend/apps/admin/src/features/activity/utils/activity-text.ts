@@ -37,6 +37,9 @@ const nl = {
         'language.defaultChanged': 'heeft de standaardtaal gewijzigd',
         'contact.retried': 'heeft een bericht opnieuw verstuurd',
         'contact.deleted': 'heeft een bericht verwijderd',
+        'contactEmail.updated': 'heeft een e-mailsjabloon gewijzigd',
+        'contactEmail.reset': 'heeft de standaardmelding hersteld',
+        'contactEmail.tested': 'heeft een testmail gestuurd',
     } as Record<string, string>,
     /** An action code the admin does not know yet, with the code itself so nothing is hidden. */
     unknownAction: (code: string) => `voerde de actie “${code}” uit`,
@@ -86,6 +89,9 @@ const en: typeof nl = {
         'language.defaultChanged': 'changed the default language',
         'contact.retried': 'sent a message again',
         'contact.deleted': 'deleted a message',
+        'contactEmail.updated': 'changed an email template',
+        'contactEmail.reset': 'restored the default notification',
+        'contactEmail.tested': 'sent a test email',
     },
     unknownAction: (code: string) => `performed the action “${code}”`,
     users: {

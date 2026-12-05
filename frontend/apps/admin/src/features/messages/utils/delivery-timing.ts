@@ -1,10 +1,15 @@
 import { formatDate, formatDateTime, formatTime } from '@/lib/format';
-import type { ContactRequestDetail, ContactRequestListItem, ContactRequestStatus } from '../types';
-import { latestAttempt } from './delivery-attempts';
+import type {
+    ContactDeliveryAttempt,
+    ContactRequestDetail,
+    ContactRequestListItem,
+    ContactRequestStatus,
+    DeliveryKind,
+} from '../types';
+import { attemptsOfKind, latestAttempt } from './delivery-attempts';
 import { MESSAGES_TEXT } from './messages-text';
 
 const TIMING_TEXT = MESSAGES_TEXT.timing;
-const EXPLANATION_TEXT = MESSAGES_TEXT.explanation;
 
 const isSameLocalDay = (iso: string, now: number): boolean =>
     formatDate(iso) === formatDate(new Date(now).toISOString());
@@ -44,29 +49,61 @@ type ExplainedRequest = Pick<
     'status' | 'attempts' | 'sentAt' | 'nextAttemptAt' | 'deliveryAttempts'
 >;
 
-const sentExplanation = ({ sentAt }: ExplainedRequest): string =>
-    sentAt === null ? EXPLANATION_TEXT.sentNoTime : EXPLANATION_TEXT.sent(formatDateTime(sentAt));
+/** One delivery's state: the notification's lives on the request itself, the auto-reply's in `autoReply`. */
+type DeliveryState = Pick<ContactRequestDetail, 'status' | 'attempts' | 'sentAt' | 'nextAttemptAt'>;
 
-const pendingExplanation = (request: ExplainedRequest, now: number): string => {
-    const reason = request.attempts > 0 ? EXPLANATION_TEXT.retrying(request.attempts) : EXPLANATION_TEXT.queued;
-    return `${reason} ${nextAttemptText(request.nextAttemptAt, now)}.`;
+type ExplanationText = typeof MESSAGES_TEXT.explanation;
+
+const explanationText = (kind: DeliveryKind): ExplanationText =>
+    kind === 'autoReply' ? MESSAGES_TEXT.autoReplyExplanation : MESSAGES_TEXT.explanation;
+
+type Explain = (
+    delivery: DeliveryState,
+    attempts: readonly ContactDeliveryAttempt[],
+    now: number,
+    text: ExplanationText,
+) => string;
+
+const sentExplanation: Explain = ({ sentAt }, _attempts, _now, text) =>
+    sentAt === null ? text.sentNoTime : text.sent(formatDateTime(sentAt));
+
+const pendingExplanation: Explain = (delivery, _attempts, now, text) => {
+    const reason = delivery.attempts > 0 ? text.retrying(delivery.attempts) : text.queued;
+    return `${reason} ${nextAttemptText(delivery.nextAttemptAt, now)}.`;
 };
 
 /** A permanent error (a 4xx) needs a configuration change; a transient one ran out of retries. */
-const failedExplanation = (request: ExplainedRequest): string => {
-    if (latestAttempt(request.deliveryAttempts)?.errorKind === 'permanent') {
-        return EXPLANATION_TEXT.failedPermanent;
+const failedExplanation: Explain = (delivery, attempts, _now, text) => {
+    if (latestAttempt(attempts)?.errorKind === 'permanent') {
+        return text.failedPermanent;
     }
 
-    return EXPLANATION_TEXT.failedTransient(request.attempts);
+    return text.failedTransient(delivery.attempts);
 };
 
-const EXPLANATIONS: Record<ContactRequestStatus, (request: ExplainedRequest, now: number) => string> = {
+const EXPLANATIONS: Record<ContactRequestStatus, Explain> = {
     sent: sentExplanation,
     pending: pendingExplanation,
     failed: failedExplanation,
 };
 
+/** What the state of one of a message's e-mails means for the admin, judged by that e-mail's attempts only. */
+export const deliveryExplanation = (
+    kind: DeliveryKind,
+    delivery: DeliveryState,
+    attempts: readonly ContactDeliveryAttempt[],
+    now: number,
+): string => EXPLANATIONS[delivery.status](delivery, attemptsOfKind(attempts, kind), now, explanationText(kind));
+
 /** What the status of an open message means for the admin, and what (if anything) to do about it. */
 export const statusExplanation = (request: ExplainedRequest, now: number): string =>
-    EXPLANATIONS[request.status](request, now);
+    deliveryExplanation('notification', request, request.deliveryAttempts, now);
+
+/** The same for the automatic reply, or why the visitor gets none. */
+export const autoReplyExplanation = (
+    request: Pick<ContactRequestDetail, 'autoReply' | 'deliveryAttempts'>,
+    now: number,
+): string =>
+    request.autoReply
+        ? deliveryExplanation('autoReply', request.autoReply, request.deliveryAttempts, now)
+        : MESSAGES_TEXT.autoReply.noneExplanation;

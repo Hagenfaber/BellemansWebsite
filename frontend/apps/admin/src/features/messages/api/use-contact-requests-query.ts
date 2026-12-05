@@ -4,7 +4,7 @@ import { useApiClient } from '@/lib/api/client';
 import { queryKeys } from '@/lib/query-keys';
 import type { ContactRequestPage, ContactRequestStatus } from '../types';
 import { LIST_PENDING_REFETCH_INTERVAL_MS } from '../utils/message-rules';
-import { pendingRefetchInterval } from '../utils/message-status';
+import { deliveryStatuses, pendingRefetchInterval } from '../utils/message-status';
 
 export type ContactRequestsQueryInput = {
     /** No status lists every message. */
@@ -28,7 +28,7 @@ export const useContactRequestsQuery = ({ status, skip, take }: ContactRequestsQ
         placeholderData: keepPreviousData,
         refetchInterval: (query) =>
             pendingRefetchInterval(
-                (query.state.data?.items ?? []).map((item) => item.status),
+                (query.state.data?.items ?? []).flatMap(deliveryStatuses),
                 LIST_PENDING_REFETCH_INTERVAL_MS,
             ),
     });

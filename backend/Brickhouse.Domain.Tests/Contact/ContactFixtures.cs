@@ -10,9 +10,9 @@ public static class ContactFixtures
     public static readonly ContactSubmission Submission = new(
         "Jan Peeters", "jan.peeters@example.com", "+32 470 12 34 56", "Ik wil graag een afspraak.", "nl", "/contact");
 
-    public static ContactRequest Request(ContactSubmission? submission = null, DateTime? createdAt = null)
+    public static ContactRequest Request(ContactSubmission? submission = null, DateTime? createdAt = null, bool withAutoReply = false)
     {
-        var (result, request) = ContactRequest.Create(submission ?? Submission, createdAt ?? DomainFixtures.Now);
+        var (result, request) = ContactRequest.Create(submission ?? Submission, createdAt ?? DomainFixtures.Now, withAutoReply);
         EnsureSuccess(result);
         return request;
     }
@@ -21,7 +21,7 @@ public static class ContactFixtures
     public static ContactRequest FailedRequest(DateTime? at = null)
     {
         var request = Request();
-        request.RecordAttempt(ContactDeliveryResult.Permanent(403, "ErrorAccessDenied", TimeSpan.FromMilliseconds(80)), at ?? DomainFixtures.Now);
+        request.RecordAttempt(ContactEmailKind.Notification, ContactDeliveryResult.Permanent(403, "ErrorAccessDenied", TimeSpan.FromMilliseconds(80)), at ?? DomainFixtures.Now);
         return request;
     }
 

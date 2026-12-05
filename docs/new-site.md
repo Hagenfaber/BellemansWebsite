@@ -273,6 +273,7 @@ The Admin API reads the seed bundle from `Site:SeedPath` (`Site__SeedPath`), a d
 | `languages.json` | the languages, which one is the default and which are published |
 | `pages.json` | `globals` (theme, organisation, navigation, footer, SEO, analytics, contact), `pages` (id, home flag, order, `kind`, `parentId`, document) and `redirects` (optional) |
 | `media.json` + `media/**` | the media entries (id, kind, file, focal point, alt texts) and the original files |
+| `contact-emails.json` + its HTML files (optional) | the contact e-mail templates: the notification to the site owner and the automatic replies to visitors |
 
 On every start, after migrating, the Admin API seeds idempotently:
 
@@ -281,7 +282,8 @@ On every start, after migrating, the Admin API seeds idempotently:
 - media whose id is missing in the database are uploaded and processed; files missing from the bucket
   are stored again;
 - pages only when the site has no page at all, with the seed's redirects;
-- globals only when they are absent.
+- globals only when they are absent;
+- contact e-mail templates only when the site has no template at all.
 
 A page's `kind` is `page` (the default) or `post`. A post (a blog article) has a `parentId`: the id of
 the seeded page that is its blog page (not home, not a post). Its address is the blog page's address
@@ -293,6 +295,23 @@ lists the posts: on the blog page its own, on any other page all of the site's.
 
 `redirects` are `{ "fromPath": "/old", "toPath": "/new", "statusCode": 301 }` (301 when omitted), for
 addresses of a previous website. One from a path that a seeded page lives at is skipped and reported.
+
+`contact-emails.json` holds the templates of the e-mails a contact form message leads to (see
+[contact-delivery.md](contact-delivery.md#e-mail-templates)):
+
+```json
+{
+  "notification": { "subject": "Nieuw contactbericht van {{name}}", "htmlFile": "contact-emails/notification.html" },
+  "autoReplies": [
+    { "languageCode": "nl", "enabled": true, "subject": "Bedankt voor je bericht, {{name}}", "htmlFile": "contact-emails/auto-reply-nl.html" }
+  ]
+}
+```
+
+Both keys are optional. `htmlFile` is relative to the seed directory and may not leave it. Without a
+`notification` the built-in one applies; an automatic reply is only sent in a language that has an enabled
+one. An automatic reply in a language the bundle does not seed, or a template that is invalid (an unknown
+placeholder, a missing HTML file, a subject over 200 characters), is skipped and reported.
 
 Seeded pages and globals are published (version 1, by `seed`). After the first start, the admin is the
 source of truth: changing the seed bundle does not change existing content. Without `Site:SeedPath` the

@@ -9,7 +9,10 @@ type DeliveryAttemptsTableProps = {
     attempts: readonly ContactDeliveryAttempt[];
 };
 
-/** Every attempt to mail the message, newest first, with exactly what the e-mail provider answered. */
+/**
+ * Every attempt to mail the message or its automatic reply, newest first, each marked with its kind and
+ * with exactly what the e-mail provider answered.
+ */
 export const DeliveryAttemptsTable = ({ attempts }: DeliveryAttemptsTableProps) => {
     const text = MESSAGES_TEXT.attempts;
     const sorted = attemptsNewestFirst(attempts);
@@ -23,6 +26,7 @@ export const DeliveryAttemptsTable = ({ attempts }: DeliveryAttemptsTableProps) 
                     <TableHeader>
                         <TableRow>
                             <TableHead scope="col">{text.at}</TableHead>
+                            <TableHead scope="col">{text.kind}</TableHead>
                             <TableHead scope="col">{text.statusCode}</TableHead>
                             <TableHead scope="col">{text.result}</TableHead>
                             <TableHead scope="col">{text.errorKind}</TableHead>
@@ -34,7 +38,7 @@ export const DeliveryAttemptsTable = ({ attempts }: DeliveryAttemptsTableProps) 
                     </TableHeader>
                     <TableBody>
                         {sorted.map((attempt) => (
-                            <DeliveryAttemptRow key={attempt.at} attempt={attempt} />
+                            <DeliveryAttemptRow key={`${attempt.kind}-${attempt.at}`} attempt={attempt} />
                         ))}
                     </TableBody>
                 </Table>
