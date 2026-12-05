@@ -9,7 +9,8 @@
 #   dotnet run --project backend/Brickhouse.Admin.Bff     # http://localhost:5301
 #
 # Values come from sites/<slug>/site.env; secrets from the environment, else sites/<slug>/secrets.env, else
-# the development defaults of docker/docker-compose.yml. The three services share one set of variables:
+# the development defaults of docker/docker-compose.yml. The contact delivery keys (CONTACT_*, GRAPH_*)
+# also come from the environment or secrets.env first, so one developer can test Microsoft Graph locally. The three services share one set of variables:
 # each reads its own keys. ASPNETCORE_ENVIRONMENT is left to the launch profiles (Development).
 # Sourcing it again for another site replaces the previous site's values.
 
@@ -64,6 +65,10 @@ _site_env_main() {
   done
   unset Authentication__MetadataAddress Oidc__MetadataAddress
 
+  # Contact delivery may be switched on for one developer only: the environment, else secrets.env, else
+  # site.env. Then a local Graph test never needs a change to the committed site.env.
+  _site_contact_value() { site_secret_value "$site_dir" "$1" "$(site_env_value "$site_env" "$1")"; }
+
   # Shared by the Admin API and the Public API.
   ConnectionStrings__Brickhouse="Host=localhost;Port=5440;Database=$db_name;Username=cms;Password=$(site_secret_value "$site_dir" DB_PASSWORD "$SITE_DEV_DB_PASSWORD")"
   Media__PublicBaseUrl=$(site_env_value "$site_env" MEDIA_PUBLIC_BASE_URL)
@@ -81,12 +86,12 @@ _site_env_main() {
   Media__Storage__SecretKey=$(site_secret_value "$site_dir" RUSTFS_SECRET_KEY "$SITE_DEV_RUSTFS_SECRET_KEY")
   Media__Storage__EnsureBucket=true
   Translation__DeepL__ApiKey=$(site_secret_value "$site_dir" DEEPL_API_KEY "")
-  ContactRequests__Sender=$(site_env_value "$site_env" CONTACT_SENDER)
+  ContactRequests__Sender=$(_site_contact_value CONTACT_SENDER)
   ContactRequests__Sender=${ContactRequests__Sender:-Log}
-  ContactRequests__Graph__TenantId=$(site_env_value "$site_env" GRAPH_TENANT_ID)
-  ContactRequests__Graph__ClientId=$(site_env_value "$site_env" GRAPH_CLIENT_ID)
+  ContactRequests__Graph__TenantId=$(_site_contact_value GRAPH_TENANT_ID)
+  ContactRequests__Graph__ClientId=$(_site_contact_value GRAPH_CLIENT_ID)
   ContactRequests__Graph__ClientSecret=$(site_secret_value "$site_dir" GRAPH_CLIENT_SECRET "")
-  ContactRequests__Graph__SenderMailbox=$(site_env_value "$site_env" CONTACT_SENDER_MAILBOX)
+  ContactRequests__Graph__SenderMailbox=$(_site_contact_value CONTACT_SENDER_MAILBOX)
   IndexNow__Enabled=$(site_env_value "$site_env" INDEXNOW_ENABLED)
   IndexNow__Enabled=${IndexNow__Enabled:-false}
   IndexNow__Key=$(site_env_value "$site_env" INDEXNOW_KEY)
@@ -116,7 +121,7 @@ _site_env_main() {
 
   # CONTACT_RECIPIENTS is comma-separated; the configuration wants one indexed key per address.
   local recipients recipient index=0
-  IFS=, read -r -a recipients <<<"$(site_env_value "$site_env" CONTACT_RECIPIENTS)"
+  IFS=, read -r -a recipients <<<"$(_site_contact_value CONTACT_RECIPIENTS)"
   for recipient in "${recipients[@]}"; do
     recipient=${recipient#"${recipient%%[![:space:]]*}"}
     recipient=${recipient%"${recipient##*[![:space:]]}"}
@@ -125,6 +130,7 @@ _site_env_main() {
     index=$((index + 1))
   done
 
+  unset -f _site_contact_value
   echo "site-env.sh: exported the host-run configuration of site '$slug' (realm $realm, database $db_name, seed $site_dir/seed)." >&2
 }
 

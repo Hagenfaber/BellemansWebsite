@@ -168,6 +168,14 @@ Then set `ContactRequests:Sender` to `Graph`, fill in `SenderMailbox` and `Recip
 Admin API. At startup, the log reports `Contact requests are emailed through Microsoft Graph to N
 recipient(s)`.
 
+### Testing it locally
+
+The same app registration works from a developer machine: sending signs in as the app, so no redirect
+URI or localhost entry is needed. Put `CONTACT_SENDER=Graph`, the `GRAPH_*` values, `CONTACT_SENDER_MAILBOX`
+and `CONTACT_RECIPIENTS` in the untracked `sites/<slug>/secrets.env`; for `scripts/site-env.sh` they win
+over `site.env`, which stays on `Log`. Source `scripts/site-env.sh <slug>` again, restart the Admin API,
+and send the contact form on `http://localhost:3000`. Use a recipient you read yourself.
+
 ### What a 202 means
 
 Graph answers `202 Accepted` when it has accepted the message for delivery, not when the message has
