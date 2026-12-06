@@ -10,7 +10,7 @@
   <!--
     xunit parallelises across test collections with maxParallelThreads defaulting to the processor
     count. The Postgres-backed suites start Testcontainers databases, so the shared runner file caps
-    that per assembly, as in c7-apps. Matched by project name because $(IsTestProject) comes from
+    that per assembly. Matched by project name because $(IsTestProject) comes from
     Microsoft.NET.Test.Sdk, which is imported after this file.
   -->
   <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">

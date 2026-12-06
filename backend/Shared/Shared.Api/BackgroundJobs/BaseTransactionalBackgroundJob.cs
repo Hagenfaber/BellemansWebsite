@@ -8,7 +8,7 @@ namespace Shared.Api.BackgroundJobs;
 /// <summary>
 /// A <see cref="BaseBackgroundJob"/> whose iteration is one transaction: the body registers changes
 /// through repositories, and the base saves the scope's DbContext once and commits, as the transaction
-/// middleware does for a request (c7-apps' <c>TransactionMode.PerIteration</c>).
+/// middleware does for a request.
 /// </summary>
 public abstract class BaseTransactionalBackgroundJob<TContext>(
     IServiceScopeFactory scopeFactory, ILogger logger, TimeProvider time)

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace Shared.Api.BackgroundJobs;
 
 /// <summary>
-/// Trimmed port of c7-apps' <c>Shared.BackgroundJobs.BaseBackgroundJob</c>: a periodic hosted job that
+/// A periodic hosted job that
 /// runs each iteration in its own DI scope and logs a failed iteration instead of dying, so the next
 /// one still runs.
 /// </summary>

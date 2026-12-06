@@ -6,7 +6,7 @@ edit, a media library, per-language SEO and translations, and a contact form tha
 backend. Every client ("site") runs the same Docker images; what makes a site specific is data in
 `sites/<slug>/`. The first site is https://buildyouredge.be (`sites/bellemans`).
 
-The layout follows the c7-apps monorepo: a .NET backend in `backend/`, a bun + Turborepo frontend in
+The repository holds a .NET backend in `backend/`, a bun + Turborepo frontend in
 `frontend/`, local infrastructure in `docker/`.
 
 | Part | Path | Local URL |

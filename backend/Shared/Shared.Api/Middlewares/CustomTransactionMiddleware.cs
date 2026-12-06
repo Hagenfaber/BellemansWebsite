@@ -20,7 +20,7 @@ public static class CustomTransactionMiddlewareExtensions
 /// <c>SaveChangesAsync</c> in a controller, and there is no unit-of-work abstraction.
 /// </summary>
 /// <remarks>
-/// Trimmed port of c7-apps' <c>TransactionMiddlewareBase</c>. The response is held until the
+/// The response is held until the
 /// transaction is decided, so a save that fails cannot leave a 2xx already on its way to the client:
 /// the exception propagates to the exception handler, which answers instead. A status of 400 or
 /// above rolls back.
