@@ -4,7 +4,7 @@ namespace Shared.Database;
 
 /// <summary>
 /// A scoped DbContext factory. Repositories and the transaction middleware resolve the context
-/// through it instead of injecting the DbContext directly, as in c7-apps.
+/// through it instead of injecting the DbContext directly.
 /// </summary>
 public interface ICustomDbContextFactory<TDbContext> : IAsyncDisposable, IDisposable, IDbContextFactory<TDbContext>
     where TDbContext : DbContext

@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Trimmed port of c7-apps backend/Shared/Api, Api.ResultTypeUtils and Api.HealthChecks: Result to
-       ProblemDetails, the transaction middleware and the health endpoint. No multi-tenancy, Redis,
+  <!-- Shared API plumbing: Result to ProblemDetails, the transaction middleware and the health endpoint. No multi-tenancy, Redis,
        MCP, SIEM, audit, rate limiting or feature flags. -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

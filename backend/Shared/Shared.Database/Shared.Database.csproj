@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Trimmed port of c7-apps backend/Shared/Database: the base repository with its query tagging,
+  <!-- Shared data access: the base repository with its query tagging,
        the scoped DbContext factory and the Npgsql/snake_case conventions. No multi-tenancy,
        encryption, SmartEnum converters or analyzers. -->
   <ItemGroup>
