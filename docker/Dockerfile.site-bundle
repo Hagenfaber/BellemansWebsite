@@ -1,0 +1,22 @@
+# The site bundle of one site: the files docker/stack.yml needs at runtime that are not in the app images,
+# so a deployment needs no checkout of the repository on the server.
+#   /bundle/seed                 sites/<slug>/seed, the content of the very first start (Site__SeedPath)
+#   /bundle/keycloak/realm.json  docker/keycloak/realm-template.json, unrendered: Keycloak resolves its
+#                                ${...} placeholders from its own environment when it imports the realm.
+# The stack's site-bundle service runs it once per deployment: it replaces the contents of the named volumes
+# mounted at /out/seed and /out/keycloak with these files, then exits.
+#
+#   docker build -f docker/Dockerfile.site-bundle --build-arg SITE_SLUG=bellemans .
+#
+# Build context: the repository root.
+FROM busybox:1.37
+
+# Required: without it the build fails with "/sites/seed": not found.
+ARG SITE_SLUG
+
+COPY sites/${SITE_SLUG}/seed /bundle/seed
+COPY docker/keycloak/realm-template.json /bundle/keycloak/realm.json
+
+# The app containers run unprivileged (Keycloak as uid 1000, the Admin API as $APP_UID): everything copied
+# is world-readable.
+CMD ["sh", "-euc", "rm -rf /out/seed/* /out/keycloak/* && cp -R /bundle/seed/. /out/seed/ && cp /bundle/keycloak/realm.json /out/keycloak/ && chmod -R a+rX /out/seed /out/keycloak"]

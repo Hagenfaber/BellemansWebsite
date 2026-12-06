@@ -7,11 +7,21 @@
 #   WEBSITE_URL → website  :3000    ADMIN_URL → admin    :5301
 #   AUTH_URL    → keycloak :8190    MEDIA_URL → rustfs   :9400
 # Internal only: postgres, keycloak-db, admin-api, public-api.
+# Nothing is read from the server's disk: the site bundle image carries the seed and the realm template.
 name: ${SITE_SLUG:?}
 
 x-connection-string: &connection-string Host=postgres;Port=5432;Database=${DB_NAME:?};Username=cms;Password=${DB_PASSWORD:?}
 
 services:
+  # One-shot: copies the site's seed and realm template (docker/Dockerfile.site-bundle) into the site-seed
+  # and keycloak-import volumes on every deployment, then exits. Portainer shows it as exited (0).
+  site-bundle:
+    image: ghcr.io/hagenfaber/bellemanswebsite-site-${SITE_SLUG:?}:${IMAGE_TAG:-dev}
+    restart: "no"
+    volumes:
+      - site-seed:/out/seed
+      - keycloak-import:/out/keycloak
+
   postgres:
     image: postgres:18-alpine
     restart: unless-stopped
@@ -61,10 +71,21 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      # The placeholders of the realm template; Keycloak resolves them when it imports the realm.
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:?}
+      SITE_DISPLAY_NAME: ${SITE_DISPLAY_NAME:?}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?}
+      API_AUDIENCE: ${API_AUDIENCE:?}
+      ADMIN_URL: ${ADMIN_URL:?}
+      # The admin SPA and the BFF share one origin in a deployment.
+      BFF_URL: ${ADMIN_URL:?}
     volumes:
-      # The rendered realm (scripts/render-realm.sh --output); imported once, when the realm does not exist.
-      - ${REALM_DIR:?}:/opt/keycloak/data/import:ro
+      # The realm template from the site bundle; imported once, when the realm does not exist.
+      - keycloak-import:/opt/keycloak/data/import:ro
     depends_on:
+      site-bundle:
+        condition: service_completed_successfully
       keycloak-db:
         condition: service_healthy
     healthcheck:
@@ -125,9 +146,11 @@ services:
       IndexNow__Key: ${INDEXNOW_KEY:-}
       IndexNow__SiteUrl: ${WEBSITE_URL:?}
     volumes:
-      # sites/<slug>/seed from the repository: the content of the very first start (docs/new-site.md, "Seeding").
-      - ${SEED_DIR:?}:/site/seed:ro
+      # sites/<slug>/seed from the site bundle: the content of the very first start (docs/new-site.md, "Seeding").
+      - site-seed:/site/seed:ro
     depends_on:
+      site-bundle:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       keycloak:
@@ -187,6 +210,8 @@ services:
         condition: service_healthy
 
 volumes:
+  site-seed:
+  keycloak-import:
   postgres-data:
   keycloak-db-data:
   rustfs-data:

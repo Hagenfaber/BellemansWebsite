@@ -39,6 +39,12 @@ jobs:
           - image: admin
             context: .
             dockerfile: docker/Dockerfile.admin-bff
+          # The site bundle: the seed and the realm template of one site, so the server needs no checkout.
+          # One entry per site.
+          - image: site-bellemans
+            context: .
+            dockerfile: docker/Dockerfile.site-bundle
+            build-args: SITE_SLUG=bellemans
 
     steps:
       - name: Checkout repository
@@ -62,6 +68,7 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
+          build-args: ${{ matrix.build-args }}
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

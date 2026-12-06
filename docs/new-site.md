@@ -150,7 +150,13 @@ environment wins) and `OIDC_CLIENT_SECRET`, validates the JSON and writes
 secret, and with `--dev-users` the users `admin`/`admin` (both roles) and `editor`/`editor`
 (`content-editor`).
 
-For **production**, render into an untracked file with the production URLs and the real secret, and
+A deployment from [`docker/stack.yml`](../docker/stack.yml) needs none of this: the site bundle image carries
+the unrendered template and Keycloak resolves its placeholders from the stack variables at import
+([deployment.md](deployment.md), step 2). Add the site to the matrix of
+`.github/workflows/docker-images.yml` (an `image: site-<slug>` entry with `build-args: SITE_SLUG=<slug>`) so
+its bundle image is built.
+
+For a **production** Keycloak outside that stack, render into an untracked file with the production URLs and the real secret, and
 without development users:
 
 ```sh

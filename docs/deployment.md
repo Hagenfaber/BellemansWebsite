@@ -14,6 +14,9 @@ publishes to GHCR. Your TLS reverse proxy sits in front of it.
 | `admin-api`, `public-api` | `…-admin-api`, `…-public-api` | no | Content APIs |
 | `postgres`, `keycloak-db` | `postgres:18-alpine` | no | Databases |
 
+The one-shot `site-bundle` service (`…-site-bellemans`) copies the seed and the realm template into volumes,
+then exits.
+
 Image tags: `dev` for every push to the `dev` branch, `vX.Y.Z` for a tag `vX.Y.Z`. A push to `dev` also calls
 the Portainer webhook of the dev stack. Nothing else deploys automatically.
 
@@ -32,23 +35,20 @@ The proxy must keep the `Host` header and send `X-Forwarded-Proto: https` and `X
 (Traefik and Nginx Proxy Manager do this by default). Allow request bodies up to 100 MB on the admin name
 (media uploads).
 
-## 2. Files on the server
+## 2. Nothing on the server
 
-Check out the repository (branch `main`) on the server, or copy these two folders:
+The server needs no checkout of the repository. The site bundle image
+(`ghcr.io/hagenfaber/bellemanswebsite-site-bellemans`, [`docker/Dockerfile.site-bundle`](../docker/Dockerfile.site-bundle))
+carries the two site files the stack needs:
 
-- `sites/bellemans/seed/` → `SEED_DIR`. The content of the very first start. Afterwards the admin is the
-  source of truth; the seed is read again only to fill gaps.
-- The Keycloak realm → `REALM_DIR`. Render it on any machine with the repository, with the production
-  URLs and a new client secret:
+- `sites/bellemans/seed/`: the content of the very first start. Afterwards the admin is the source of truth;
+  the seed is read again only to fill gaps.
+- `docker/keycloak/realm-template.json`: the Keycloak realm, unrendered. Keycloak resolves its `${...}`
+  placeholders from the stack variables when it imports the realm, so the client secret never lands in a file.
+  The realm has no users; you create them in step 5.
 
-  ```sh
-  export OIDC_CLIENT_SECRET=$(openssl rand -hex 32)   # keep it: the stack needs the same value
-  ADMIN_URL=https://admin.dev.buildyouredge.be BFF_URL=https://admin.dev.buildyouredge.be \
-    scripts/render-realm.sh bellemans --output /srv/bellemans/realm/realm.json
-  ```
-
-  The file contains the secret: keep it on the server only, never in git. The realm has no users; you
-  create them in step 5.
+On every deployment the one-shot `site-bundle` service copies both into named volumes and exits; Keycloak
+and the Admin API wait for it.
 
 ## 3. Stack variables
 
@@ -57,15 +57,13 @@ Generate every secret with `openssl rand -hex 32`.
 
 ```env
 SITE_SLUG=bellemans
+SITE_DISPLAY_NAME="Build your edge"
 IMAGE_TAG=dev
 
 WEBSITE_URL=https://dev.buildyouredge.be
 ADMIN_URL=https://admin.dev.buildyouredge.be
 AUTH_URL=https://auth.hagenfaber.eu
 MEDIA_URL=https://media.dev.buildyouredge.be
-
-SEED_DIR=/srv/bellemans/repo/sites/bellemans/seed
-REALM_DIR=/srv/bellemans/realm
 
 DB_NAME=bellemans
 KEYCLOAK_REALM=bellemans
@@ -80,7 +78,7 @@ KEYCLOAK_ADMIN_PASSWORD=
 RUSTFS_ACCESS_KEY=
 RUSTFS_SECRET_KEY=
 PREVIEW_SIGNING_KEY=
-OIDC_CLIENT_SECRET=          # the value used to render the realm
+OIDC_CLIENT_SECRET=          # Keycloak puts it in the realm; the admin uses it to log in
 
 # optional
 DEEPL_API_KEY=               # machine translation in the admin
@@ -89,20 +87,24 @@ INDEXNOW_ENABLED=false       # true only on the real public domain
 CONTACT_SENDER=Log           # Graph once Microsoft 365 is set up (docs/contact-delivery.md)
 ```
 
+In Portainer's simple (key/value) mode, enter `SITE_DISPLAY_NAME` without the quotes.
+
 Optional settings: `WEBSITE_PORT`, `ADMIN_PORT`, `AUTH_PORT` and `MEDIA_PORT` change the host ports.
 `TRUSTED_PROXY_NETWORK` is the stack network's subnet when Docker doesn't use the default `172.16.0.0/12`
 pool. Find the subnet with `docker network inspect bellemans_default`.
 
 ## 4. Start
 
-Create the stack in Portainer from `docker/stack.yml` (repository stack, branch `main`), or run:
+Create the stack in Portainer: paste `docker/stack.yml` in the web editor, or use a repository stack (branch
+`main`, compose path `docker/stack.yml`). Portainer needs a GHCR registry entry with a token that can read the
+images (`read:packages`). Or run:
 
 ```sh
 docker compose -f docker/stack.yml --env-file stack.env up -d
 ```
 
 The first start takes a few minutes. The Admin API creates the database, the media bucket and the
-content. In order, the services start as postgres, keycloak and rustfs, then admin-api, then public-api,
+content. In order, the services start as site-bundle (runs once and exits with code 0), postgres, keycloak and rustfs, then admin-api, then public-api,
 then website and admin. Each waits until the one before it is healthy.
 
 To put the dev stack on the webhook again, point the existing webhook
@@ -133,9 +135,9 @@ redirects, contact requests and the export.
 
 If something fails, look at the logs of the service in that row (`docker compose logs admin-api` …):
 
-- **Login loops or "Invalid redirect uri".** The realm was rendered with another admin URL, or the proxy
-  doesn't send `X-Forwarded-Proto`. Fix the realm (re-render, then delete the realm in Keycloak and restart
-  keycloak), or fix the proxy.
+- **Login loops or "Invalid redirect uri".** The realm was imported with another `ADMIN_URL`, or the proxy
+  doesn't send `X-Forwarded-Proto`. Keycloak imports the realm only when it does not exist: after changing
+  `ADMIN_URL` or `OIDC_CLIENT_SECRET`, delete the realm in Keycloak and restart keycloak. Or fix the proxy.
 - **Admin API exits: "IDX20803" / issuer errors.** `AUTH_URL` differs from Keycloak's public URL.
 - **Website shows "Website tijdelijk niet beschikbaar".** public-api is not healthy, or `DB_*` doesn't match.
 - **Images missing.** `MEDIA_URL` isn't routed to rustfs, or the bucket name differs from `MEDIA_BUCKET`.
